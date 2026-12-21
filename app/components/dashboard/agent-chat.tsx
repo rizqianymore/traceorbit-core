@@ -1,7 +1,12 @@
 import { useEffect, useRef } from "react"
 import { Bot, LoaderCircle, SendHorizontal, UserRound } from "lucide-react"
 
+import {
+  Message,
+  MessageContent,
+} from "~/components/ai-elements/message"
 import { Button } from "~/components/ui/button"
+import { ScrollArea } from "~/components/ui/scroll-area"
 import type { ChatMessage } from "~/components/dashboard/dashboard-types"
 
 export function ChatThread({
@@ -27,56 +32,28 @@ export function ChatThread({
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-3 pb-2">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="flex flex-col gap-3 px-4 pt-3 pb-2">
         {messages.length === 0 ? (
-          <div className="flex items-start gap-1.5">
-            <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-muted-foreground">
+          <div className="flex items-start gap-2">
+            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-muted-foreground">
               <Bot className="size-3.5" />
             </span>
-            <div className="flex min-w-0 flex-col gap-2 rounded-xl rounded-tl-sm bg-white/[0.04] p-3">
-              <p className="text-[13px] leading-relaxed text-muted-foreground">
-                Saya membaca snapshot live di panel ini dan bisa menjelaskan
-                dampaknya. Coba tanyakan gempa terbaru, cuaca Jakarta, kurs
-                rupiah, atau kerentanan siber yang baru masuk katalog.
-              </p>
-              <p className="text-[10px] leading-relaxed text-muted-foreground/70">
-                Jawaban hanya memakai data dari {sourcesOnline} sumber yang
-                sedang aktif. Setiap pertanyaan dicatat di jejak audit.
-              </p>
+            <div className="rounded-lg bg-white/[0.04] px-3 py-2 text-[13px] leading-relaxed text-muted-foreground">
+              Tanyakan analisis pasar, kurs rupiah, berita ekonomi, atau kondisi
+              wilayah di peta.
             </div>
           </div>
         ) : null}
 
         {messages.map((message) => {
-          const human = message.role === "human"
+          const from = message.role === "human" ? "user" : "assistant"
           return (
-            <div
-              key={message.id}
-              className={`flex items-start gap-1.5 ${human ? "flex-row-reverse" : ""}`}
-            >
-              <span
-                className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full ${
-                  human
-                    ? "bg-white/10 text-foreground"
-                    : "bg-white/[0.06] text-muted-foreground"
-                }`}
-              >
-                {human ? (
-                  <UserRound className="size-3.5" />
-                ) : (
-                  <Bot className="size-3.5" />
-                )}
-              </span>
-              <div
-                className={`max-w-[85%] rounded-xl px-3 py-2 text-[13px] leading-relaxed break-words whitespace-pre-line ${
-                  human
-                    ? "rounded-tr-sm bg-white/10 text-foreground"
-                    : "rounded-tl-sm bg-white/[0.04] text-muted-foreground"
-                }`}
-              >
+            <Message key={message.id} from={from}>
+              <MessageContent className="whitespace-pre-line break-words text-[13px] leading-relaxed">
                 {message.text}
-              </div>
-            </div>
+              </MessageContent>
+            </Message>
           )
         })}
         {isSending ? (
@@ -86,14 +63,15 @@ export function ChatThread({
           </div>
         ) : null}
         <div ref={chatEndRef} />
-      </div>
+        </div>
+      </ScrollArea>
 
       <form
         onSubmit={(event) => {
           event.preventDefault()
           onSubmit()
         }}
-        className="m-2.5 flex items-center gap-1.5 rounded-full bg-white/[0.06] py-0.5 pr-0.5 pl-3"
+        className="m-2.5 flex items-center gap-1.5 rounded-lg border border-border/60 bg-background/60 py-1 pr-1 pl-3"
       >
         <input
           value={input}

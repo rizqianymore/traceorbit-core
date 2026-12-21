@@ -24,7 +24,7 @@ export function EconomyHeader({
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2 text-muted-foreground">
           <LineChart className="size-4" />
-          <span className="text-xs tracking-wide uppercase">Ekonomi live</span>
+          <span className="text-sm font-medium">Ekonomi live</span>
         </div>
         <h1 className="text-2xl font-medium tracking-tight">
           Pasar, makro, dan sentimen dalam satu snapshot.

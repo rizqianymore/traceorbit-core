@@ -9,7 +9,7 @@ export function KeyQuotes({ quotes }: { quotes: MarketQuote[] }) {
           key={quote.id}
           className="flex flex-col gap-0.5 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2"
         >
-          <span className="truncate text-[9px] tracking-wide text-muted-foreground uppercase">
+          <span className="truncate text-[11px] text-muted-foreground">
             {KEY_LABELS[quote.id] ?? quote.symbol}
           </span>
           <span className="truncate text-sm font-medium tabular-nums">

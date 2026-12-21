@@ -6,7 +6,7 @@ import { Capabilities } from "~/components/landing/capabilities"
 import { DataSources } from "~/components/landing/data-sources"
 import { Faq } from "~/components/landing/faq"
 import { Hero } from "~/components/landing/hero"
-import { Platforms } from "~/components/landing/platforms"
+import { Products } from "~/components/landing/products"
 import { Sectors } from "~/components/landing/sectors"
 import { SiteFooter } from "~/components/landing/site-footer"
 import { SiteHeader } from "~/components/landing/site-header"
@@ -25,7 +25,7 @@ export function LandingPage() {
         <Hero />
         <DataSources />
         <About />
-        <Platforms />
+        <Products />
         <AgentFlow />
         <AgentArchitecture />
         <Capabilities />

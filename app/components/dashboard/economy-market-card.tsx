@@ -51,7 +51,7 @@ export function MarketCard({
             return (
               <div key={group} className="flex flex-col gap-1">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+                  <h3 className="text-xs font-medium text-muted-foreground">
                     {marketGroupLabel[group]}
                   </h3>
                   <span className="text-[9px] text-muted-foreground/60">

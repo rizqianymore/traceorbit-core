@@ -34,7 +34,7 @@ export function MacroCard({ indicators }: { indicators: MacroIndicator[] }) {
                 key={indicator.id}
                 className="flex flex-col gap-0.5 rounded-md bg-white/[0.03] px-3 py-2"
               >
-                <span className="text-[9px] leading-tight tracking-wide text-muted-foreground uppercase">
+                <span className="text-[11px] leading-tight text-muted-foreground">
                   {indicator.name}
                 </span>
                 <span className="text-base font-medium tabular-nums">

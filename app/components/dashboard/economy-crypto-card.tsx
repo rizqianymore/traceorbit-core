@@ -66,7 +66,7 @@ export function CryptoCard({ crypto }: { crypto: CryptoSection | null }) {
             {crypto.fearGreed ? (
               <div className="flex items-center justify-between gap-2 rounded-md bg-white/[0.03] px-2.5 py-2">
                 <div className="flex flex-col">
-                  <span className="text-[9px] tracking-wide text-muted-foreground uppercase">
+                  <span className="text-[11px] text-muted-foreground">
                     Fear & Greed
                   </span>
                   <span className="text-[10px] text-muted-foreground">

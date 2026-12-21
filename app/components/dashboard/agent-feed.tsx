@@ -80,7 +80,7 @@ export function SignalFeed({
   return (
     <div className="mx-4 mt-3 flex min-h-0 flex-[0_0_38%] flex-col overflow-hidden rounded-xl bg-white/[0.03]">
       <div className="flex items-center justify-between border-b border-white/5 px-3 py-2">
-        <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+        <span className="text-xs font-medium text-muted-foreground">
           Sinyal live
         </span>
         <div className="flex items-center gap-1">
@@ -111,13 +111,13 @@ export function SignalFeed({
             Tidak ada sinyal untuk filter ini.
           </p>
         ) : (
-          <ul className="flex flex-col">
+          <ul className="flex flex-col gap-0.5 p-1.5">
             {feed.map((signal) => (
               <li key={signal.id}>
                 <button
                   type="button"
                   onClick={() => onFocus(signal)}
-                  className="flex w-full flex-col gap-0.5 border-b border-white/5 px-3 py-2 text-left transition-colors last:border-b-0 hover:bg-white/[0.04]"
+                  className="flex w-full flex-col gap-0.5 rounded-md px-2.5 py-1.5 text-left transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 >
                   <span className="flex items-center gap-1.5">
                     <span

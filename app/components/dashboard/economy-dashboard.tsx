@@ -14,6 +14,7 @@ import { PeersCard } from "~/components/dashboard/economy-peers-card"
 import { SourcesCard } from "~/components/dashboard/economy-sources-card"
 import type { EconomySnapshot, MarketQuote } from "~/lib/economy-types"
 import type { LiveSignal, LiveSnapshot } from "~/lib/live-types"
+import { EconomyRealtimeChart } from "./economy-realtime-chart"
 
 export function EconomyDashboard({
   economy,
@@ -55,7 +56,7 @@ export function EconomyDashboard({
 
   return (
     <div className="h-svh overflow-y-auto bg-[#121212]">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="flex w-full flex-col gap-5 px-4 py-6 sm:px-6">
         <EconomyHeader
           generatedAt={snapshot.generatedAt}
           sourcesOnline={snapshot.summary.sourcesOnline}
@@ -70,6 +71,7 @@ export function EconomyDashboard({
 
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="flex flex-col gap-4 lg:col-span-2">
+            <EconomyRealtimeChart baseRate={null} />
             <MarketCard
               quotes={quotes}
               gainers={snapshot.summary.gainers}

@@ -75,7 +75,7 @@ export function SourcesCard({
         </ul>
 
         <div className="flex flex-col gap-1">
-          <h3 className="flex items-center gap-1.5 text-[9px] font-medium tracking-wider text-muted-foreground uppercase">
+          <h3 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Plane className="size-3" />
             Pendukung live
           </h3>
