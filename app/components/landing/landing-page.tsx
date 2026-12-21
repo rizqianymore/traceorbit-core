@@ -1,0 +1,39 @@
+import { About } from "~/components/landing/about"
+import { AgentArchitecture } from "~/components/landing/agent-architecture"
+import { AgentFlow } from "~/components/landing/agent-flow"
+import { CallToAction } from "~/components/landing/cta"
+import { Capabilities } from "~/components/landing/capabilities"
+import { DataSources } from "~/components/landing/data-sources"
+import { Faq } from "~/components/landing/faq"
+import { Hero } from "~/components/landing/hero"
+import { Platforms } from "~/components/landing/platforms"
+import { Sectors } from "~/components/landing/sectors"
+import { SiteFooter } from "~/components/landing/site-footer"
+import { SiteHeader } from "~/components/landing/site-header"
+
+export function LandingPage() {
+  return (
+    <div className="flex min-h-svh flex-col bg-background">
+      <a
+        href="#main"
+        className="sr-only bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+      >
+        Lewati ke konten
+      </a>
+      <SiteHeader />
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        <Hero />
+        <DataSources />
+        <About />
+        <Platforms />
+        <AgentFlow />
+        <AgentArchitecture />
+        <Capabilities />
+        <Sectors />
+        <Faq />
+        <CallToAction />
+      </main>
+      <SiteFooter />
+    </div>
+  )
+}

@@ -1,0 +1,19 @@
+import type { Route } from "./+types/dashboard._index"
+
+import { ThreatNetwork } from "~/components/dashboard/threat-network"
+import { getLiveSnapshot } from "~/lib/live-data.server"
+
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Peta — TraceOrbit" },
+    { name: "robots", content: "noindex" },
+  ]
+}
+
+export async function loader() {
+  return { snapshot: await getLiveSnapshot() }
+}
+
+export default function Dashboard({ loaderData }: Route.ComponentProps) {
+  return <ThreatNetwork initialSnapshot={loaderData.snapshot} />
+}

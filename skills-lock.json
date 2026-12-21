@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "framer-motion": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "24cc5ebf515e343fb88c5d537292837122ea4a4eeb13a40d30b9bfaf73a819e7",
+      "skillPath": "framer-motion/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

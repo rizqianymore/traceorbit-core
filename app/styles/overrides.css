@@ -1,0 +1,205 @@
+/*
+ * Component overrides.
+ *
+ * Komponen di app/components/ui sengaja dibiarkan sesuai versi asli (shadcn).
+ * Semua penyesuaian visual tambahan diletakkan di sini agar source komponen
+ * tetap bersih dan mudah di-update.
+ */
+
+/* Font display untuk judul hero. */
+.font-michroma {
+  font-family: "Michroma", "IBM Plex Sans Variable", sans-serif;
+}
+
+/* Wordmark: Michroma kapital, tebal, dengan gradasi biru tipis. */
+.logo-wordmark {
+  display: inline-block;
+  font-family: "Michroma", "IBM Plex Sans Variable", sans-serif;
+  font-weight: 700;
+  font-synthesis-weight: auto;
+  letter-spacing: 0.035em;
+  line-height: 1;
+  text-transform: uppercase;
+  /* imbangi ruang sisa di huruf terakhir agar rata kiri-kanan */
+  margin-right: -0.035em;
+  color: var(--foreground);
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .logo-wordmark {
+    background-image: linear-gradient(
+      90deg,
+      #ffffff 0%,
+      #ffffff 55%,
+      var(--brand) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* Navbar: transparan di atas hero, solid saat halaman di-scroll. */
+.site-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 40;
+  padding-top: env(safe-area-inset-top, 0px);
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.site-header[data-scrolled="true"] {
+  background-color: var(--background);
+  border-bottom-color: var(--border);
+}
+
+/* Tombol: sudut tipis dan ukuran yang nyaman digunakan. */
+[data-slot="button"] {
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+}
+
+[data-slot="button"].h-6 {
+  height: 1.75rem;
+}
+
+[data-slot="button"].h-7 {
+  height: 2rem;
+}
+
+[data-slot="button"].h-8 {
+  height: 2.25rem;
+}
+
+[data-slot="button"].h-9 {
+  height: 2.5rem;
+}
+
+[data-slot="button"].size-6 {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+[data-slot="button"].size-7 {
+  width: 2rem;
+  height: 2rem;
+}
+
+[data-slot="button"].size-8 {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+[data-slot="button"].size-9 {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+[data-slot="button"].px-2 {
+  padding-inline: 0.625rem;
+}
+
+[data-slot="button"].px-2\.5 {
+  padding-inline: 0.875rem;
+}
+
+/* Accordion: tanpa garis pemisah. */
+[data-slot="accordion-item"] {
+  border-bottom-width: 0;
+}
+
+/* Marquee "Untuk siapa": satu baris kartu yang berjalan otomatis. */
+.marquee {
+  overflow: hidden;
+  /* Batasi area paint agar animasi tidak memicu kerja di luar strip. */
+  contain: paint;
+}
+
+/* Ujung kiri-kanan dibuat memudar agar potongannya tidak terlihat kasar. */
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 4rem,
+    black calc(100% - 4rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 4rem,
+    black calc(100% - 4rem),
+    transparent 100%
+  );
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: marquee-scroll 60s linear infinite;
+}
+
+.marquee-group {
+  display: flex;
+  gap: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+/* Jarak lebih lega untuk strip logo. */
+.marquee-group-lg {
+  gap: 2.5rem;
+  padding-right: 2.5rem;
+}
+
+.marquee:hover .marquee-track,
+.marquee-paused .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Saat marquee di luar layar, lepaskan hint kompositor agar hemat memori. */
+.marquee-paused .marquee-track {
+  will-change: auto;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* Target sentuh yang nyaman di perangkat layar sentuh. */
+@media (pointer: coarse) {
+  [data-slot="button"].size-8 {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
