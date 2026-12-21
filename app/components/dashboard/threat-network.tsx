@@ -5,7 +5,6 @@ import {
   Check,
   ChevronLeft,
   CloudSun,
-  Database,
   Download,
   ExternalLink,
   LoaderCircle,
@@ -21,7 +20,6 @@ import {
   X,
 } from "lucide-react"
 
-import { Badge } from "~/components/ui/badge"
 import { Button } from "~/components/ui/button"
 import {
   Map,
@@ -600,79 +598,6 @@ function AgentConsole({
   )
 }
 
-function SourcesPanel({
-  snapshot,
-  open,
-  onClose,
-}: {
-  snapshot: LiveSnapshot
-  open: boolean
-  onClose: () => void
-}) {
-  if (!open) return null
-
-  return (
-    <div className="absolute right-3 bottom-16 z-20 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-lg border border-border bg-background/95 shadow-xl backdrop-blur">
-      <div className="flex items-center justify-between border-b border-border px-3 py-2">
-        <div className="flex items-center gap-2">
-          <Database className="size-3.5 text-muted-foreground" />
-          <span className="text-[11px] font-medium">Sumber data</span>
-          <Badge variant="outline" className="text-[10px]">
-            {snapshot.summary.sourcesOnline}/{snapshot.summary.sourcesTotal}
-          </Badge>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Tutup daftar sumber"
-          className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
-        >
-          <X className="size-3" />
-        </button>
-      </div>
-      <ul className="max-h-72 overflow-y-auto p-1.5">
-        {snapshot.sources.map((source) => (
-          <li
-            key={source.id}
-            className="flex flex-col gap-0.5 rounded-md px-1.5 py-1.5 hover:bg-accent/40"
-          >
-            <span className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span
-                  className={`size-1.5 shrink-0 rounded-full ${
-                    source.ok ? "bg-emerald-400" : "bg-red-400"
-                  }`}
-                />
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="truncate font-medium hover:underline"
-                >
-                  {source.name}
-                </a>
-              </span>
-              <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">
-                {source.latencyMs !== null ? `${source.latencyMs} ms` : "—"}
-              </span>
-            </span>
-            <span className="pl-3 text-[10px] text-muted-foreground">
-              {source.ok
-                ? `${source.itemCount} item · ${source.note}`
-                : (source.error ?? "Gagal memuat")}
-            </span>
-            {source.lastSuccessAt ? (
-              <span className="pl-3 text-[9px] text-muted-foreground/70">
-                Sukses terakhir {formatWib(source.lastSuccessAt)}
-              </span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
 export function ThreatNetwork({
   initialSnapshot,
 }: {
@@ -689,7 +614,6 @@ export function ThreatNetwork({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedConnection, setSelectedConnection] =
     useState<LiveConnection | null>(null)
-  const [sourcesOpen, setSourcesOpen] = useState(false)
   const [autoRefresh, setAutoRefresh] = useState(true)
   const [intervalSeconds, setIntervalSeconds] = useState(60)
 
@@ -1057,92 +981,6 @@ export function ThreatNetwork({
             </p>
           </div>
         ) : null}
-
-        <div className="absolute right-14 bottom-2 z-10 flex w-[calc(100%-8rem)] max-w-md flex-col gap-1.5 rounded-md border border-border bg-background/90 px-3 py-2 shadow-sm backdrop-blur-sm">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px]">
-            <span className="flex items-center gap-1 font-medium">
-              <span className="relative flex size-1.5">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
-              </span>
-              LIVE
-            </span>
-            <span className="text-muted-foreground">
-              {formatWib(snapshot.generatedAt, { second: "2-digit" })}
-            </span>
-            <span className="text-muted-foreground">
-              · {snapshot.summary.sourcesOnline}/
-              {snapshot.summary.sourcesTotal} sumber
-            </span>
-            <span className="text-muted-foreground">
-              · {snapshot.summary.signals} sinyal
-            </span>
-            {snapshot.summary.critical > 0 ? (
-              <span className="text-amber-400">
-                · {snapshot.summary.critical} risiko tinggi
-              </span>
-            ) : null}
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <label
-                htmlFor="refresh-interval"
-                className="text-[9px] text-muted-foreground"
-              >
-                Auto
-              </label>
-              <select
-                id="refresh-interval"
-                value={autoRefresh ? String(intervalSeconds) : "off"}
-                onChange={(event) => {
-                  const value = event.target.value
-                  if (value === "off") {
-                    setAutoRefresh(false)
-                    return
-                  }
-                  setAutoRefresh(true)
-                  setIntervalSeconds(Number(value))
-                }}
-                className="h-5 rounded border border-border bg-background px-1 text-[10px] text-foreground outline-none"
-              >
-                <option value="30">30 dtk</option>
-                <option value="60">60 dtk</option>
-                <option value="120">2 mnt</option>
-                <option value="off">Mati</option>
-              </select>
-              <button
-                type="button"
-                onClick={refresh}
-                disabled={refreshing}
-                className="inline-flex items-center gap-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
-              >
-                <RefreshCw
-                  className={`size-3 ${refreshing ? "animate-spin" : ""}`}
-                />
-                {refreshing ? "Memuat" : "Segarkan"}
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSourcesOpen((value) => !value)}
-              aria-expanded={sourcesOpen}
-              className="inline-flex items-center gap-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Database className="size-3" />
-              Sumber
-            </button>
-          </div>
-          <p className="truncate text-[9px] text-muted-foreground">
-            BMKG · Open-Meteo · OpenSky · Frankfurter/ECB · CISA KEV · RSS
-            Antara/CNBC/Tempo
-          </p>
-        </div>
-
-        <SourcesPanel
-          snapshot={snapshot}
-          open={sourcesOpen}
-          onClose={() => setSourcesOpen(false)}
-        />
 
         <AgentConsole
           snapshot={snapshot}
