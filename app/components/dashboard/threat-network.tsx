@@ -26,7 +26,6 @@ import {
   MapArc,
   MapMarker,
   MarkerContent,
-  MarkerPopup,
   MarkerTooltip,
 } from "~/components/ui/map"
 import type { MapArcDatum, MapRef } from "~/components/ui/map"
@@ -136,46 +135,6 @@ function MarkerDot({
             ? signal.metric.split(" · ")[0]
             : signal.title}
       </span>
-    </div>
-  )
-}
-
-function SignalPopup({ signal }: { signal: LiveSignal }) {
-  return (
-    <div className="w-[260px] max-w-full whitespace-normal break-words p-1.5 text-popover-foreground">
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-[10px] tracking-wide text-muted-foreground uppercase">
-          <span
-            className="size-2 rounded-full"
-            style={{ backgroundColor: categoryColor[signal.category] }}
-          />
-          {categoryLabel[signal.category]}
-        </span>
-        <span className={`text-[10px] ${sevText[signal.severity]}`}>
-          {severityLabel[signal.severity]}
-        </span>
-      </div>
-      <p className="mt-1 text-sm font-medium">{signal.title}</p>
-      <p className="mt-0.5 text-xs font-medium tabular-nums">{signal.metric}</p>
-      <p className="mt-2 max-h-32 overflow-y-auto text-xs leading-relaxed text-muted-foreground">
-        {signal.detail}
-      </p>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[10px] text-muted-foreground">
-        <span>
-          {signal.source} · {formatWib(signal.occurredAt)}
-        </span>
-        {signal.url ? (
-          <a
-            href={signal.url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-foreground/80 underline underline-offset-2 hover:text-foreground"
-          >
-            Buka sumber
-            <ExternalLink className="size-2.5" />
-          </a>
-        ) : null}
-      </div>
     </div>
   )
 }
@@ -604,6 +563,7 @@ export function ThreatNetwork({
   initialSnapshot: LiveSnapshot
 }) {
   const mapRef = useRef<MapRef>(null)
+  const markerClickAt = useRef(0)
   const revalidator = useRevalidator()
   const [snapshot, setSnapshot] = useState(initialSnapshot)
   const [filter, setFilter] = useState<CategoryFilter>("semua")
@@ -710,8 +670,12 @@ export function ThreatNetwork({
               curvature={0.12}
               interactive
               onClick={(event) => {
+                if (Date.now() - markerClickAt.current < 300) return
                 const arc = arcs.find((item) => item.id === event.arc.id)
-                if (arc) setSelectedConnection(arc)
+                if (arc) {
+                  setSelectedConnection(arc)
+                  setSelectedId(null)
+                }
               }}
               paint={{
                 "line-color": ["get", "color"],
@@ -745,7 +709,11 @@ export function ThreatNetwork({
                 key={signal.id}
                 longitude={signal.longitude}
                 latitude={signal.latitude}
-                onClick={() => setSelectedId(signal.id)}
+                onClick={() => {
+                  markerClickAt.current = Date.now()
+                  setSelectedId(signal.id)
+                  setSelectedConnection(null)
+                }}
               >
                 <MarkerContent>
                   <MarkerDot
@@ -757,9 +725,6 @@ export function ThreatNetwork({
                 <MarkerTooltip>
                   {signal.title} · {signal.metric}
                 </MarkerTooltip>
-                <MarkerPopup>
-                  <SignalPopup signal={signal} />
-                </MarkerPopup>
               </MapMarker>
             )
           })}
@@ -921,64 +886,79 @@ export function ThreatNetwork({
           ) : null}
         </div>
 
-        {selectedSignal ? (
-          <div className="absolute bottom-16 left-1/2 z-10 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 rounded-md border border-border bg-background/95 px-3 py-2.5 shadow-md backdrop-blur-sm">
-            <div className="flex items-start justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-[10px] tracking-wide text-muted-foreground uppercase">
-                <span
-                  className="size-2 rounded-full"
-                  style={{
-                    backgroundColor: categoryColor[selectedSignal.category],
-                  }}
-                />
-                {categoryLabel[selectedSignal.category]} ·{" "}
-                {severityLabel[selectedSignal.severity]}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                aria-label="Tutup detail sinyal"
-                className="-mt-0.5 -mr-1 flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              >
-                <X className="size-3" />
-              </button>
+        {selectedSignal || selectedConnection ? (
+          <div className="absolute bottom-16 left-1/2 z-10 flex w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 flex-col gap-2">
+          {selectedSignal ? (
+            <div className="w-full rounded-md border border-border bg-background/95 px-3 py-2.5 shadow-md backdrop-blur-sm">
+              <div className="flex items-start justify-between gap-2">
+                <span className="flex items-center gap-1.5 text-[10px] tracking-wide text-muted-foreground uppercase">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{
+                      backgroundColor: categoryColor[selectedSignal.category],
+                    }}
+                  />
+                  {categoryLabel[selectedSignal.category]} ·{" "}
+                  {severityLabel[selectedSignal.severity]}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  aria-label="Tutup detail sinyal"
+                  className="-mt-0.5 -mr-1 flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+              <p className="mt-1 text-xs font-medium">{selectedSignal.title}</p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                {selectedSignal.metric} · {selectedSignal.source} ·{" "}
+                {formatWib(selectedSignal.occurredAt)}
+              </p>
+              <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">
+                {selectedSignal.detail}
+              </p>
+              {selectedSignal.url ? (
+                <a
+                  href={selectedSignal.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Buka sumber
+                  <ExternalLink className="size-2.5" />
+                </a>
+              ) : null}
             </div>
-            <p className="mt-1 text-xs font-medium">{selectedSignal.title}</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              {selectedSignal.metric} · {selectedSignal.source} ·{" "}
-              {formatWib(selectedSignal.occurredAt)}
-            </p>
-            <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">
-              {selectedSignal.detail}
-            </p>
-          </div>
-        ) : null}
+          ) : null}
 
-        {selectedConnection ? (
-          <div className="absolute bottom-16 left-1/2 z-10 w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 rounded-md border border-border bg-background/95 px-3 py-2 shadow-md backdrop-blur-sm">
-            <div className="flex items-start justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-[10px] tracking-wide text-muted-foreground uppercase">
-                <span
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: selectedConnection.color }}
-                />
-                Relasi spasial
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedConnection(null)}
-                aria-label="Tutup detail relasi"
-                className="-mt-0.5 -mr-1 flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              >
-                <X className="size-3" />
-              </button>
+          {selectedConnection && !selectedSignal ? (
+            <div className="w-full rounded-md border border-border bg-background/95 px-3 py-2 shadow-md backdrop-blur-sm">
+              <div className="flex items-start justify-between gap-2">
+                <span className="flex items-center gap-1.5 text-[10px] tracking-wide text-muted-foreground uppercase">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: selectedConnection.color }}
+                  />
+                  Relasi spasial
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedConnection(null)}
+                  aria-label="Tutup detail relasi"
+                  className="-mt-0.5 -mr-1 flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+              <p className="mt-1 text-xs font-medium">
+                {selectedConnection.label}
+              </p>
+              <p className="mt-0.5 text-[10px] text-muted-foreground">
+                Dihitung dari koordinat sinyal live, bukan asumsi rute.
+              </p>
             </div>
-            <p className="mt-1 text-xs font-medium">
-              {selectedConnection.label}
-            </p>
-            <p className="mt-0.5 text-[10px] text-muted-foreground">
-              Dihitung dari koordinat sinyal live, bukan asumsi rute.
-            </p>
+          ) : null}
           </div>
         ) : null}
 
