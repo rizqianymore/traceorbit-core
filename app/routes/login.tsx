@@ -1,26 +1,10 @@
 import { useState } from "react"
 
-import { ArrowLeft, Eye, EyeOff } from "lucide-react"
+import { Eye, EyeOff } from "lucide-react"
 
 import type { Route } from "./+types/login"
 
-import { Logo } from "~/components/landing/logo"
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { Button } from "~/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card"
-import { Checkbox } from "~/components/ui/checkbox"
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-} from "~/components/ui/field"
 import { Input } from "~/components/ui/input"
 import {
   InputGroup,
@@ -40,144 +24,151 @@ export function meta({}: Route.MetaArgs) {
   ]
 }
 
+type Mode = "masuk" | "daftar"
+
 export default function Login() {
+  const [mode, setMode] = useState<Mode>("masuk")
   const [showPassword, setShowPassword] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+
+  const isRegister = mode === "daftar"
 
   return (
     <main
       id="main"
       tabIndex={-1}
-      className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 outline-none md:p-10"
+      className="flex min-h-svh items-center justify-center bg-background p-6 outline-none"
     >
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <a href="/" aria-label="TraceOrbit — beranda" className="self-center">
-          <Logo className="text-2xl" />
-        </a>
-
-        <Card>
-          <CardHeader className="text-center">
-            <CardTitle className="text-xl">Masuk</CardTitle>
-            <CardDescription>
-              Gunakan akun tim Anda untuk membuka ruang kerja.
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent>
-            <form
-              id="login-form"
-              onSubmit={(event) => {
-                event.preventDefault()
-                setNotice(
-                  "Halaman ini masih demo. Autentikasi belum terhubung ke server."
-                )
-              }}
-            >
-              <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="email">Email</FieldLabel>
-                  <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    placeholder="nama@organisasi.id"
-                    autoComplete="email"
-                    required
-                  />
-                </Field>
-
-                <Field>
-                  <div className="flex items-center justify-between gap-2">
-                    <FieldLabel htmlFor="password">Kata sandi</FieldLabel>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setNotice(
-                          "Pemulihan kata sandi belum tersedia di demo ini. Hubungi tim TraceOrbit."
-                        )
-                      }
-                      className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-                    >
-                      Lupa kata sandi?
-                    </button>
-                  </div>
-                  <InputGroup>
-                    <InputGroupInput
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      name="password"
-                      placeholder="Kata sandi"
-                      autoComplete="current-password"
-                      required
-                    />
-                    <InputGroupAddon align="inline-end">
-                      <InputGroupButton
-                        size="icon-xs"
-                        onClick={() => setShowPassword((value) => !value)}
-                        aria-label={
-                          showPassword
-                            ? "Sembunyikan kata sandi"
-                            : "Tampilkan kata sandi"
-                        }
-                        aria-pressed={showPassword}
-                      >
-                        {showPassword ? <EyeOff /> : <Eye />}
-                      </InputGroupButton>
-                    </InputGroupAddon>
-                  </InputGroup>
-                </Field>
-
-                <Field orientation="horizontal">
-                  <Checkbox id="ingat" name="ingat" />
-                  <FieldLabel htmlFor="ingat" className="font-normal">
-                    Ingat saya
-                  </FieldLabel>
-                </Field>
-
-                {notice ? (
-                  <Alert>
-                    <AlertTitle>Mode demo</AlertTitle>
-                    <AlertDescription>{notice}</AlertDescription>
-                  </Alert>
-                ) : null}
-              </FieldGroup>
-            </form>
-          </CardContent>
-
-          <CardFooter className="flex-col gap-2">
-            <Button type="submit" form="login-form" className="w-full">
-              Masuk
-            </Button>
-            <Button
-              variant="outline"
-              className="w-full"
-              render={<a href="/dashboard" />}
-            >
-              Buka dashboard demo
-            </Button>
-            <p className="text-center text-sm text-muted-foreground">
-              Demo — autentikasi belum terhubung ke server.
-            </p>
-          </CardFooter>
-        </Card>
-
-        <p className="text-center text-sm text-muted-foreground">
-          Belum punya akses?{" "}
-          <a
-            href="/#kontak"
-            className="font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            Hubungi kami
-          </a>
-        </p>
-
+      <div className="flex w-full max-w-sm flex-col gap-8">
         <a
           href="/"
-          className="mx-auto inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          aria-label="TraceOrbit — beranda"
+          className="text-xl font-medium tracking-tight text-foreground"
         >
-          <ArrowLeft data-icon="inline-start" />
-          Kembali ke beranda
+          TraceOrbit
         </a>
+
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-1.5">
+            <h1 className="text-2xl font-medium tracking-tight">
+              {isRegister ? "Buat akun" : "Masuk"}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {isRegister
+                ? "Daftar untuk membuka ruang kerja TraceOrbit."
+                : "Gunakan akun tim Anda untuk membuka ruang kerja."}
+            </p>
+          </div>
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              setNotice(
+                isRegister
+                  ? "Pendaftaran belum tersedia. Hubungi tim TraceOrbit untuk akses."
+                  : "Autentikasi belum terhubung ke server."
+              )
+            }}
+            className="flex flex-col gap-4"
+          >
+            {isRegister ? (
+              <label className="flex flex-col gap-1.5 text-sm">
+                <span className="font-medium">Nama</span>
+                <Input
+                  type="text"
+                  name="name"
+                  placeholder="Nama lengkap"
+                  autoComplete="name"
+                  required
+                />
+              </label>
+            ) : null}
+
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="font-medium">Email</span>
+              <Input
+                type="email"
+                name="email"
+                placeholder="nama@organisasi.id"
+                autoComplete="email"
+                required
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="font-medium">Kata sandi</span>
+              <InputGroup>
+                <InputGroupInput
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  placeholder="Kata sandi"
+                  autoComplete={isRegister ? "new-password" : "current-password"}
+                  required
+                />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton
+                    size="icon-xs"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-label={
+                      showPassword
+                        ? "Sembunyikan kata sandi"
+                        : "Tampilkan kata sandi"
+                    }
+                    aria-pressed={showPassword}
+                  >
+                    {showPassword ? <EyeOff /> : <Eye />}
+                  </InputGroupButton>
+                </InputGroupAddon>
+              </InputGroup>
+            </label>
+
+            {notice ? (
+              <p className="text-sm text-muted-foreground">{notice}</p>
+            ) : null}
+
+            <Button type="submit" className="mt-1 w-full">
+              {isRegister ? "Daftar" : "Masuk"}
+            </Button>
+          </form>
+
+          <div className="flex flex-col gap-2 text-sm text-muted-foreground">
+            {isRegister ? (
+              <p>
+                Sudah punya akun?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("masuk")
+                    setNotice(null)
+                  }}
+                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  Masuk
+                </button>
+              </p>
+            ) : (
+              <p>
+                Belum punya akun?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("daftar")
+                    setNotice(null)
+                  }}
+                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  Daftar
+                </button>
+              </p>
+            )}
+            <a
+              href="/dashboard"
+              className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Buka dashboard demo
+            </a>
+          </div>
+        </div>
       </div>
     </main>
   )
