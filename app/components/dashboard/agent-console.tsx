@@ -1,0 +1,225 @@
+import { useMemo, useState } from "react"
+import { Bot, ChevronLeft } from "lucide-react"
+
+import { AgentFilters, SignalFeed } from "~/components/dashboard/agent-feed"
+import { ChatThread } from "~/components/dashboard/agent-chat"
+import type {
+  CategoryFilter,
+  ChatMessage,
+} from "~/components/dashboard/dashboard-types"
+import {
+  categoryLabel,
+  formatWib,
+  type LiveSignal,
+  type LiveSnapshot,
+} from "~/lib/live-types"
+
+export function AgentConsole({
+  snapshot,
+  filter,
+  onFilter,
+  onFocus,
+  onRefresh,
+  refreshing,
+}: {
+  snapshot: LiveSnapshot
+  filter: CategoryFilter
+  onFilter: (filter: CategoryFilter) => void
+  onFocus: (signal: LiveSignal) => void
+  onRefresh: () => void
+  refreshing: boolean
+}) {
+  const [collapsed, setCollapsed] = useState(false)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [input, setInput] = useState("")
+  const [isSending, setIsSending] = useState(false)
+  const [review, setReview] = useState<"idle" | "saving" | "saved" | "error">(
+    "idle"
+  )
+
+  const counts = useMemo(() => {
+    const result: Record<CategoryFilter, number> = {
+      semua: snapshot.signals.length,
+      gempa: 0,
+      cuaca: 0,
+      penerbangan: 0,
+      pasar: 0,
+      berita: 0,
+      siber: 0,
+    }
+    for (const signal of snapshot.signals) result[signal.category] += 1
+    return result
+  }, [snapshot.signals])
+
+  const feed = useMemo(() => {
+    const list =
+      filter === "semua"
+        ? snapshot.signals
+        : snapshot.signals.filter((signal) => signal.category === filter)
+    return list.slice(0, 40)
+  }, [snapshot.signals, filter])
+
+  const sendMessage = async () => {
+    const text = input.trim()
+    if (!text || isSending) return
+
+    const stamp = Date.now()
+    setMessages((previous) => [...previous, { id: stamp, role: "human", text }])
+    setInput("")
+    setIsSending(true)
+
+    try {
+      const response = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: text,
+          context: {
+            filter,
+            snapshotGeneratedAt: snapshot.generatedAt,
+            sourcesOnline: snapshot.summary.sourcesOnline,
+            sourcesTotal: snapshot.summary.sourcesTotal,
+          },
+        }),
+      })
+      const data = (await response.json()) as {
+        reply?: string
+        error?: string
+        focusId?: string | null
+      }
+      if (response.ok && data.focusId) {
+        const target = snapshot.signals.find(
+          (signal) => signal.id === data.focusId
+        )
+        if (target) onFocus(target)
+      }
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: stamp + 1,
+          role: "agent",
+          text: response.ok
+            ? (data.reply ?? "Tidak ada respons dari AI.")
+            : (data.error ?? "Gagal menghubungi AI."),
+        },
+      ])
+    } catch {
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: stamp + 1,
+          role: "agent",
+          text: "Koneksi ke /api/agent gagal.",
+        },
+      ])
+    } finally {
+      setIsSending(false)
+    }
+  }
+
+  const recordReview = async () => {
+    setReview("saving")
+    try {
+      const response = await fetch("/api/audit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          actor: "Analis",
+          kind: "human",
+          action: "Meninjau snapshot live",
+          detail:
+            `Filter ${filter}; ${feed.length} sinyal ditampilkan; ` +
+            `${snapshot.summary.sourcesOnline}/${snapshot.summary.sourcesTotal} sumber aktif; ` +
+            `snapshot ${snapshot.generatedAt}.`,
+        }),
+      })
+      setReview(response.ok ? "saved" : "error")
+    } catch {
+      setReview("error")
+    }
+  }
+
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        onClick={() => setCollapsed(false)}
+        aria-label="Buka panel agent"
+        aria-expanded={false}
+        title="Buka Trace AI"
+        className="absolute top-3 left-3 z-20 flex items-center gap-2.5 rounded-full bg-[#121212]/95 py-2 pr-3.5 pl-2 shadow-lg ring-1 ring-white/10 backdrop-blur transition-colors hover:bg-[#1a1a1a] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
+          <Bot className="size-3.5" />
+          <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-[#121212]" />
+        </span>
+        <span className="flex flex-col items-start">
+          <span className="text-[13px] leading-tight font-medium">Trace AI</span>
+          <span className="text-[10px] leading-tight text-muted-foreground">
+            Live · {snapshot.summary.sourcesOnline}/{snapshot.summary.sourcesTotal}{" "}
+            sumber
+          </span>
+        </span>
+      </button>
+    )
+  }
+
+  return (
+    <aside
+      role="dialog"
+      aria-label="Trace AI"
+      className="absolute top-3 bottom-3 left-3 z-20 flex max-h-[calc(100svh-1.5rem)] w-[min(23rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl bg-[#121212]/95 shadow-2xl ring-1 ring-white/10 backdrop-blur-md max-sm:right-3 max-sm:w-auto"
+    >
+      <header className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
+        <div className="flex items-center gap-3">
+          <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06]">
+            <Bot className="size-[18px]" />
+            <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-[#121212]" />
+          </span>
+          <div className="flex flex-col">
+            <p className="text-base leading-none font-medium">Trace AI</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Live · {snapshot.summary.sourcesOnline}/
+              {snapshot.summary.sourcesTotal} sumber ·{" "}
+              {formatWib(snapshot.generatedAt, {
+                day: undefined,
+                month: undefined,
+              })}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setCollapsed(true)}
+          aria-label="Perkecil panel agent"
+          aria-expanded
+          title="Perkecil panel"
+          className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+        >
+          <ChevronLeft className="size-4" />
+        </button>
+      </header>
+
+      <AgentFilters counts={counts} filter={filter} onFilter={onFilter} />
+
+      <SignalFeed
+        snapshot={snapshot}
+        feed={feed}
+        review={review}
+        onFocus={onFocus}
+        onRefresh={onRefresh}
+        onReview={recordReview}
+        refreshing={refreshing}
+      />
+
+      <ChatThread
+        messages={messages}
+        input={input}
+        isSending={isSending}
+        sourcesOnline={snapshot.summary.sourcesOnline}
+        onInputChange={setInput}
+        onSubmit={sendMessage}
+      />
+    </aside>
+  )
+}
