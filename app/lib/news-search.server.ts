@@ -316,15 +316,37 @@ export async function searchNews(rawQuery: string): Promise<NewsSearchResult> {
     const { items, pending } = buildSearchSignals(groups, queryRegion)
     await attachFallbackLocations(pending)
 
-    // Jangan mengarang lokasi: berita yang wilayahnya tidak terdeteksi tidak
-    // dipin ke Jakarta. Ia tetap muncul di daftar berita AI tanpa marker peta.
+    // Semua berita otomatis mendapat koordinat. Jika wilayah belum terdeteksi,
+    // pakai wilayah query; bila tetap tidak ada, sebar deterministik di sekitar
+    // Jakarta sebagai estimasi cakupan nasional (ditandai jelas di detail).
+    let fallbackIndex = 0
     for (const signal of items) {
       if (signal.longitude === null || signal.latitude === null) {
-        signal.metric = "Lokasi belum spesifik"
-        signal.locationPrecision = "unknown"
-        if (!signal.detail.includes("Lokasi belum spesifik")) {
-          signal.detail +=
-            " Lokasi belum spesifik; tidak dipetakan agar tidak menyesatkan."
+        if (queryRegion) {
+          signal.longitude = queryRegion.longitude
+          signal.latitude = queryRegion.latitude
+          signal.metric = queryRegion.region
+          signal.locationPrecision = "query"
+          signal.locationSource = "query"
+        } else {
+          let hash = 0
+          const seed = `${signal.id}-${signal.title}`
+          for (let i = 0; i < seed.length; i += 1) {
+            hash = (hash * 31 + seed.charCodeAt(i)) | 0
+          }
+          fallbackIndex += 1
+          const hashNum = Math.abs(hash) + fallbackIndex * 17
+          const angle = ((hashNum % 360) * Math.PI) / 180
+          const spread = 0.07 + ((Math.floor(hashNum / 360) % 100) / 100) * 0.2
+          signal.longitude = 106.8456 + Math.cos(angle) * spread * 1.05
+          signal.latitude = -6.2088 + Math.sin(angle) * spread * 0.85
+          signal.metric = "Nasional"
+          signal.locationPrecision = "area"
+          signal.locationSource = "fallback"
+          if (!signal.detail.includes("sekitar Jakarta")) {
+            signal.detail +=
+              " Lokasi otomatis diperkirakan di sekitar Jakarta (cakupan nasional)."
+          }
         }
       } else if (!signal.locationPrecision) {
         signal.locationPrecision =

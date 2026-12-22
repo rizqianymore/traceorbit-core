@@ -24,7 +24,13 @@ export type LiveSignal = {
 
   locationPrecision?: "city" | "area" | "country" | "query" | "unknown"
 
-  locationSource?: "title" | "geocode" | "query" | "gdacs"
+  locationSource?:
+    | "title"
+    | "description"
+    | "geocode"
+    | "query"
+    | "gdacs"
+    | "fallback"
 }
 
 export type LiveSource = {

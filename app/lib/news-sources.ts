@@ -345,13 +345,24 @@ export function toNewsSignal(input: NewsSignalInput): LiveSignal {
   const SPORT_TITLE =
     /\b(liga|sepak ?bola|piala|skor|gol|arsenal|chelsea|manchester|liverpool|real madrid|barcelona|juventus|persija|persib|persebaya|timnas)\b/i
   let region = detectNewsRegion(title)
+  let locationSource: "title" | "description" | "fallback" | undefined = region
+    ? "title"
+    : undefined
   if (
     region &&
     SPORT_TITLE.test(title) &&
     (region.kind === "country" || region.kind === "area")
   ) {
     region = undefined
+    locationSource = undefined
   }
+  // Jika judul belum menyebut lokasi, coba deteksi dari ringkasan berita.
+  if (!region && item.description) {
+    region = detectNewsRegion(item.description)
+    if (region) locationSource = "description"
+  }
+  // Terakhir, berita tetap diberi koordinat otomatis agar semua tampil di peta.
+  // Berita nasional diarahkan ke sekitar Jakarta dengan sebaran deterministik.
   const occurredAt = item.occurredAt ?? input.fallbackOccurredAt ?? null
   const severity = newsSeverity(`${title} ${item.description}`)
   const href = item.link.startsWith("http") ? item.link : input.sourceUrl
@@ -360,9 +371,29 @@ export function toNewsSignal(input: NewsSignalInput): LiveSignal {
   for (let index = 0; index < idSeed.length; index += 1) {
     hash = (hash * 31 + idSeed.charCodeAt(index)) | 0
   }
+  const hashNum = Math.abs(hash)
+  let longitude = region?.longitude ?? null
+  let latitude = region?.latitude ?? null
+  let metric = region?.region ?? input.fallbackRegionName ?? "Nasional"
+  let locationPrecision = region?.kind ?? ("city" as const)
+  if (!region) {
+    const angle = ((hashNum % 360) * Math.PI) / 180
+    const spread = 0.07 + ((Math.floor(hashNum / 360) % 100) / 100) * 0.2
+    longitude = 106.8456 + Math.cos(angle) * spread * 1.05
+    latitude = -6.2088 + Math.sin(angle) * spread * 0.85
+    metric = input.fallbackRegionName ?? "Nasional"
+    locationPrecision = "area"
+    locationSource = "fallback"
+  }
+
+  const locationNote = region
+    ? locationSource === "description"
+      ? ` Lokasi diperkirakan dari kata kunci ringkasan berita: ${region.region}.`
+      : ` Lokasi diperkirakan dari kata kunci judul berita: ${region.region}.`
+    : " Lokasi otomatis diperkirakan di sekitar Jakarta (cakupan nasional)."
 
   return {
-    id: `${input.idPrefix}-${Math.abs(hash).toString(36)}`,
+    id: `${input.idPrefix}-${hashNum.toString(36)}`,
     category: "berita",
     sourceId: input.sourceId,
     source: outlet ?? input.sourceName,
@@ -370,22 +401,16 @@ export function toNewsSignal(input: NewsSignalInput): LiveSignal {
     title,
     detail:
       (item.description || "Ringkasan tidak disertakan oleh kanal RSS.") +
-      (region
-        ? ` Lokasi diperkirakan dari kata kunci judul berita: ${region.region}.`
-        : "") +
+      locationNote +
       (outlet ? ` Sumber: ${outlet}.` : ""),
     url: href,
     occurredAt,
     severity,
-    metric: region?.region ?? input.fallbackRegionName ?? "Nasional",
-    longitude: region?.longitude ?? null,
-    latitude: region?.latitude ?? null,
+    metric,
+    longitude,
+    latitude,
     origin: "live",
-    ...(region
-      ? {
-          locationPrecision: region.kind ?? ("city" as const),
-          locationSource: "title" as const,
-        }
-      : {}),
+    locationPrecision,
+    locationSource,
   }
 }

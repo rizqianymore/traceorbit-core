@@ -847,7 +847,7 @@ function buildConnections(signals: LiveSignal[]): LiveConnection[] {
         airport,
         km: haversineKm(point, [airport.longitude, airport.latitude]),
       })).sort((a, b) => a.km - b.km)[0]
-      if (!nearest) continue
+      if (!nearest || nearest.km > 350) continue
       connections.push({
         id: `hub-${signal.id}`,
         from: point,
@@ -863,7 +863,7 @@ function buildConnections(signals: LiveSignal[]): LiveConnection[] {
         city,
         km: haversineKm(point, [city.longitude, city.latitude]),
       })).sort((a, b) => a.km - b.km)[0]
-      if (!nearest) continue
+      if (!nearest || nearest.km > 350) continue
       connections.push({
         id: `city-${signal.id}`,
         from: point,

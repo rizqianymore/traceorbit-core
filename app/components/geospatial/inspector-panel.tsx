@@ -53,11 +53,15 @@ function locationPrecisionLabel(signal: LiveSignal) {
   const source =
     signal.locationSource === "title"
       ? "kata kunci judul"
-      : signal.locationSource === "geocode"
-        ? "geocoding"
-        : signal.locationSource === "gdacs"
-          ? "GDACS"
-          : "query pencarian"
+      : signal.locationSource === "description"
+        ? "kata kunci ringkasan"
+        : signal.locationSource === "geocode"
+          ? "geocoding"
+          : signal.locationSource === "gdacs"
+            ? "GDACS"
+            : signal.locationSource === "fallback"
+              ? "estimasi otomatis cakupan nasional"
+              : "query pencarian"
   return { precision, source }
 }
 
