@@ -51,6 +51,28 @@ export function SelectionPanels({
           <p className="mt-1 text-xs text-muted-foreground">
             {signal.metric} · {signal.source} · {formatWib(signal.occurredAt)}
           </p>
+          {signal.category === "berita" && signal.locationPrecision ? (
+            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+              Lokasi:{" "}
+              {signal.locationPrecision === "city"
+                ? "perkiraan tingkat kota"
+                : signal.locationPrecision === "area"
+                  ? "perkiraan tingkat wilayah"
+                  : signal.locationPrecision === "country"
+                    ? "perkiraan tingkat negara"
+                    : signal.locationPrecision === "query"
+                      ? "mengikuti wilayah pencarian"
+                      : "belum spesifik"}
+              {" · "}sumber:{" "}
+              {signal.locationSource === "title"
+                ? "kata kunci judul"
+                : signal.locationSource === "geocode"
+                  ? "geocoding"
+                  : signal.locationSource === "gdacs"
+                    ? "GDACS"
+                    : "query pencarian"}
+            </p>
+          ) : null}
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             {signal.detail}
           </p>

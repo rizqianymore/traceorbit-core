@@ -2,6 +2,7 @@ import { useLocation } from "react-router"
 
 import {
   ChevronsUpDown,
+  ClipboardCheck,
   FileCheck2,
   GalleryVerticalEnd,
   LayoutDashboard,
@@ -53,6 +54,12 @@ const groups = [
         label: "Jejak audit",
         href: "/dashboard/audit",
         icon: FileCheck2,
+      },
+      {
+        id: "eval",
+        label: "Evaluasi AI",
+        href: "/dashboard/eval",
+        icon: ClipboardCheck,
       },
     ],
   },

@@ -683,6 +683,10 @@ function parseGdacsIndonesia(xml: string, limit = 6): LiveSignal[] {
   for (const block of blocks) {
     const title = gdacsTag(block, "title")
     if (!title || !/indonesia/i.test(title)) continue
+    // Pastikan kode negara memang Indonesia (mis. item "Ecuador, Indonesia"
+    // dengan iso3 ECU bukan kejadian Indonesia).
+    const iso3 = gdacsTag(block, "gdacs:iso3").toUpperCase()
+    if (iso3 && iso3 !== "IDN") continue
     const eventType = gdacsTag(block, "gdacs:eventtype")
     if (eventType === "EQ") continue
     const [rawLat, rawLon] = gdacsTag(block, "georss:point")
@@ -726,6 +730,8 @@ function parseGdacsIndonesia(xml: string, limit = 6): LiveSignal[] {
       longitude: rawLon,
       latitude: rawLat,
       origin: "live",
+      locationPrecision: "city",
+      locationSource: "gdacs",
     })
     if (signals.length >= limit) break
   }

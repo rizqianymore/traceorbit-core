@@ -202,7 +202,7 @@ function buildSearchSignals(
       sourceUrl: source.providerUrl,
       item: raw,
       fallbackOccurredAt: new Date().toISOString(),
-      fallbackRegionName: queryRegion?.region ?? "Nasional",
+      fallbackRegionName: queryRegion?.region,
     })
     signal.origin = "search"
 
@@ -210,6 +210,8 @@ function buildSearchSignals(
       signal.longitude = queryRegion.longitude
       signal.latitude = queryRegion.latitude
       signal.metric = queryRegion.region
+      signal.locationPrecision = "query"
+      signal.locationSource = "query"
     }
     if (signal.longitude === null) {
       pending.push({ signal, text: `${title} ${raw.description}` })
@@ -245,6 +247,8 @@ async function attachFallbackLocations(
         entry.signal.longitude = resolved.longitude
         entry.signal.latitude = resolved.latitude
         entry.signal.metric = resolved.region
+        entry.signal.locationPrecision = "city"
+        entry.signal.locationSource = "geocode"
         break
       }
     }
@@ -308,19 +312,18 @@ export async function searchNews(rawQuery: string): Promise<NewsSearchResult> {
     const { items, pending } = buildSearchSignals(groups, queryRegion)
     await attachFallbackLocations(pending)
 
-    // Pastikan hasil pencarian selalu bisa ditampilkan di peta: jika wilayah
-    // tetap tidak diketahui, tandai di pusat acuan nasional (Jakarta) dengan
-    // keterangan eksplisit agar tidak terkesan lokasi kejadian pasti.
-    const NATIONAL = { region: "Nasional", longitude: 106.8456, latitude: -6.2088 }
+    // Jangan mengarang lokasi: berita yang wilayahnya tidak terdeteksi tidak
+    // dipin ke Jakarta. Ia tetap muncul di daftar berita AI tanpa marker peta.
     for (const signal of items) {
       if (signal.longitude === null || signal.latitude === null) {
-        signal.longitude = NATIONAL.longitude
-        signal.latitude = NATIONAL.latitude
-        signal.metric = NATIONAL.region
-        if (!signal.detail.includes("pusat acuan nasional")) {
+        signal.metric = "Lokasi belum spesifik"
+        signal.locationPrecision = "unknown"
+        if (!signal.detail.includes("Lokasi belum spesifik")) {
           signal.detail +=
-            " Lokasi belum spesifik; ditandai di pusat acuan nasional (Jakarta)."
+            " Lokasi belum spesifik; tidak dipetakan agar tidak menyesatkan."
         }
+      } else if (!signal.locationPrecision) {
+        signal.locationPrecision = signal.locationSource === "geocode" ? "city" : "query"
       }
     }
 

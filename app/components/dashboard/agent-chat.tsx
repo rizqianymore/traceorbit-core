@@ -1,9 +1,11 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   Bot,
   Check,
   LoaderCircle,
   SendHorizontal,
+  ThumbsDown,
+  ThumbsUp,
   UserRound,
   X,
 } from "lucide-react"
@@ -16,6 +18,106 @@ import type {
   ChatMessage,
   RecommendationDecision,
 } from "~/components/dashboard/dashboard-types"
+
+function FeedbackControls({
+  message,
+  onFeedback,
+}: {
+  message: ChatMessage
+  onFeedback: (
+    messageId: number,
+    verdict: "up" | "down",
+    correction: string
+  ) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [correction, setCorrection] = useState("")
+  const feedback = message.feedback
+  const saved = feedback?.state === "saved"
+  const sending = feedback?.state === "sending"
+
+  return (
+    <div className="mt-2 flex flex-col gap-1.5">
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          disabled={sending || saved}
+          onClick={() => onFeedback(message.id, "up", "")}
+          title="Jawaban akurat"
+          aria-label="Nilai jawaban akurat"
+          className={`flex size-6 items-center justify-center rounded-md transition-colors disabled:opacity-60 ${
+            feedback?.verdict === "up"
+              ? "bg-emerald-500/15 text-emerald-300"
+              : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
+          }`}
+        >
+          <ThumbsUp className="size-3" />
+        </button>
+        <button
+          type="button"
+          disabled={sending || saved}
+          onClick={() => setOpen((value) => !value)}
+          title="Jawaban perlu koreksi"
+          aria-label="Nilai jawaban perlu koreksi"
+          className={`flex size-6 items-center justify-center rounded-md transition-colors disabled:opacity-60 ${
+            feedback?.verdict === "down"
+              ? "bg-amber-500/15 text-amber-300"
+              : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
+          }`}
+        >
+          <ThumbsDown className="size-3" />
+        </button>
+        {saved ? (
+          <span className="ml-1 text-[10px] text-muted-foreground">
+            {feedback?.verdict === "up"
+              ? "Dinilai akurat"
+              : "Koreksi tersimpan"}
+          </span>
+        ) : feedback?.state === "error" ? (
+          <span className="ml-1 text-[10px] text-red-300">
+            Gagal menyimpan penilaian
+          </span>
+        ) : null}
+      </div>
+      {open && !saved ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!correction.trim() || sending) return
+            onFeedback(message.id, "down", correction.trim())
+            setOpen(false)
+          }}
+          className="flex flex-col gap-1.5 rounded-md border border-white/10 bg-white/[0.02] p-2"
+        >
+          <textarea
+            value={correction}
+            onChange={(event) => setCorrection(event.target.value)}
+            placeholder="Tulis koreksi: data/angka yang benar atau bagian yang keliru…"
+            aria-label="Koreksi jawaban AI"
+            rows={2}
+            className="w-full resize-none bg-transparent text-[11px] leading-relaxed outline-none placeholder:text-muted-foreground"
+          />
+          <div className="flex justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="rounded-md px-2 py-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={!correction.trim() || sending}
+              className="rounded-md bg-white/10 px-2 py-1 text-[10px] transition-colors hover:bg-white/15 disabled:opacity-50"
+            >
+              Kirim koreksi
+            </button>
+          </div>
+        </form>
+      ) : null}
+    </div>
+  )
+}
 
 const QUICK_PROMPTS = [
   "Analisis IHSG dan kurs USD/IDR hari ini",
@@ -32,6 +134,7 @@ export function ChatThread({
   onSubmit,
   onQuickPrompt,
   onDecideRecommendation,
+  onFeedback,
 }: {
   messages: ChatMessage[]
   input: string
@@ -44,6 +147,11 @@ export function ChatThread({
     messageId: number,
     index: number,
     decision: RecommendationDecision
+  ) => void
+  onFeedback: (
+    messageId: number,
+    verdict: "up" | "down",
+    correction: string
   ) => void
 }) {
   const chatEndRef = useRef<HTMLDivElement>(null)
@@ -160,6 +268,12 @@ export function ChatThread({
                         </div>
                       ))}
                     </div>
+                  ) : null}
+                  {message.role === "agent" && message.question ? (
+                    <FeedbackControls
+                      message={message}
+                      onFeedback={onFeedback}
+                    />
                   ) : null}
                 </MessageContent>
               </Message>

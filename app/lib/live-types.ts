@@ -26,6 +26,10 @@ export type LiveSignal = {
   bearing?: number | null
   /** "search" untuk hasil pencarian berita on-demand dari AI agent. */
   origin?: "live" | "search"
+  /** Presisi lokasi berita: kota, wilayah, negara, dari query, atau belum tahu. */
+  locationPrecision?: "city" | "area" | "country" | "query" | "unknown"
+  /** Asal koordinat berita ditemukan. */
+  locationSource?: "title" | "geocode" | "query" | "gdacs"
 }
 
 export type LiveSource = {

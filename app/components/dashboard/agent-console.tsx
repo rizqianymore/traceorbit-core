@@ -154,6 +154,7 @@ export function AgentConsole({
           text: response.ok
             ? (data.reply ?? "Tidak ada respons dari AI.")
             : (data.error ?? "Gagal menghubungi AI."),
+          question: text,
           recommendations,
           connectionMap: response.ok ? connectionMap : null,
         },
@@ -169,6 +170,63 @@ export function AgentConsole({
       ])
     } finally {
       setIsSending(false)
+    }
+  }
+
+  const submitFeedback = async (
+    messageId: number,
+    verdict: "up" | "down",
+    correction: string
+  ) => {
+    const target = messages.find((message) => message.id === messageId)
+    if (!target) return
+    setMessages((previous) =>
+      previous.map((message) =>
+        message.id === messageId
+          ? {
+              ...message,
+              feedback: { verdict, correction, state: "sending" },
+            }
+          : message
+      )
+    )
+    try {
+      const response = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          verdict,
+          question: target.question ?? "",
+          reply: target.text,
+          correction,
+          actor: "Analis",
+        }),
+      })
+      setMessages((previous) =>
+        previous.map((message) =>
+          message.id === messageId
+            ? {
+                ...message,
+                feedback: {
+                  verdict,
+                  correction,
+                  state: response.ok ? "saved" : "error",
+                },
+              }
+            : message
+        )
+      )
+    } catch {
+      setMessages((previous) =>
+        previous.map((message) =>
+          message.id === messageId
+            ? {
+                ...message,
+                feedback: { verdict, correction, state: "error" },
+              }
+            : message
+        )
+      )
     }
   }
 
@@ -312,6 +370,7 @@ export function AgentConsole({
             onSubmit={() => sendMessage()}
             onQuickPrompt={(text) => sendMessage(text)}
             onDecideRecommendation={decideRecommendation}
+            onFeedback={submitFeedback}
           />
         </TabsContent>
 

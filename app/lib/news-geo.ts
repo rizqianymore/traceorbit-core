@@ -11,6 +11,8 @@ export type NewsRegion = {
   region: string
   longitude: number
   latitude: number
+  /** Tingkat kekhususan lokasi untuk memilih kandidat terbaik. */
+  kind?: "city" | "area" | "country"
 }
 
 export const NEWS_REGIONS: NewsRegion[] = [
@@ -23,8 +25,8 @@ export const NEWS_REGIONS: NewsRegion[] = [
   { keywords: ["karawang"], region: "Karawang", longitude: 107.3051, latitude: -6.3227 },
   { keywords: ["sukabumi"], region: "Sukabumi", longitude: 106.9267, latitude: -6.9277 },
   { keywords: ["cianjur"], region: "Cianjur", longitude: 107.1308, latitude: -6.8174 },
-  { keywords: ["bandung", "jawa barat", "jabar", "garut", "tasikmalaya", "cirebon", "sumedang", "banjar"], region: "Bandung", longitude: 107.6191, latitude: -6.9175 },
-  { keywords: ["semarang", "jawa tengah", "jateng", "kendal", "demak", "kudus", "jepara", "pati", "rembang", "blora", "grobogan", "sragen", "solo", "surakarta", "klaten", "sukoharjo", "karanganyar", "boyolali", "magelang", "salatiga", "pekalongan", "tegal", "brebes", "cilacap", "purwokerto", "banyumas", "purbalingga", "banjarnegara", "wonosobo", "temanggung", "purworejo", "kebumen", "wonogiri", "batang", "pemalang"], region: "Semarang", longitude: 110.4229, latitude: -6.9932 },
+  { keywords: ["bandung", "jawa barat", "jabar", "garut", "tasikmalaya", "cirebon", "sumedang"], region: "Bandung", longitude: 107.6191, latitude: -6.9175 },
+  { keywords: ["semarang", "jawa tengah", "jateng", "kendal", "demak", "kudus", "jepara", "rembang", "blora", "grobogan", "sragen", "solo", "surakarta", "klaten", "sukoharjo", "karanganyar", "boyolali", "magelang", "salatiga", "pekalongan", "tegal", "brebes", "cilacap", "purwokerto", "banyumas", "purbalingga", "banjarnegara", "wonosobo", "temanggung", "purworejo", "kebumen", "wonogiri", "pemalang"], region: "Semarang", longitude: 110.4229, latitude: -6.9932 },
   { keywords: ["yogyakarta", "jogja", "jogjakarta", "diy", "sleman", "bantul", "gunungkidul", "kulon progo"], region: "Yogyakarta", longitude: 110.3695, latitude: -7.7956 },
   { keywords: ["surabaya", "jawa timur", "jatim", "malang", "sidoarjo", "gresik", "madiun", "kediri", "jember", "banyuwangi", "probolinggo", "pasuruan", "mojokerto", "blitar", "tulungagung", "lamongan", "tuban", "bojonegoro", "nganjuk", "jombang"], region: "Surabaya", longitude: 112.7521, latitude: -7.2575 },
   { keywords: ["medan", "sumatera utara", "sumut", "deliserdang", "binjai", "pematangsiantar"], region: "Medan", longitude: 98.6722, latitude: 3.5952 },
@@ -52,28 +54,45 @@ export const NEWS_REGIONS: NewsRegion[] = [
   { keywords: ["bali", "denpasar", "badung", "tabanan", "singaraja", "buleleng", "gianyar"], region: "Denpasar", longitude: 115.2126, latitude: -8.6705 },
   { keywords: ["mataram", "lombok", "ntb", "sumbawa", "bima"], region: "Mataram", longitude: 116.1167, latitude: -8.5833 },
   { keywords: ["kupang", "ntt", "flores", "labuan bajo", "sumba", "ende", "maumere"], region: "Kupang", longitude: 123.607, latitude: -10.1772 },
-  { keywords: ["jayapura", "papua", "merauke", "wamena", "biak", "nabire", "mimika", "puncak"], region: "Jayapura", longitude: 140.7181, latitude: -2.5337 },
+  { keywords: ["jayapura", "merauke", "wamena", "biak", "nabire", "mimika"], region: "Jayapura", longitude: 140.7181, latitude: -2.5337 },
   { keywords: ["timika"], region: "Timika", longitude: 136.887, latitude: -4.5468 },
   { keywords: ["sorong", "papua barat", "manokwari", "raja ampat"], region: "Sorong", longitude: 131.2558, latitude: -0.8762 },
   { keywords: ["ambon", "maluku", "tual"], region: "Ambon", longitude: 128.1814, latitude: -3.6954 },
   { keywords: ["ternate", "maluku utara", "halmahera", "tidore"], region: "Ternate", longitude: 127.3811, latitude: 0.7906 },
-  { keywords: ["singapura", "singapore"], region: "Singapura", longitude: 103.8198, latitude: 1.3521 },
-  { keywords: ["kuala lumpur", "malaysia", "johor", "penang"], region: "Kuala Lumpur", longitude: 101.6869, latitude: 3.139 },
-  { keywords: ["tiongkok", "china", "beijing", "shanghai", "hong kong", "taiwan"], region: "Beijing", longitude: 116.4074, latitude: 39.9042 },
-  { keywords: ["amerika", "washington", "trump", "putih", "new york", "wall street"], region: "Washington", longitude: -77.0369, latitude: 38.9072 },
-  { keywords: ["eropa", "brussels", "uni eropa", "paris", "prancis", "berlin", "jerman", "frankfurt", "london", "inggris"], region: "Brussels", longitude: 4.3517, latitude: 50.8503 },
-  { keywords: ["jepang", "tokyo"], region: "Tokyo", longitude: 139.6917, latitude: 35.6895 },
-  { keywords: ["korea selatan", "seoul"], region: "Seoul", longitude: 126.978, latitude: 37.5665 },
-  { keywords: ["australia", "sydney", "canberra", "melbourne"], region: "Sydney", longitude: 151.2093, latitude: -33.8688 },
-  { keywords: ["india", "new delhi", "mumbai"], region: "New Delhi", longitude: 77.209, latitude: 28.6139 },
-  { keywords: ["arab saudi", "riyadh", "timur tengah", "israel", "palestina", "gaza", "iran", "dubai", "uni emirat arab"], region: "Riyadh", longitude: 46.6753, latitude: 24.7136 },
-  { keywords: ["rusia", "moskow", "ukraina", "kyiv", "kiev"], region: "Moscow", longitude: 37.6173, latitude: 55.7558 },
-  { keywords: ["thailand", "bangkok", "vietnam", "hanoi", "filipina", "manila"], region: "Bangkok", longitude: 100.5018, latitude: 13.7563 },
-  { keywords: ["jawa", "jawa timur", "jawa tengah", "jawa barat"], region: "Jawa", longitude: 110.0, latitude: -7.4 },
-  { keywords: ["sumatera", "sumatra"], region: "Sumatera", longitude: 101.5, latitude: 0.5 },
-  { keywords: ["kalimantan", "borneo"], region: "Kalimantan", longitude: 114.0, latitude: -1.0 },
-  { keywords: ["sulawesi", "celebes"], region: "Sulawesi", longitude: 120.5, latitude: -2.0 },
-  { keywords: ["papua", "irian"], region: "Papua", longitude: 138.5, latitude: -3.5 },
+  { keywords: ["singapura", "singapore"], region: "Singapura", longitude: 103.8198, latitude: 1.3521, kind: "country" },
+  { keywords: ["kuala lumpur", "malaysia", "johor", "penang"], region: "Kuala Lumpur", longitude: 101.6869, latitude: 3.139, kind: "country" },
+  { keywords: ["tiongkok", "china", "beijing", "shanghai", "hong kong", "taiwan"], region: "Beijing", longitude: 116.4074, latitude: 39.9042, kind: "country" },
+  { keywords: ["amerika", "washington", "trump", "new york", "wall street"], region: "Washington", longitude: -77.0369, latitude: 38.9072, kind: "country" },
+  { keywords: ["prancis", "paris", "lyon", "marseille"], region: "Paris", longitude: 2.3522, latitude: 48.8566, kind: "country" },
+  { keywords: ["jerman", "berlin", "munich", "frankfurt", "hamburg"], region: "Berlin", longitude: 13.405, latitude: 52.52, kind: "country" },
+  { keywords: ["inggris", "london", "manchester", "liverpool"], region: "London", longitude: -0.1276, latitude: 51.5072, kind: "country" },
+  { keywords: ["belanda", "amsterdam", "rotterdam"], region: "Amsterdam", longitude: 4.9041, latitude: 52.3676, kind: "country" },
+  { keywords: ["italia", "roma", "milan"], region: "Roma", longitude: 12.4964, latitude: 41.9028, kind: "country" },
+  { keywords: ["spanyol", "madrid", "barcelona"], region: "Madrid", longitude: -3.7038, latitude: 40.4168, kind: "country" },
+  { keywords: ["belgia", "brussels"], region: "Brussels", longitude: 4.3517, latitude: 50.8503, kind: "country" },
+  { keywords: ["jepang", "tokyo"], region: "Tokyo", longitude: 139.6917, latitude: 35.6895, kind: "country" },
+  { keywords: ["korea selatan", "seoul"], region: "Seoul", longitude: 126.978, latitude: 37.5665, kind: "country" },
+  { keywords: ["australia", "sydney", "canberra", "melbourne"], region: "Sydney", longitude: 151.2093, latitude: -33.8688, kind: "country" },
+  { keywords: ["india", "new delhi", "mumbai"], region: "New Delhi", longitude: 77.209, latitude: 28.6139, kind: "country" },
+  { keywords: ["arab saudi", "riyadh", "jeddah", "mekah", "makkah"], region: "Riyadh", longitude: 46.6753, latitude: 24.7136, kind: "country" },
+  { keywords: ["iran", "teheran", "tehran"], region: "Teheran", longitude: 51.389, latitude: 35.6892, kind: "country" },
+  { keywords: ["israel", "palestina", "gaza", "yerusalem", "jerusalem"], region: "Yerusalem", longitude: 35.2137, latitude: 31.7683, kind: "country" },
+  { keywords: ["uni emirat arab", "dubai", "abu dhabi"], region: "Dubai", longitude: 55.2708, latitude: 25.2048, kind: "country" },
+  { keywords: ["turki", "ankara", "istanbul"], region: "Ankara", longitude: 32.8541, latitude: 39.9208, kind: "country" },
+  { keywords: ["kuwait"], region: "Kuwait City", longitude: 47.9774, latitude: 29.3759, kind: "country" },
+  { keywords: ["irak", "baghdad"], region: "Baghdad", longitude: 44.3661, latitude: 33.3152, kind: "country" },
+  { keywords: ["suriah", "damaskus"], region: "Damaskus", longitude: 36.2765, latitude: 33.5138, kind: "country" },
+  { keywords: ["lebanon", "beirut"], region: "Beirut", longitude: 35.5018, latitude: 33.8938, kind: "country" },
+  { keywords: ["qatar", "doha"], region: "Doha", longitude: 51.531, latitude: 25.2854, kind: "country" },
+  { keywords: ["yaman", "sanaa"], region: "Sanaa", longitude: 44.191, latitude: 15.3694, kind: "country" },
+  { keywords: ["yordania", "amman"], region: "Amman", longitude: 35.9106, latitude: 31.9539, kind: "country" },
+  { keywords: ["rusia", "moskow", "ukraina", "kyiv", "kiev"], region: "Moscow", longitude: 37.6173, latitude: 55.7558, kind: "country" },
+  { keywords: ["thailand", "bangkok", "vietnam", "hanoi", "filipina", "manila"], region: "Bangkok", longitude: 100.5018, latitude: 13.7563, kind: "country" },
+  { keywords: ["jawa", "jawa timur", "jawa tengah", "jawa barat"], region: "Jawa", longitude: 110.0, latitude: -7.4, kind: "area" },
+  { keywords: ["sumatera", "sumatra"], region: "Sumatera", longitude: 101.5, latitude: 0.5, kind: "area" },
+  { keywords: ["kalimantan", "borneo"], region: "Kalimantan", longitude: 114.0, latitude: -1.0, kind: "area" },
+  { keywords: ["sulawesi", "celebes"], region: "Sulawesi", longitude: 120.5, latitude: -2.0, kind: "area" },
+  { keywords: ["papua", "irian"], region: "Papua", longitude: 138.5, latitude: -3.5, kind: "area" },
 ]
 
 function matchesKeyword(text: string, keyword: string) {
@@ -84,11 +103,46 @@ function matchesKeyword(text: string, keyword: string) {
   return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i").test(lower)
 }
 
+function keywordIndex(text: string, keyword: string): number {
+  const lower = text.toLowerCase()
+  if (keyword.endsWith(" ")) {
+    const index = lower.indexOf(keyword)
+    return index
+  }
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const match = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i").exec(lower)
+  if (!match) return -1
+  return match.index + match[1].length
+}
+
+const KIND_SPECIFICITY: Record<string, number> = { city: 0, area: 1, country: 2 }
+
+/**
+ * Deteksi wilayah paling relevan: utamakan kota spesifik, lalu wilayah,
+ * lalu negara; bila tingkatnya sama pilih yang muncul paling awal di teks.
+ * Mengembalikan undefined bila tidak yakin agar berita tidak dipin ke lokasi
+ * yang salah.
+ */
 export function detectNewsRegion(text: string): NewsRegion | undefined {
   if (!text) return undefined
-  return NEWS_REGIONS.find((region) =>
-    region.keywords.some((keyword) => matchesKeyword(text, keyword))
-  )
+  let best:
+    | { region: NewsRegion; index: number; specificity: number }
+    | undefined
+  for (const region of NEWS_REGIONS) {
+    for (const keyword of region.keywords) {
+      const index = keywordIndex(text, keyword)
+      if (index < 0) continue
+      const specificity = KIND_SPECIFICITY[region.kind ?? "city"] ?? 0
+      if (
+        !best ||
+        specificity < best.specificity ||
+        (specificity === best.specificity && index < best.index)
+      ) {
+        best = { region, index, specificity }
+      }
+    }
+  }
+  return best?.region
 }
 
 /** Ekstrak kandidat nama tempat dari teks ("di Banjarmasin", "kota Malang"). */
@@ -123,6 +177,38 @@ export function extractPlaceCandidates(text: string): string[] {
     "Kota",
     "Kabupaten",
     "Provinsi",
+    "Sekolah",
+    "Kampus",
+    "Universitas",
+    "Kantor",
+    "Pasar",
+    "Rumah",
+    "Jalan",
+    "Pusat",
+    "Daerah",
+    "Nasional",
+    "Internasional",
+    "Pemerintah",
+    "Pemkab",
+    "Pemkot",
+    "Perusahaan",
+    "Menteri",
+    "Presiden",
+    "Gubernur",
+    "Direktur",
+    "Ketua",
+    "Warga",
+    "Polisi",
+    "Video",
+    "Foto",
+    "Teknologi",
+    "Ekonomi",
+    "Bisnis",
+    "Olahraga",
+    "Politik",
+    "Hukum",
+    "Kesehatan",
+    "Pendidikan",
   ])
   const found = new Set<string>()
   const regex =

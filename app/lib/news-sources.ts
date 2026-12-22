@@ -343,7 +343,18 @@ export type NewsSignalInput = {
 export function toNewsSignal(input: NewsSignalInput): LiveSignal {
   const { item } = input
   const { title, outlet } = splitOutletSuffix(item.title, item.outlet)
-  const region = detectNewsRegion(`${title} ${item.description}`)
+  // Deteksi lokasi hanya dari judul agar sebutan tempat insidental di
+  // ringkasan (mis. "suku bunga China") tidak menarik berita ke kota lain.
+  const SPORT_TITLE =
+    /\b(liga|sepak ?bola|piala|skor|gol|arsenal|chelsea|manchester|liverpool|real madrid|barcelona|juventus|persija|persib|persebaya|timnas)\b/i
+  let region = detectNewsRegion(title)
+  if (
+    region &&
+    SPORT_TITLE.test(title) &&
+    (region.kind === "country" || region.kind === "area")
+  ) {
+    region = undefined
+  }
   const occurredAt = item.occurredAt ?? input.fallbackOccurredAt ?? null
   const severity = newsSeverity(`${title} ${item.description}`)
   const href = item.link.startsWith("http") ? item.link : input.sourceUrl
@@ -362,7 +373,7 @@ export function toNewsSignal(input: NewsSignalInput): LiveSignal {
     title,
     detail:
       (item.description || "Ringkasan tidak disertakan oleh kanal RSS.") +
-      (region ? ` Lokasi diperkirakan dari kata kunci berita: ${region.region}.` : "") +
+      (region ? ` Lokasi diperkirakan dari kata kunci judul berita: ${region.region}.` : "") +
       (outlet ? ` Sumber: ${outlet}.` : ""),
     url: href,
     occurredAt,
@@ -371,5 +382,11 @@ export function toNewsSignal(input: NewsSignalInput): LiveSignal {
     longitude: region?.longitude ?? null,
     latitude: region?.latitude ?? null,
     origin: "live",
+    ...(region
+      ? {
+          locationPrecision: region.kind ?? ("city" as const),
+          locationSource: "title" as const,
+        }
+      : {}),
   }
 }

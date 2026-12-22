@@ -604,8 +604,9 @@ export function ThreatNetwork({
             {agentNews ? (
               <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border/70 bg-background/95 py-1 pr-1 pl-3 text-[11px] shadow-md backdrop-blur">
                 <span className="truncate">
-                  Hasil AI · “{agentNews.query}” · {agentNews.items.length}{" "}
-                  berita
+                  Hasil AI · “{agentNews.query}” ·{" "}
+                  {agentNews.items.filter(hasCoords).length}/
+                  {agentNews.items.length} berita terpetakan
                 </span>
                 <button
                   type="button"

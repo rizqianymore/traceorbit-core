@@ -10,10 +10,18 @@ export type AgentRecommendation = {
   decision: RecommendationDecision
 }
 
+export type ChatFeedback = {
+  verdict: "up" | "down"
+  correction?: string
+  state: "sending" | "saved" | "error"
+}
+
 export type ChatMessage = {
   id: number
   role: "agent" | "human"
   text: string
+  question?: string
+  feedback?: ChatFeedback
   recommendations?: AgentRecommendation[]
   connectionMap?: ConnectionMapData | null
 }
