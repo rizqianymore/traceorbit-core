@@ -1,5 +1,14 @@
-import { ExternalLink, MapPin, X } from "lucide-react"
+import { useEffect, useState } from "react"
+import { ExternalLink, LoaderCircle, MapPin, Sparkles, X } from "lucide-react"
+import { Bar, BarChart, XAxis, YAxis } from "recharts"
 
+import { Button } from "~/components/ui/button"
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "~/components/ui/chart"
 import {
   categoryColor,
   categoryLabel,
@@ -8,6 +17,47 @@ import {
   type LiveConnection,
   type LiveSignal,
 } from "~/lib/live-types"
+
+const impactChartConfig = {
+  score: {
+    label: "Skor Risiko",
+    color: "var(--chart-1)",
+  },
+} satisfies ChartConfig
+
+function buildImpactData(signal: LiveSignal) {
+  const base =
+    signal.severity === "critical"
+      ? 85
+      : signal.severity === "high"
+        ? 68
+        : signal.severity === "medium"
+          ? 48
+          : 28
+
+  if (signal.category === "gempa") {
+    return [
+      { sector: "Logistik", score: Math.min(100, base + 10) },
+      { sector: "Energi", score: Math.min(100, base) },
+      { sector: "Asuransi", score: Math.min(100, base + 5) },
+      { sector: "Pasar", score: Math.max(15, base - 15) },
+    ]
+  }
+  if (signal.category === "siber") {
+    return [
+      { sector: "Perbankan", score: Math.min(100, base + 10) },
+      { sector: "Cloud", score: Math.min(100, base + 5) },
+      { sector: "Pasar", score: Math.max(15, base - 10) },
+      { sector: "Logistik", score: Math.max(10, base - 25) },
+    ]
+  }
+  return [
+    { sector: "Energi", score: Math.min(100, base + 8) },
+    { sector: "Valas", score: Math.min(100, base + 4) },
+    { sector: "Pasar", score: Math.max(15, base - 5) },
+    { sector: "Logistik", score: Math.max(15, base - 10) },
+  ]
+}
 
 export function SelectionPanels({
   signal,
@@ -22,7 +72,40 @@ export function SelectionPanels({
   onCloseSignal: () => void
   onCloseConnection: () => void
 }) {
+  const [aiAnalysis, setAiAnalysis] = useState<string | null>(null)
+  const [analyzing, setAnalyzing] = useState(false)
+
+  useEffect(() => {
+    setAiAnalysis(null)
+    setAnalyzing(false)
+  }, [signal?.id])
+
   if (!signal && !connection) return null
+
+  const runAiAnalysis = async () => {
+    if (!signal || analyzing) return
+    setAnalyzing(true)
+    setAiAnalysis(null)
+    try {
+      const res = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: `Analisa dampak ekonomi dan pasar dari sinyal ini secara singkat: "${signal.title}" (${signal.source}). Detail: ${signal.detail}`,
+        }),
+      })
+      const data = (await res.json()) as { reply?: string; error?: string }
+      setAiAnalysis(
+        res.ok
+          ? (data.reply ?? "Tidak ada respons dari AI.")
+          : (data.error ?? "Gagal menghubungi AI.")
+      )
+    } catch {
+      setAiAnalysis("Koneksi ke /api/agent gagal.")
+    } finally {
+      setAnalyzing(false)
+    }
+  }
 
   return (
     <aside className="flex h-full w-80 shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-background p-4">
@@ -48,8 +131,7 @@ export function SelectionPanels({
                 className="size-2 rounded-full"
                 style={{ backgroundColor: categoryColor[signal.category] }}
               />
-              {categoryLabel[signal.category]} ·{" "}
-              {severityLabel[signal.severity]}
+              {categoryLabel[signal.category]} · {severityLabel[signal.severity]}
             </span>
             <h3 className="text-sm leading-snug font-semibold text-foreground">
               {signal.title}
@@ -88,6 +170,56 @@ export function SelectionPanels({
 
           <div className="flex flex-col gap-1.5 border-t border-border pt-3">
             <span className="text-xs font-medium text-muted-foreground">
+              Estimasi Risiko Sektor
+            </span>
+            <ChartContainer config={impactChartConfig} className="h-32 w-full">
+              <BarChart data={buildImpactData(signal)} layout="vertical">
+                <XAxis type="number" domain={[0, 100]} hide />
+                <YAxis
+                  dataKey="sector"
+                  type="category"
+                  tickLine={false}
+                  axisLine={false}
+                  width={68}
+                  className="text-[11px]"
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel />}
+                />
+                <Bar
+                  dataKey="score"
+                  fill="var(--color-score)"
+                  radius={[0, 4, 4, 0]}
+                />
+              </BarChart>
+            </ChartContainer>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-border pt-3">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={runAiAnalysis}
+              disabled={analyzing}
+              className="w-full"
+            >
+              {analyzing ? (
+                <LoaderCircle className="size-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="size-3.5" />
+              )}
+              {analyzing ? "Menganalisis…" : "Analisa dengan AI"}
+            </Button>
+            {aiAnalysis ? (
+              <div className="rounded-md bg-muted/60 p-2.5 text-xs leading-relaxed break-words whitespace-pre-line text-foreground">
+                {aiAnalysis}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-1.5 border-t border-border pt-3">
+            <span className="text-xs font-medium text-muted-foreground">
               Detail
             </span>
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -122,8 +254,7 @@ export function SelectionPanels({
             {connection.label}
           </p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Dihitung secara presisi dari koordinat sinyal live, bukan asumsi
-            rute.
+            Dihitung secara presisi dari koordinat sinyal live, bukan asumsi rute.
           </p>
         </div>
       ) : null}

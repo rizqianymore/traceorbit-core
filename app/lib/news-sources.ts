@@ -122,6 +122,48 @@ export const NEWS_FEED_DEFS: NewsFeedDef[] = [
     note: "Kanal RSS Okezone",
     ttl: 600,
   },
+  {
+    id: "detik-finance",
+    name: "Detik Finance",
+    url: "https://finance.detik.com/rss",
+    note: "Kanal RSS Detik Finance",
+    ttl: 600,
+  },
+  {
+    id: "kontan",
+    name: "Kontan",
+    url: "https://www.kontan.co.id/rss",
+    note: "Kanal RSS Kontan",
+    ttl: 600,
+  },
+  {
+    id: "cnbc-entrepreneur",
+    name: "CNBC Entrepreneur",
+    url: "https://www.cnbcindonesia.com/entrepreneur/rss",
+    note: "Kanal RSS CNBC Indonesia Entrepreneur & UMKM",
+    ttl: 600,
+  },
+  {
+    id: "cnbc-syariah",
+    name: "CNBC Syariah",
+    url: "https://www.cnbcindonesia.com/syariah/rss",
+    note: "Kanal RSS CNBC Indonesia Ekonomi Syariah",
+    ttl: 600,
+  },
+  {
+    id: "bbc-business",
+    name: "BBC Business",
+    url: "https://feeds.bbci.co.uk/news/business/rss.xml",
+    note: "Kanal RSS BBC News Business Internasional",
+    ttl: 600,
+  },
+  {
+    id: "cnbc-world",
+    name: "CNBC World",
+    url: "https://www.cnbc.com/id/100727362/device/rss/rss.html",
+    note: "Kanal RSS CNBC Global Markets & Ekonomi",
+    ttl: 600,
+  },
 ]
 
 export function decodeXml(value: string) {
