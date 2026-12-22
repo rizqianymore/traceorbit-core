@@ -1,6 +1,8 @@
 import type {
   CryptoAsset,
   CryptoSection,
+  EconomyNewsItem,
+  EconomyNewsTopic,
   EconomySnapshot,
   EconomySource,
   FxRate,
@@ -9,6 +11,13 @@ import type {
   PeerEconomy,
   MarketQuote,
 } from "~/lib/economy-types"
+import {
+  economyNewsTopicLabel,
+} from "~/lib/economy-types"
+import {
+  parseNewsFeed,
+  splitOutletSuffix,
+} from "~/lib/news-sources"
 
 const USER_AGENT =
   "TraceOrbit/1.0 (live economic dashboard; +https://traceorbit.id)"
@@ -22,7 +31,9 @@ type SourceDef = {
   ttl: number
 }
 
-const SOURCE_DEFS: SourceDef[] = [
+type NewsSourceDef = SourceDef & { defaultTopic?: EconomyNewsTopic }
+
+const CORE_SOURCE_DEFS: SourceDef[] = [
   {
     id: "tradingview",
     name: "TradingView Scanner",
@@ -66,6 +77,98 @@ const SOURCE_DEFS: SourceDef[] = [
     ttl: 600,
   },
 ]
+
+const NEWS_SOURCE_DEFS: NewsSourceDef[] = [
+  {
+    id: "news-antara-ekonomi",
+    name: "Antara Ekonomi",
+    url: "https://www.antaranews.com/rss/ekonomi.xml",
+    note: "RSS ekonomi Antara (gratis)",
+    ttl: 240,
+  },
+  {
+    id: "news-cnbc-market",
+    name: "CNBC Indonesia Market",
+    url: "https://www.cnbcindonesia.com/market/rss",
+    note: "RSS pasar & ekonomi CNBC Indonesia (gratis)",
+    ttl: 180,
+  },
+  {
+    id: "news-cnn-ekonomi",
+    name: "CNN Indonesia Ekonomi",
+    url: "https://www.cnnindonesia.com/ekonomi/rss",
+    note: "RSS ekonomi CNN Indonesia (gratis)",
+    ttl: 240,
+  },
+  {
+    id: "news-tempo-bisnis",
+    name: "Tempo Bisnis",
+    url: "https://rss.tempo.co/bisnis",
+    note: "RSS bisnis Tempo (gratis)",
+    ttl: 300,
+  },
+  {
+    id: "news-katadata",
+    name: "Katadata",
+    url: "https://katadata.co.id/rss",
+    note: "RSS ekonomi & industri Katadata (gratis)",
+    ttl: 300,
+  },
+  {
+    id: "news-kontan-investasi",
+    name: "Kontan Investasi",
+    url: "https://investasi.kontan.co.id/rss",
+    note: "RSS pasar & investasi Kontan (gratis)",
+    ttl: 240,
+  },
+  {
+    id: "news-detik-finance",
+    name: "Detik Finance",
+    url: "https://finance.detik.com/rss",
+    note: "RSS ekonomi & keuangan Detik (gratis)",
+    ttl: 180,
+  },
+  {
+    id: "news-republika-ekonomi",
+    name: "Republika Ekonomi",
+    url: "https://www.republika.co.id/rss/ekonomi",
+    note: "RSS ekonomi Republika (gratis)",
+    ttl: 300,
+  },
+  {
+    id: "news-google-ekonomi",
+    name: "Google News — Ekonomi Indonesia",
+    url: "https://news.google.com/rss/search?q=ekonomi+Indonesia+OR+BI+Rate+OR+inflasi+OR+APBN+OR+rupiah&hl=id&gl=ID&ceid=ID:id",
+    note: "Agregasi berita ekonomi Indonesia (Google News RSS, gratis)",
+    ttl: 240,
+  },
+  {
+    id: "news-cnbc-intl",
+    name: "CNBC International Business",
+    url: "https://www.cnbc.com/id/10001147/device/rss/rss.html",
+    note: "RSS bisnis global CNBC (gratis)",
+    ttl: 300,
+    defaultTopic: "global",
+  },
+  {
+    id: "news-bbc-business",
+    name: "BBC Business",
+    url: "https://feeds.bbci.co.uk/news/business/rss.xml",
+    note: "RSS bisnis global BBC (gratis)",
+    ttl: 300,
+    defaultTopic: "global",
+  },
+  {
+    id: "news-marketwatch",
+    name: "MarketWatch",
+    url: "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+    note: "RSS pasar global MarketWatch (gratis)",
+    ttl: 300,
+    defaultTopic: "global",
+  },
+]
+
+const SOURCE_DEFS: SourceDef[] = [...CORE_SOURCE_DEFS, ...NEWS_SOURCE_DEFS]
 
 type SourceState = {
   ok: boolean
@@ -663,6 +766,127 @@ async function loadPeers(): Promise<PeerEconomy[]> {
   return rows
 }
 
+/* ---------------------------- Berita ekonomi ----------------------------- */
+
+const TOPIC_RULES: Array<{ topic: EconomyNewsTopic; pattern: RegExp }> = [
+  {
+    topic: "moneter",
+    pattern:
+      /\b(bank indonesia|bi[- ]?rate|suku bunga|inflasi|rupiah|ojk|lps|bank|moneter|likuiditas|kredit|kpr|deposito|bunga acuan)\b/i,
+  },
+  {
+    topic: "pasar",
+    pattern:
+      /\b(ihsg|saham|bursa|indeks|obligasi|sbn|surat berharga|emas|antam|dolar|valas|kripto|bitcoin|reksa dana|komoditas)\b/i,
+  },
+  {
+    topic: "fiskal",
+    pattern:
+      /\b(apbn|pajak|anggaran|belanja negara|defisit|utang|penerimaan negara|bea cukai|subsidi|pungutan)\b/i,
+  },
+  {
+    topic: "dagang",
+    pattern:
+      /\b(ekspor|impor|perdagangan|neraca dagang|tarif|wto|logistik|pelabuhan|tol laut)\b/i,
+  },
+  {
+    topic: "energi",
+    pattern:
+      /\b(minyak|gas|batu bara|listrik|pln|lpg|bbm|nikel|tambang|energi|solar|pertalite|ebt|smelter)\b/i,
+  },
+  {
+    topic: "korporasi",
+    pattern:
+      /\b(ipo|emiten|laba|rugi|merger|akuisisi|investasi|pabrik|perusahaan|holding|bumn|startup|phk|tenaga kerja|ump|umk)\b/i,
+  },
+  {
+    topic: "global",
+    pattern:
+      /\b(the fed|fed|amerika|tiongkok|china|jepang|eropa|global|internasional|trump|resesi|pasar dunia)\b/i,
+  },
+]
+
+function classifyNewsTopic(
+  text: string,
+  defaultTopic: EconomyNewsTopic = "umum"
+): EconomyNewsTopic {
+  for (const rule of TOPIC_RULES) {
+    if (rule.pattern.test(text)) return rule.topic
+  }
+  return defaultTopic
+}
+
+function newsId(seed: string) {
+  let hash = 0
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) | 0
+  }
+  return Math.abs(hash).toString(36)
+}
+
+async function loadNewsSource(
+  def: NewsSourceDef
+): Promise<EconomyNewsItem[]> {
+  const response = await fetchWithTimeout(
+    def.url,
+    {
+      headers: {
+        Accept: "application/rss+xml, application/xml, text/xml, */*",
+      },
+    },
+    12_000
+  )
+  const xml = await response.text()
+  const items = parseNewsFeed(xml, 12)
+  if (items.length === 0) {
+    throw new Error("RSS tidak berisi item yang bisa dibaca")
+  }
+  return items.map((item) => {
+    const { title, outlet } = splitOutletSuffix(item.title, item.outlet)
+    const source = outlet ?? def.name
+    const text = `${title} ${item.description}`
+    const topic = classifyNewsTopic(text, def.defaultTopic ?? "umum")
+    const url = item.link.startsWith("http") ? item.link : def.url
+    return {
+      id: `${def.id}-${newsId(`${item.link || title}-${item.occurredAt ?? ""}`)}`,
+      title,
+      url,
+      source,
+      sourceId: def.id,
+      summary: item.description,
+      publishedAt: item.occurredAt,
+      topic,
+      topicLabel: economyNewsTopicLabel[topic],
+    }
+  })
+}
+
+function normalizeNewsTitle(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+function mergeEconomyNews(groups: Array<EconomyNewsItem[] | null>): EconomyNewsItem[] {
+  const seen = new Set<string>()
+  const merged: EconomyNewsItem[] = []
+  for (const item of groups.flat()) {
+    if (!item) continue
+    const key = normalizeNewsTitle(item.title)
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    merged.push(item)
+  }
+  merged.sort((a, b) => {
+    const timeA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0
+    const timeB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0
+    return timeB - timeA
+  })
+  return merged.slice(0, 60)
+}
+
 /* ------------------------------- Snapshot -------------------------------- */
 
 let snapshotCache: { at: number; snapshot: EconomySnapshot } | null = null
@@ -675,13 +899,21 @@ export async function getEconomySnapshot(): Promise<EconomySnapshot> {
   if (snapshotInflight) return snapshotInflight
 
   const promise = (async () => {
-    const [quotes, fx, macro, peers, crypto, fearGreed] = await Promise.all([
-      runSource(SOURCE_DEFS[0], loadMarkets, (value) => value.length),
-      runSource(SOURCE_DEFS[1], loadFx, (value) => value.rates.length),
-      runSource(SOURCE_DEFS[2], loadMacro, (value) => value.length),
-      runSource(SOURCE_DEFS[3], loadPeers, (value) => value.length),
-      runSource(SOURCE_DEFS[4], loadCrypto, (value) => value.assets.length + 3),
-      runSource(SOURCE_DEFS[5], loadFearGreed, () => 1),
+    const [quotes, fx, macro, peers, crypto, fearGreed, ...newsGroups] =
+      await Promise.all([
+      runSource(CORE_SOURCE_DEFS[0], loadMarkets, (value) => value.length),
+      runSource(CORE_SOURCE_DEFS[1], loadFx, (value) => value.rates.length),
+      runSource(CORE_SOURCE_DEFS[2], loadMacro, (value) => value.length),
+      runSource(CORE_SOURCE_DEFS[3], loadPeers, (value) => value.length),
+      runSource(
+        CORE_SOURCE_DEFS[4],
+        loadCrypto,
+        (value) => value.assets.length + 3
+      ),
+      runSource(CORE_SOURCE_DEFS[5], loadFearGreed, () => 1),
+      ...NEWS_SOURCE_DEFS.map((def) =>
+        runSource(def, () => loadNewsSource(def), (value) => value.length)
+      ),
     ])
 
     const sources: EconomySource[] = SOURCE_DEFS.map((def) => {
@@ -718,6 +950,13 @@ export async function getEconomySnapshot(): Promise<EconomySnapshot> {
     }, null)
 
     const marketQuotes = quotes ?? []
+    const economyNews = mergeEconomyNews(newsGroups)
+    const newsSourceIds = new Set(NEWS_SOURCE_DEFS.map((def) => def.id))
+    const newsSources = sources.filter((source) =>
+      newsSourceIds.has(source.id)
+    )
+    const newsNewestAt =
+      economyNews.find((item) => item.publishedAt)?.publishedAt ?? null
     const cryptoSection: CryptoSection | null = crypto
       ? { ...crypto, fearGreed: fearGreed ?? null }
       : fearGreed
@@ -747,6 +986,10 @@ export async function getEconomySnapshot(): Promise<EconomySnapshot> {
         sourcesTotal: sources.length,
         medianLatencyMs: medianLatency,
         lastSuccessAt,
+        news: economyNews.length,
+        newsNewestAt,
+        newsSourcesOnline: newsSources.filter((source) => source.ok).length,
+        newsSourcesTotal: newsSources.length,
       },
       quotes: marketQuotes,
       fx: fx?.rates ?? [],
@@ -754,6 +997,7 @@ export async function getEconomySnapshot(): Promise<EconomySnapshot> {
       macro: macro ?? [],
       peers: peers ?? [],
       crypto: cryptoSection,
+      news: economyNews,
       sources,
     }
 

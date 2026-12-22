@@ -17,13 +17,8 @@ export async function loader() {
     getLiveSnapshot({ includeNews: true }),
   ])
 
-  const news = live.signals
-    .filter((signal) => signal.category === "berita")
-    .slice(0, 12)
-
   return {
     economy,
-    news,
     support: {
       summary: live.summary,
       sources: live.sources,
@@ -35,7 +30,6 @@ export default function Economy({ loaderData }: Route.ComponentProps) {
   return (
     <EconomyDashboard
       economy={loaderData.economy}
-      news={loaderData.news}
       support={loaderData.support}
     />
   )

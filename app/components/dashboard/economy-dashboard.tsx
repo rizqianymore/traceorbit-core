@@ -14,16 +14,14 @@ import { NewsCard } from "~/components/dashboard/economy-news-card"
 import { PeersCard } from "~/components/dashboard/economy-peers-card"
 import { SourcesCard } from "~/components/dashboard/economy-sources-card"
 import type { EconomySnapshot, MarketQuote } from "~/lib/economy-types"
-import type { LiveSignal, LiveSnapshot } from "~/lib/live-types"
+import type { LiveSnapshot } from "~/lib/live-types"
 import { EconomyRealtimeChart } from "./economy-realtime-chart"
 
 export function EconomyDashboard({
   economy,
-  news,
   support,
 }: {
   economy: EconomySnapshot
-  news: LiveSignal[]
   support: {
     summary: LiveSnapshot["summary"]
     sources: LiveSnapshot["sources"]
@@ -101,7 +99,11 @@ export function EconomyDashboard({
 
           <TabsContent value="berita" className="grid gap-4 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              <NewsCard news={news} />
+              <NewsCard
+                news={snapshot.news}
+                newsSourcesOnline={snapshot.summary.newsSourcesOnline}
+                newsSourcesTotal={snapshot.summary.newsSourcesTotal}
+              />
             </div>
             <CryptoCard crypto={snapshot.crypto} />
           </TabsContent>

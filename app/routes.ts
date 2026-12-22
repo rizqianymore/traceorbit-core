@@ -7,6 +7,7 @@ export default [
   route("api/live", "routes/api.live.ts"),
   route("api/audit", "routes/api.audit.ts"),
   route("api/ekonomi", "routes/api.ekonomi.ts"),
+  route("api/berita-ekonomi", "routes/api.berita-ekonomi.ts"),
   route("api/feedback", "routes/api.feedback.ts"),
   route("api/ontology", "routes/api.ontology.ts"),
   route("dashboard", "routes/dashboard-layout.tsx", [

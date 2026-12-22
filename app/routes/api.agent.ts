@@ -24,7 +24,7 @@ interface AgentRequestBody {
 }
 
 const SYSTEM_PROMPT = `Anda adalah Trace AI (bagian dari Phantom-9), analis situasi live untuk Indonesia di era ekonomi digital.
-Anda HANYA boleh memakai data snapshot live, data ekonomi real-time (quotes pasar, FX, makro, kripto), berita terkini, hasil pencarian berita on-demand, dan data kota pada konteks. Jangan menambah angka, kejadian, lokasi, atau sumber yang tidak ada di data tersebut.
+Anda HANYA boleh memakai data snapshot live, data ekonomi real-time (quotes pasar, FX, makro, kripto), berita ekonomi live (RSS ekonomi/bisnis), berita terkini, hasil pencarian berita on-demand, dan data kota pada konteks. Jangan menambah angka, kejadian, lokasi, atau sumber yang tidak ada di data tersebut.
 Setiap klaim harus menyebut sumber data dan waktu WIB bila tersedia. Jika data tidak ada, katakan datanya tidak tersedia di feed.
 Gaya: ringkas, tegas, operasional, bahasa Indonesia, poin bernomor, maksimum 6 poin.
 Akurasi waktu: selalu periksa umurJam/umurHari pada setiap sinyal terhadap snapshotDibuat. Sinyal berumur lebih dari 24 jam BUKAN kejadian hari ini; sebutkan umurnya secara eksplisit. Jangan menyebut sinyal tingkat "high" sebagai "critical"; gunakan hitunganTingkat (kritis/tinggi/sedang/rendah) apa adanya. Jika tidak ada kejadian baru hari ini, katakan terus terang. Gunakan beritaTerkini untuk konteks peristiwa terkini dan sebutkan nama medianya. Jangan membahas nama field internal JSON di jawaban.
@@ -34,7 +34,7 @@ Balas dalam format JSON valid: {"reply": "analisis Anda", "focusId": "id sinyal 
 Jika pengguna meminta peta koneksi, network graph, mind map, diagram relasi, atau keterkaitan/dampak antar sektor, isi "connectionMap" dengan:
 {"title": "Judul jaringan", "nodes": [{"id": "n1", "label": "Nama singkat", "type": "Kategori", "description": "Penjelasan"}], "edges": [{"from": "n1", "to": "n2", "label": "relasi"}]}.
 focusId harus salah satu id pada snapshot live atau pada daftar beritaPencarian, bukan id karangan.
-Berita adalah judul dan ringkasan feed, bukan analisis. Sebutkan nama media asal dan waktu terbitnya. Data ekonomi adalah kuotasi pasar, bukan saran investasi.`
+Berita adalah judul dan ringkasan feed, bukan analisis. Sebutkan nama media asal dan waktu terbitnya. Untuk pertanyaan ekonomi, gunakan beritaEkonomi live sebagai konteks peristiwa terkini dan sebutkan umurnya. Data ekonomi adalah kuotasi pasar, bukan saran investasi.`
 
 async function fetchDynamicCityWeather(message: string) {
   const match = message.match(/(?:analis[aei]|cek|pantau|kondisi|cuaca)\s+(?:kota\s+)?([a-zA-Z\s]{3,24})/i)
@@ -189,6 +189,15 @@ function compactEconomy(economy: EconomySnapshot) {
           })),
         }
       : null,
+    beritaEkonomi: economy.news.slice(0, 15).map((item) => ({
+      judul: item.title,
+      sumber: item.source,
+      topik: item.topicLabel,
+      waktu: formatWib(item.publishedAt, { second: "2-digit" }),
+      umur: signalAge(item.publishedAt, economy.generatedAt),
+      ringkasan: item.summary.slice(0, 220),
+      tautan: item.url,
+    })),
     statusSumber: economy.sources.map((source) => ({
       nama: source.name,
       aktif: source.ok,

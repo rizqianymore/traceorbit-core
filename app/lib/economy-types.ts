@@ -68,6 +68,28 @@ export type CryptoSection = {
   } | null
 }
 
+export type EconomyNewsTopic =
+  | "pasar"
+  | "moneter"
+  | "fiskal"
+  | "dagang"
+  | "energi"
+  | "korporasi"
+  | "global"
+  | "umum"
+
+export type EconomyNewsItem = {
+  id: string
+  title: string
+  url: string
+  source: string
+  sourceId: string
+  summary: string
+  publishedAt: string | null
+  topic: EconomyNewsTopic
+  topicLabel: string
+}
+
 export type EconomySource = {
   id: string
   name: string
@@ -92,6 +114,10 @@ export type EconomySnapshot = {
     sourcesTotal: number
     medianLatencyMs: number | null
     lastSuccessAt: string | null
+    news: number
+    newsNewestAt: string | null
+    newsSourcesOnline: number
+    newsSourcesTotal: number
   }
   quotes: MarketQuote[]
   fx: FxRate[]
@@ -99,6 +125,7 @@ export type EconomySnapshot = {
   macro: MacroIndicator[]
   peers: PeerEconomy[]
   crypto: CryptoSection | null
+  news: EconomyNewsItem[]
   sources: EconomySource[]
 }
 
@@ -109,6 +136,17 @@ export const marketGroupLabel: Record<MarketGroup, string> = {
   obligasi: "Obligasi",
   komoditas: "Komoditas",
   kripto: "Kripto",
+}
+
+export const economyNewsTopicLabel: Record<EconomyNewsTopic, string> = {
+  pasar: "Pasar",
+  moneter: "Moneter",
+  fiskal: "Fiskal",
+  dagang: "Perdagangan",
+  energi: "Energi",
+  korporasi: "Korporasi",
+  global: "Global",
+  umum: "Umum",
 }
 
 export const marketGroupOrder: MarketGroup[] = [

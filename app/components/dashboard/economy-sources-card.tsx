@@ -100,6 +100,10 @@ export function SourcesCard({
             {support.summary.aircraft} pesawat · {support.summary.earthquakes}{" "}
             gempa · {support.summary.headlines} berita live
           </p>
+          <p className="text-[9px] text-muted-foreground">
+            Berita ekonomi memakai RSS gratis terpisah; status tiap kanal ada di
+            daftar pipeline di atas.
+          </p>
         </div>
       </CardContent>
     </Card>
