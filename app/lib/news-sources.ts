@@ -164,6 +164,34 @@ export const NEWS_FEED_DEFS: NewsFeedDef[] = [
     note: "Kanal RSS CNBC Global Markets & Ekonomi",
     ttl: 600,
   },
+  {
+    id: "cnbc-investing",
+    name: "CNBC Investing",
+    url: "https://www.cnbc.com/id/15839069/device/rss/rss.html",
+    note: "Kanal RSS CNBC Investing & Pasar Modal Global",
+    ttl: 600,
+  },
+  {
+    id: "yahoo-finance",
+    name: "Yahoo Finance",
+    url: "https://finance.yahoo.com/news/rssindex",
+    note: "Kanal RSS Yahoo Finance Pasar & Saham Global",
+    ttl: 600,
+  },
+  {
+    id: "marketwatch",
+    name: "MarketWatch",
+    url: "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+    note: "Kanal RSS MarketWatch Berita Pasar Utama",
+    ttl: 600,
+  },
+  {
+    id: "aljazeera",
+    name: "Al Jazeera",
+    url: "https://www.aljazeera.com/xml/rss/all.xml",
+    note: "Kanal RSS Al Jazeera Berita & Geopolitik Global",
+    ttl: 600,
+  },
 ]
 
 export function decodeXml(value: string) {

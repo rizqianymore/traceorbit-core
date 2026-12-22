@@ -6,6 +6,7 @@ import type {
   LiveSnapshot,
   LiveSource,
 } from "~/lib/live-types"
+import { fetchAdsbLolAircraft } from "~/lib/adsb-lol.server"
 import { categoryColor, severityWeight } from "~/lib/live-types"
 import {
   describeHttpError,
@@ -466,71 +467,121 @@ type OpenSkyState = [
 ]
 
 async function loadFlights(): Promise<LiveSignal[]> {
-  const data = await fetchJson<{
-    time?: number
-    states?: OpenSkyState[] | null
-  }>(
-    "https://opensky-network.org/api/states/all?lamin=-11&lomin=95&lamax=6&lomax=141"
+  try {
+    const data = await fetchJson<{
+      time?: number
+      states?: OpenSkyState[] | null
+    }>(
+      "https://opensky-network.org/api/states/all?lamin=-11&lomin=95&lamax=6&lomax=141"
+    )
+    const states = data.states ?? []
+    const parsed = states
+      .filter((state) => {
+        const [, callsign, , , , longitude, latitude, , onGround] = state
+        return (
+          !onGround &&
+          longitude !== null &&
+          latitude !== null &&
+          longitude >= 95 &&
+          longitude <= 141 &&
+          latitude >= -11 &&
+          latitude <= 6 &&
+          Boolean(callsign?.trim())
+        )
+      })
+      .sort((a, b) => (b[4] ?? 0) - (a[4] ?? 0))
+      .slice(0, 100)
+      .map((state) => {
+        const [
+          icao24,
+          callsign,
+          origin,
+          ,
+          lastContact,
+          longitude,
+          latitude,
+          altitude,
+          ,
+          velocity,
+          bearing,
+          verticalRate,
+        ] = state
+        const speedKmh = Math.round((velocity ?? 0) * 3.6)
+        const altitudeFt = Math.round((altitude ?? 0) * 3.28084)
+        const flight = callsign?.trim() || icao24
+        const occurredAt =
+          lastContact !== null ? new Date(lastContact * 1000).toISOString() : null
+
+        return {
+          id: `flight-${icao24}`,
+          category: "penerbangan",
+          sourceId: "opensky",
+          source: "OpenSky Network",
+          sourceUrl: "https://opensky-network.org/",
+          title: flight,
+          detail:
+            `${origin}. Ketinggian ${altitudeFt.toLocaleString("id-ID")} ft, ` +
+            `kecepatan ${speedKmh.toLocaleString("id-ID")} km/jam, ` +
+            `arah ${Math.round(bearing ?? 0)}°, ` +
+            `vertikal ${Math.round(verticalRate ?? 0)} m/dtk. ` +
+            `ICAO24 ${icao24}.`,
+          url: `https://opensky-network.org/aircraft-profile?icao24=${icao24}`,
+          occurredAt,
+          severity: "low",
+          metric: `FL${Math.round(altitudeFt / 100)} · ${speedKmh} km/j`,
+          longitude: longitude ?? null,
+          latitude: latitude ?? null,
+          bearing: bearing ?? 0,
+        } satisfies LiveSignal
+      })
+    if (parsed.length > 0) return parsed
+  } catch {
+    // Fallback otomatis ke ADSB.lol jika OpenSky gagal / rate-limit
+  }
+
+  const { aircraft, now } = await fetchAdsbLolAircraft(
+    [
+      [-6.2, 106.8],
+      [-7.3, 112.7],
+      [-8.7, 115.2],
+      [-5.1, 119.4],
+      [3.6, 98.7],
+      [-1.2, 116.8],
+      [-2.5, 140.7],
+    ],
+    250
   )
-  const states = data.states ?? []
+  const occurredAt = now
+    ? new Date(now * 1000).toISOString()
+    : new Date().toISOString()
 
-  return states
-    .filter((state) => {
-      const [, callsign, , , , longitude, latitude, , onGround] = state
-      return (
-        !onGround &&
-        longitude !== null &&
-        latitude !== null &&
-        longitude >= 95 &&
-        longitude <= 141 &&
-        latitude >= -11 &&
-        latitude <= 6 &&
-        Boolean(callsign?.trim())
-      )
-    })
-    .sort((a, b) => (b[4] ?? 0) - (a[4] ?? 0))
+  return aircraft
+    .filter((ac) => typeof ac.lat === "number" && typeof ac.lon === "number")
     .slice(0, 100)
-    .map((state) => {
-      const [
-        icao24,
-        callsign,
-        origin,
-        ,
-        lastContact,
-        longitude,
-        latitude,
-        altitude,
-        ,
-        velocity,
-        bearing,
-        verticalRate,
-      ] = state
-      const speedKmh = Math.round((velocity ?? 0) * 3.6)
-      const altitudeFt = Math.round((altitude ?? 0) * 3.28084)
-      const flight = callsign?.trim() || icao24
-      const occurredAt =
-        lastContact !== null ? new Date(lastContact * 1000).toISOString() : null
-
+    .map((ac) => {
+      const hex = (ac.hex ?? "").toLowerCase()
+      const label = (ac.flight ?? "").trim() || hex.toUpperCase() || "AC"
+      const altFt = typeof ac.alt_baro === "number" ? Math.round(ac.alt_baro) : 0
+      const fl = Math.max(0, Math.round(altFt / 100))
+      const speedKmh = Math.round((ac.gs ?? 0) * 1.852)
+      const heading = Math.round(ac.track ?? 0)
       return {
-        id: `flight-${icao24}`,
+        id: `adsb-${hex || label}`,
         category: "penerbangan",
         sourceId: "opensky",
-        source: "OpenSky Network",
-        sourceUrl: "https://opensky-network.org/",
-        title: flight,
-        detail:
-          `${origin}. Ketinggian ${altitudeFt.toLocaleString("id-ID")} ft, ` +
-          `kecepatan ${speedKmh.toLocaleString("id-ID")} km/jam, ` +
-          `arah ${Math.round(bearing ?? 0)}°, ` +
-          `vertikal ${Math.round(verticalRate ?? 0)} m/dtk. ` +
-          `ICAO24 ${icao24}.`,
-        url: `https://opensky-network.org/aircraft-profile?icao24=${icao24}`,
+        source: "ADSB.lol",
+        sourceUrl: "https://adsb.lol/",
+        title: label,
+        detail: `Tipe ${ac.t ?? "-"}, registrasi ${ac.r ?? "-"}. Ketinggian ${altFt.toLocaleString("id-ID")} ft, kecepatan ${speedKmh.toLocaleString("id-ID")} km/jam, arah ${heading}°. HEX ${hex}.`,
+        url: hex
+          ? `https://globe.adsbexchange.com/?icao=${hex}`
+          : "https://adsb.lol/",
         occurredAt,
         severity: "low",
-        metric: `FL${Math.round(altitudeFt / 100)} · ${speedKmh} km/j`,
-        longitude: longitude ?? null,
-        latitude: latitude ?? null,
-        bearing: bearing ?? 0,
+        metric: `FL${fl} · ${speedKmh} km/j`,
+        longitude: ac.lon as number,
+        latitude: ac.lat as number,
+        bearing: heading,
       } satisfies LiveSignal
     })
 }
@@ -545,9 +596,20 @@ function formatRate(value: number) {
 
 async function loadRates(): Promise<LiveSignal[]> {
   const pairs = [
-    { code: "USD", label: "Dolar AS" },
-    { code: "EUR", label: "Euro" },
-    { code: "SGD", label: "Dolar Singapura" },
+    { code: "USD", label: "Dolar AS", lng: 106.8128, lat: -6.1819 },
+    { code: "EUR", label: "Euro", lng: 106.8097, lat: -6.225 },
+    { code: "SGD", label: "Dolar Singapura", lng: 106.8266, lat: -6.2297 },
+    { code: "JPY", label: "Yen Jepang", lng: 106.823, lat: -6.193 },
+    { code: "GBP", label: "Poundsterling", lng: 106.809, lat: -6.215 },
+    { code: "CNY", label: "Yuan Tiongkok", lng: 106.8169, lat: -6.1467 },
+    { code: "AUD", label: "Dolar Australia", lng: 106.835, lat: -6.2088 },
+    { code: "CHF", label: "Franc Swiss", lng: 106.845, lat: -6.175 },
+    { code: "CAD", label: "Dolar Kanada", lng: 106.79, lat: -6.205 },
+    { code: "HKD", label: "Dolar Hong Kong", lng: 106.86, lat: -6.22 },
+    { code: "KRW", label: "Won Korea", lng: 106.805, lat: -6.245 },
+    { code: "MYR", label: "Ringgit Malaysia", lng: 106.83, lat: -6.16 },
+    { code: "THB", label: "Baht Thailand", lng: 106.87, lat: -6.19 },
+    { code: "NZD", label: "Dolar Selandia Baru", lng: 106.78, lat: -6.17 },
   ] as const
 
   const results = await Promise.allSettled(
@@ -558,59 +620,36 @@ async function loadRates(): Promise<LiveSignal[]> {
     )
   )
 
-  const rates: Array<{
-    code: string
-    label: string
-    value: number
-    date: string
-  }> = []
+  const signals: LiveSignal[] = []
   for (let index = 0; index < results.length; index += 1) {
     const result = results[index]
     if (result.status !== "fulfilled") continue
     const value = result.value.rates?.IDR
     if (typeof value !== "number") continue
-    rates.push({
-      code: pairs[index].code,
-      label: pairs[index].label,
-      value,
-      date: result.value.date ?? "",
-    })
-  }
-
-  if (rates.length === 0) {
-    throw new Error("Frankfurter tidak mengembalikan kurs IDR")
-  }
-
-  const date = rates[0]?.date || "—"
-  const metric = rates
-    .map((rate) => `${rate.code} ${formatRate(rate.value)}`)
-    .join(" · ")
-
-  return [
-    {
-      id: "kurs-idr",
+    const pair = pairs[index]
+    const date = result.value.date ?? "—"
+    signals.push({
+      id: `kurs-${pair.code.toLowerCase()}-idr`,
       category: "pasar",
       sourceId: "frankfurter",
       source: "Frankfurter (ECB)",
       sourceUrl: "https://frankfurter.app/",
-      title: "Kurs referensi terhadap rupiah",
-      detail:
-        rates
-          .map(
-            (rate) =>
-              `1 ${rate.code} (${rate.label}) = Rp${formatRate(rate.value)}`
-          )
-          .join(". ") +
-        `. Tanggal referensi ${date}. Kurs acuan harian, bukan kurs transaksi. ` +
-        "Marker di Bank Indonesia hanya penanda pusat acuan, bukan lokasi perdagangan.",
+      title: `${pair.code}/IDR — ${pair.label}`,
+      detail: `1 ${pair.code} (${pair.label}) = Rp${formatRate(value)}. Tanggal referensi ${date}. Kurs acuan harian ECB, bukan kurs transaksi.`,
       url: "https://frankfurter.app/",
       occurredAt: null,
       severity: "low",
-      metric,
-      longitude: 106.8128,
-      latitude: -6.1819,
-    },
-  ]
+      metric: `Rp${formatRate(value)}`,
+      longitude: pair.lng,
+      latitude: pair.lat,
+    })
+  }
+
+  if (signals.length === 0) {
+    throw new Error("Frankfurter tidak mengembalikan kurs IDR")
+  }
+
+  return signals
 }
 
 /* -------------------------------- CISA KEV ------------------------------- */
