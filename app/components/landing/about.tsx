@@ -88,7 +88,7 @@ const audiences = [
 
 const founders = [
   { name: "Raka Rizqi", role: "Web developer", image: "/founders/1.webp" },
-  { name: "Nama", role: "Peran", image: "/founders/2.webp" },
+  { name: "Josua Fransisco", role: "Peran", image: "/founders/2.webp" },
   { name: "Nama", role: "Peran", image: "/founders/3.webp" },
   { name: "Nama", role: "Peran", image: "/founders/4.webp" },
 ]
@@ -122,7 +122,7 @@ export function About() {
               </div>
             </Reveal>
 
-            {}
+            { }
             <Reveal delay={0.08} className="lg:col-span-5">
               <div className="flex items-center justify-center py-4">
                 <Logo className="text-2xl sm:text-4xl lg:text-5xl" />
