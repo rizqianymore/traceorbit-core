@@ -556,7 +556,15 @@ async function loadFlights(): Promise<LiveSignal[]> {
     : new Date().toISOString()
 
   return aircraft
-    .filter((ac) => typeof ac.lat === "number" && typeof ac.lon === "number")
+    .filter(
+      (ac) =>
+        typeof ac.lat === "number" &&
+        typeof ac.lon === "number" &&
+        ac.lon >= 94 &&
+        ac.lon <= 142 &&
+        ac.lat >= -12 &&
+        ac.lat <= 7
+    )
     .slice(0, 100)
     .map((ac) => {
       const hex = (ac.hex ?? "").toLowerCase()

@@ -192,6 +192,34 @@ export const NEWS_FEED_DEFS: NewsFeedDef[] = [
     note: "Kanal RSS Al Jazeera Berita & Geopolitik Global",
     ttl: 600,
   },
+  {
+    id: "bmkg-nowcast",
+    name: "BMKG Nowcast",
+    url: "https://www.bmkg.go.id/alerts/nowcast/id/rss.xml",
+    note: "Peringatan dini cuaca resmi BMKG (.go.id)",
+    ttl: 300,
+  },
+  {
+    id: "infopublik-go",
+    name: "InfoPublik RI",
+    url: "https://infopublik.id/rss",
+    note: "Portal berita resmi pemerintah Indonesia (Komdigi RI)",
+    ttl: 600,
+  },
+  {
+    id: "republika-ekonomi",
+    name: "Republika Ekonomi",
+    url: "https://www.republika.co.id/rss/ekonomi",
+    note: "Kanal RSS Republika Ekonomi & Bisnis",
+    ttl: 600,
+  },
+  {
+    id: "okezone-economy",
+    name: "Okezone Economy",
+    url: "https://sindikasi.okezone.com/index.php/rss/11/RSS2.0",
+    note: "Kanal RSS Okezone Ekonomi & Keuangan",
+    ttl: 600,
+  },
 ]
 
 export function decodeXml(value: string) {
@@ -351,7 +379,7 @@ export function parseNewsFeed(xml: string, limit = 8): ParsedNewsItem[] {
       if (target) {
         try {
           link = decodeURIComponent(target)
-        } catch {}
+        } catch { }
       }
     }
     if (link.startsWith("//")) link = `https:${link}`

@@ -9,7 +9,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     { snapshot },
     {
       headers: {
-        "Cache-Control": "no-store",
+        "Cache-Control": "public, max-age=15, stale-while-revalidate=60",
       },
     }
   )
