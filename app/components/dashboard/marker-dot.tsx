@@ -79,7 +79,7 @@ export function MarkerDot({
         ) : null}
       </span>
       <span
-        className={`rounded-sm border border-border/60 bg-background/90 px-1.5 py-0.5 text-[9px] font-medium whitespace-nowrap shadow-sm backdrop-blur ${
+        className={`max-w-[160px] truncate rounded-sm border border-border/60 bg-background/90 px-1.5 py-0.5 text-[9px] font-medium whitespace-nowrap shadow-sm backdrop-blur ${
           labelVisible ? "" : "hidden group-hover:block"
         }`}
       >

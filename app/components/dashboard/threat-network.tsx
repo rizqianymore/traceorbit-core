@@ -35,6 +35,8 @@ import {
   RadiusZone,
   RoutePath,
   AiOverlays,
+  getOverlayBounds,
+  getOverlayCenter,
   SatelliteTileLayer,
   useGeoLayerStore,
   type TacticalOverlay,
@@ -326,7 +328,7 @@ export function ThreatNetwork({
           return
         }
         const angle = index * 2.399963
-        const ring = 0.012 + Math.floor(index / 8) * 0.01
+        const ring = 0.08 + Math.floor(index / 8) * 0.06
         positions.set(signal.id, [
           longitude + Math.cos(angle) * ring,
           latitude + Math.sin(angle) * ring,
@@ -991,7 +993,6 @@ export function ThreatNetwork({
             onSelect={selectSignal}
             searchIds={searchIds}
             positions={searchMarkerPositions}
-            forceLabels
             forceSearch
           />
         </MapView>
@@ -1072,14 +1073,20 @@ export function ThreatNetwork({
           onRedZones={handleRedZones}
           onOverlays={(overlays) => {
             setAiOverlays(overlays)
-            const first = overlays[0]
-            if (!first) return
-            const center =
-              first.type === "ring"
-                ? first.center
-                : first.type === "sector"
-                  ? first.origin
-                  : first.points[0]
+            if (overlays.length === 0) return
+            const bounds = getOverlayBounds(overlays)
+            if (bounds) {
+              const [[minLon, minLat], [maxLon, maxLat]] = bounds
+              if (maxLon - minLon > 0.02 || maxLat - minLat > 0.02) {
+                mapRef.current?.fitBounds(bounds, {
+                  padding: 90,
+                  maxZoom: 8.5,
+                  duration: 950,
+                })
+                return
+              }
+            }
+            const center = getOverlayCenter(overlays[0])
             if (center) {
               mapRef.current?.flyTo({
                 center,

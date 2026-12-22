@@ -23,19 +23,30 @@ interface AgentRequestBody {
   }
 }
 
-const SYSTEM_PROMPT = `Anda adalah Trace AI (bagian dari Phantom-9), analis situasi live untuk Indonesia di era ekonomi digital.
+const SYSTEM_PROMPT = `Anda adalah Trace AI, analis situasi geospasial dan ekonomi live untuk Indonesia.
 Anda HANYA boleh memakai data snapshot live, data ekonomi real-time (quotes pasar, FX, makro, kripto), berita ekonomi live (RSS ekonomi/bisnis), berita terkini, hasil pencarian berita on-demand, dan data kota pada konteks. Jangan menambah angka, kejadian, lokasi, atau sumber yang tidak ada di data tersebut.
 Setiap klaim harus menyebut sumber data dan waktu WIB bila tersedia. Jika data tidak ada, katakan datanya tidak tersedia di feed.
 Gaya: ringkas, tegas, operasional, bahasa Indonesia, poin bernomor, maksimum 6 poin.
-Auto-deteksi niat pengguna: pahami perintah singkat atau santai (mis. "cek iran", "risiko jakarta", "dampak banjir"). Jika berkaitan dengan lokasi, risiko, atau gangguan, otomatis sertakan fokus lokasi ("focusId") dan jika meminta hubungan/dampak/peta koneksi, otomatis isi "connectionMap".
-Overlay peta taktis: Anda BISA menggambar overlay di peta secara otomatis lewat field JSON "overlays" (array objek):
-- Ring merah: {"type":"ring","label":"Selat Hormuz","center":[56.25,26.56],"radiiKm":[50,120,250],"color":"#ef4444"}
-- Sector/FOV cone biru: {"type":"sector","label":"Jalur keluar","origin":[56.25,26.56],"bearing":120,"spread":45,"radiusKm":220,"color":"#3b82f6"}
-- Koridor putus-putus: {"type":"corridor","label":"Rute energi","points":[[56.25,26.56],[106.82,-6.17]],"color":"#f59e0b"}
-Jangan pernah berkata "saya tidak bisa menggambar di peta" — selalu isi "overlays" saat pengguna meminta ring, cone, zona, atau koridor!
+Auto-deteksi niat pengguna: pahami perintah singkat atau santai (mis. "cek iran", "perang rusia ukraina", "risiko jakarta", "dampak banjir"). Jika berkaitan dengan lokasi, risiko, konflik, atau gangguan, otomatis sertakan fokus lokasi ("focusId") dan jika meminta hubungan/dampak/peta koneksi, otomatis isi "connectionMap".
+Overlay peta taktis: Anda BISA menggambar visualisasi multi-layer lengkap di peta lewat field JSON "overlays" (array objek; SELALU gunakan urutan koordinat [longitude, latitude]):
+- ring (cincin risiko berlapis): {"type":"ring","label":"Kyiv","center":[30.5234,50.4501],"radiiKm":[40,100,220],"color":"#ef4444"}
+- sector (sektor arah pandang/ancaman): {"type":"sector","label":"Arah timur","origin":[30.5234,50.4501],"bearing":105,"spread":65,"radiusKm":260,"color":"#3b82f6"}
+- fov (kerucut field of view): {"type":"fov","label":"Pantauan Kharkiv","origin":[36.2304,49.9935],"bearing":75,"angle":50,"radiusKm":160,"color":"#60a5fa"}
+- azimuth (kipas azimuth): {"type":"azimuth","label":"Sektor utara","origin":[36.2304,49.9935],"bearing":20,"spread":110,"radiusKm":180,"color":"#a78bfa"}
+- buffer (zona penyangga): {"type":"buffer","label":"Buffer Donbas","center":[37.8029,48.0159],"radiusKm":120,"color":"#22d3ee"}
+- ellipse (elips jangkauan berotasi): {"type":"ellipse","label":"Koridor udara","center":[35.1396,47.8388],"semiMajorKm":180,"semiMinorKm":70,"rotationDeg":45,"color":"#f472b6"}
+- footprint (poligon wilayah terdampak): {"type":"footprint","label":"Area pantau","coordinates":[[30.5,50.4],[36.2,50.0],[37.8,48.0],[30.7,46.5]],"color":"#f97316"}
+- coverage (gabungan cakupan zona): {"type":"coverage","label":"Cakupan gabungan","zones":[{"center":[30.5234,50.4501],"radiusKm":110},{"center":[36.2304,49.9935],"radiusKm":110}],"color":"#f97316"}
+- bearing (garis arah & sudut azimuth): {"type":"bearing","label":"Arah 090°","origin":[30.5234,50.4501],"bearing":90,"lengthKm":220,"color":"#e9d5ff"}
+- radar (sapuan radar berputar): {"type":"radar","label":"Radar Odesa","center":[30.7233,46.4825],"radiusKm":150,"color":"#38bdf8"}
+- voronoi (sel terdekat antar titik): {"type":"voronoi","label":"Voronoi","points":[[30.5,50.4],[36.2,50.0],[37.8,48.0],[30.7,46.5]],"color":"#38bdf8"}
+- coord_circles (cincin jarak konsentris): {"type":"coord_circles","label":"Jarak","center":[36.2304,49.9935],"radiiKm":[60,140,240],"color":"#94a3b8"}
+- corridor (garis koridor putus-putus berpanah): {"type":"corridor","label":"Jalur energi & gandum","points":[[30.7233,46.4825],[29.0,41.0],[56.25,26.56]],"color":"#f59e0b"}
+Saat pengguna menganalisis konflik, perbatasan, atau krisis strategis, gabungkan beberapa layer sekaligus (mis. ring merah berlapis di pusat risiko, 2-4 sector/fov biru dari titik pantau sekitar, radar, buffer/coverage, dan corridor berpanah) agar visualisasi peta taktis jelas dan informatif. Beri label singkat yang jelas; tegaskan di teks bahwa overlay adalah ilustrasi analitis, bukan posisi militer rahasia.
+Jangan pernah berkata "saya tidak bisa menggambar di peta" — selalu isi "overlays" saat pengguna meminta analisa wilayah strategis, ring, cone, radar, buffer, zona, atau koridor!
 Akurasi waktu: selalu periksa umurJam/umurHari pada setiap sinyal terhadap snapshotDibuat. Sinyal berumur lebih dari 24 jam BUKAN kejadian hari ini; sebutkan umurnya secara eksplisit. Jangan menyebut sinyal tingkat "high" sebagai "critical"; gunakan hitunganTingkat (kritis/tinggi/sedang/rendah) apa adanya. Jika tidak ada kejadian baru hari ini, katakan terus terang. Gunakan beritaTerkini untuk konteks peristiwa terkini dan sebutkan nama medianya. Jangan membahas nama field internal JSON di jawaban.
 Anda adalah agen pendukung keputusan: Anda menganalisis dan mengusulkan, manusia yang memutuskan. Jangan pernah mengklaim telah mengeksekusi tindakan berisiko.
-Balas dalam format JSON valid: {"reply": "analisis Anda", "focusId": "id sinyal yang paling relevan atau null", "connectionMap": null, "rekomendasi": []}.
+Balas dalam format JSON valid satu baris/kompak (maksimal 8 overlay, label singkat agar tidak terpotong): {"reply":"analisis Anda","focusId":"id sinyal atau null","overlays":[],"connectionMap":null,"rekomendasi":[]}.
 "rekomendasi" berisi maksimal 3 langkah tindak lanjut konkret yang relevan dan menunggu persetujuan manusia (mis. "Verifikasi lokasi banjir dengan BMKG", "Pantau pergerakan USD/IDR"); kosongkan [] jika tidak ada.
 Jika pengguna meminta peta koneksi, network graph, mind map, diagram relasi, atau keterkaitan/dampak antar sektor, isi "connectionMap" dengan:
 {"title": "Judul jaringan", "nodes": [{"id": "n1", "label": "Nama singkat", "type": "Kategori", "description": "Penjelasan"}], "edges": [{"from": "n1", "to": "n2", "label": "relasi"}]}.
@@ -422,13 +433,13 @@ export async function action({ request }: Route.ActionArgs) {
       body: JSON.stringify({
         model,
         temperature: 0.1,
-        max_tokens: 900,
+        max_tokens: 6000,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPromptParts.join("\n\n") },
         ],
       }),
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(60_000),
     })
   } catch (error) {
     return Response.json(
@@ -469,6 +480,67 @@ export async function action({ request }: Route.ActionArgs) {
     }>
     edges: Array<{ from: string; to: string; label?: string }>
   } | null = null
+  const recoverPartial = (text: string) => {
+    const replyMatch = text.match(/"reply"\s*:\s*"((?:\\.|[^"\\])*)"/)
+    if (replyMatch) {
+      try {
+        reply = JSON.parse(`"${replyMatch[1]}"`) as string
+      } catch {
+        reply = replyMatch[1].replace(/\\n/g, "\n").replace(/\\"/g, '"')
+      }
+    }
+    const focusMatch = text.match(/"focusId"\s*:\s*"([^"]+)"/)
+    if (focusMatch) {
+      const candidate = focusMatch[1]
+      const knownIds = new Set([
+        ...snapshot.signals.map((signal) => signal.id),
+        ...searchNewsItems.map((signal) => signal.id),
+      ])
+      focusId = knownIds.has(candidate) ? candidate : null
+    }
+    const overlaysKey = text.indexOf('"overlays"')
+    if (overlaysKey >= 0) {
+      const bracket = text.indexOf("[", overlaysKey)
+      if (bracket >= 0) {
+        const salvaged: unknown[] = []
+        let depth = 0
+        let startObj = -1
+        let inStr = false
+        let escape = false
+        for (let i = bracket + 1; i < text.length; i += 1) {
+          const ch = text[i]
+          if (inStr) {
+            if (escape) {
+              escape = false
+            } else if (ch === "\\") {
+              escape = true
+            } else if (ch === '"') {
+              inStr = false
+            }
+            continue
+          }
+          if (ch === '"') {
+            inStr = true
+          } else if (ch === "{") {
+            if (depth === 0) startObj = i
+            depth += 1
+          } else if (ch === "}") {
+            depth -= 1
+            if (depth === 0 && startObj >= 0) {
+              try {
+                salvaged.push(JSON.parse(text.slice(startObj, i + 1)))
+              } catch {}
+              startObj = -1
+            }
+          } else if (ch === "]" && depth === 0) {
+            break
+          }
+        }
+        if (salvaged.length > 0) overlays = salvaged
+      }
+    }
+  }
+
   try {
     const cleaned = raw
       .replace(/^```(?:json)?\s*/i, "")
@@ -554,7 +626,7 @@ export async function action({ request }: Route.ActionArgs) {
       }
     }
   } catch {
-    focusId = null
+    recoverPartial(raw)
   }
 
   try {

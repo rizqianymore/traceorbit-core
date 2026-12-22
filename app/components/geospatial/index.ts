@@ -69,5 +69,7 @@ export {
 
 export {
   AiOverlays,
+  getOverlayBounds,
+  getOverlayCenter,
   type TacticalOverlay,
 } from "~/components/geospatial/ai-overlays"

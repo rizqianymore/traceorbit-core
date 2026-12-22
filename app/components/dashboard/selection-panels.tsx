@@ -189,7 +189,7 @@ export function SelectionPanels({
                 />
                 <Bar
                   dataKey="score"
-                  fill="var(--color-score)"
+                  fill={categoryColor[signal.category] ?? "#38bdf8"}
                   radius={[0, 4, 4, 0]}
                 />
               </BarChart>
