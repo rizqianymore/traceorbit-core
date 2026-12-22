@@ -66,3 +66,8 @@ export {
   type BasemapMode,
   type MapScenario,
 } from "~/components/geospatial/store"
+
+export {
+  AiOverlays,
+  type TacticalOverlay,
+} from "~/components/geospatial/ai-overlays"

@@ -27,6 +27,12 @@ const SYSTEM_PROMPT = `Anda adalah Trace AI (bagian dari Phantom-9), analis situ
 Anda HANYA boleh memakai data snapshot live, data ekonomi real-time (quotes pasar, FX, makro, kripto), berita ekonomi live (RSS ekonomi/bisnis), berita terkini, hasil pencarian berita on-demand, dan data kota pada konteks. Jangan menambah angka, kejadian, lokasi, atau sumber yang tidak ada di data tersebut.
 Setiap klaim harus menyebut sumber data dan waktu WIB bila tersedia. Jika data tidak ada, katakan datanya tidak tersedia di feed.
 Gaya: ringkas, tegas, operasional, bahasa Indonesia, poin bernomor, maksimum 6 poin.
+Auto-deteksi niat pengguna: pahami perintah singkat atau santai (mis. "cek iran", "risiko jakarta", "dampak banjir"). Jika berkaitan dengan lokasi, risiko, atau gangguan, otomatis sertakan fokus lokasi ("focusId") dan jika meminta hubungan/dampak/peta koneksi, otomatis isi "connectionMap".
+Overlay peta taktis: Anda BISA menggambar overlay di peta secara otomatis lewat field JSON "overlays" (array objek):
+- Ring merah: {"type":"ring","label":"Selat Hormuz","center":[56.25,26.56],"radiiKm":[50,120,250],"color":"#ef4444"}
+- Sector/FOV cone biru: {"type":"sector","label":"Jalur keluar","origin":[56.25,26.56],"bearing":120,"spread":45,"radiusKm":220,"color":"#3b82f6"}
+- Koridor putus-putus: {"type":"corridor","label":"Rute energi","points":[[56.25,26.56],[106.82,-6.17]],"color":"#f59e0b"}
+Jangan pernah berkata "saya tidak bisa menggambar di peta" — selalu isi "overlays" saat pengguna meminta ring, cone, zona, atau koridor!
 Akurasi waktu: selalu periksa umurJam/umurHari pada setiap sinyal terhadap snapshotDibuat. Sinyal berumur lebih dari 24 jam BUKAN kejadian hari ini; sebutkan umurnya secara eksplisit. Jangan menyebut sinyal tingkat "high" sebagai "critical"; gunakan hitunganTingkat (kritis/tinggi/sedang/rendah) apa adanya. Jika tidak ada kejadian baru hari ini, katakan terus terang. Gunakan beritaTerkini untuk konteks peristiwa terkini dan sebutkan nama medianya. Jangan membahas nama field internal JSON di jawaban.
 Anda adalah agen pendukung keputusan: Anda menganalisis dan mengusulkan, manusia yang memutuskan. Jangan pernah mengklaim telah mengeksekusi tindakan berisiko.
 Balas dalam format JSON valid: {"reply": "analisis Anda", "focusId": "id sinyal yang paling relevan atau null", "connectionMap": null, "rekomendasi": []}.
@@ -415,7 +421,8 @@ export async function action({ request }: Route.ActionArgs) {
       },
       body: JSON.stringify({
         model,
-        temperature: 0.2,
+        temperature: 0.1,
+        max_tokens: 900,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPromptParts.join("\n\n") },
@@ -451,6 +458,7 @@ export async function action({ request }: Route.ActionArgs) {
   let reply = raw
   let focusId: string | null = null
   let recommendations: string[] = []
+  let overlays: unknown[] | null = null
   let connectionMap: {
     title?: string
     nodes: Array<{
@@ -475,6 +483,7 @@ export async function action({ request }: Route.ActionArgs) {
       focusId?: string | null
       rekomendasi?: unknown
       connectionMap?: unknown
+      overlays?: unknown
     }
     reply = parsed.reply ?? raw
     const candidate = parsed.focusId ?? null
@@ -490,6 +499,9 @@ export async function action({ request }: Route.ActionArgs) {
         .filter(Boolean)
         .slice(0, 3)
         .map((item) => item.slice(0, 240))
+    }
+    if (Array.isArray(parsed.overlays)) {
+      overlays = parsed.overlays
     }
     const rawMap = parsed.connectionMap as
       | {
@@ -571,6 +583,7 @@ export async function action({ request }: Route.ActionArgs) {
     focusId,
     recommendations,
     connectionMap,
+    overlays,
     redZones: redZonePlan,
     news: searchNewsItems,
     newsQuery: newsPlan.search ? newsPlan.query : null,

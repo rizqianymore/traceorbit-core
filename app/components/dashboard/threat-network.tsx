@@ -34,8 +34,10 @@ import {
   PolygonOverlay,
   RadiusZone,
   RoutePath,
+  AiOverlays,
   SatelliteTileLayer,
   useGeoLayerStore,
+  type TacticalOverlay,
 } from "~/components/geospatial"
 import {
   categoryColor,
@@ -82,6 +84,7 @@ export function ThreatNetwork({
   const [newsSnapshot, setNewsSnapshot] = useState<LiveSnapshot | null>(null)
   const [newsLoading, setNewsLoading] = useState(false)
   const [filter, setFilter] = useState<CategoryFilter>("semua")
+  const [aiOverlays, setAiOverlays] = useState<TacticalOverlay[]>([])
   const [query, setQuery] = useState("")
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedConnection, setSelectedConnection] =
@@ -712,6 +715,7 @@ export function ThreatNetwork({
           className="h-full w-full"
         >
           <SatelliteTileLayer visible={geo.basemap === "satellite"} />
+          <AiOverlays overlays={aiOverlays} />
 
           <ConnectionLines
             connections={arcs}
@@ -1066,6 +1070,24 @@ export function ThreatNetwork({
           onFocus={focusSignal}
           onNewsResults={handleAgentNews}
           onRedZones={handleRedZones}
+          onOverlays={(overlays) => {
+            setAiOverlays(overlays)
+            const first = overlays[0]
+            if (!first) return
+            const center =
+              first.type === "ring"
+                ? first.center
+                : first.type === "sector"
+                  ? first.origin
+                  : first.points[0]
+            if (center) {
+              mapRef.current?.flyTo({
+                center,
+                zoom: 6.2,
+                duration: 900,
+              })
+            }
+          }}
           onRefresh={refresh}
           refreshing={refreshing}
         />

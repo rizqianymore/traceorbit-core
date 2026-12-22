@@ -27,6 +27,7 @@ export function AgentConsole({
   onFocus,
   onNewsResults,
   onRedZones,
+  onOverlays,
   onRefresh,
   refreshing,
 }: {
@@ -40,6 +41,7 @@ export function AgentConsole({
     focusId: string | null
   }) => void
   onRedZones: (plan: RedZonePlanData) => void
+  onOverlays?: (overlays: Array<any>) => void
   onRefresh: () => void
   refreshing: boolean
 }) {
@@ -134,6 +136,9 @@ export function AgentConsole({
         data.redZones.features?.type === "FeatureCollection"
       ) {
         onRedZones(data.redZones)
+      }
+      if (response.ok && Array.isArray((data as any).overlays) && onOverlays) {
+        onOverlays((data as any).overlays)
       }
       if (response.ok && data.focusId) {
         const target = snapshot.signals.find(
