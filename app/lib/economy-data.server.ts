@@ -11,13 +11,8 @@ import type {
   PeerEconomy,
   MarketQuote,
 } from "~/lib/economy-types"
-import {
-  economyNewsTopicLabel,
-} from "~/lib/economy-types"
-import {
-  parseNewsFeed,
-  splitOutletSuffix,
-} from "~/lib/news-sources"
+import { economyNewsTopicLabel } from "~/lib/economy-types"
+import { parseNewsFeed, splitOutletSuffix } from "~/lib/news-sources"
 
 const USER_AGENT =
   "TraceOrbit/1.0 (live economic dashboard; +https://traceorbit.id)"
@@ -223,9 +218,7 @@ async function fetchWithTimeout(
         message.startsWith("HTTP 429") || message.startsWith("HTTP 5")
       const retryable =
         error instanceof Error &&
-        (error.name === "TypeError" ||
-          error.name === "AbortError" ||
-          throttled)
+        (error.name === "TypeError" || error.name === "AbortError" || throttled)
       if (attempt === 0 && retryable) {
         await new Promise((resolve) => setTimeout(resolve, 700))
         continue
@@ -343,7 +336,11 @@ const TV_SYMBOLS: TvSymbol[] = [
   { symbol: "IDX:ADRO", group: "saham", fallbackName: "Alamtri / Alam Tri" },
   { symbol: "IDX:AALI", group: "saham", fallbackName: "Astra Agro Lestari" },
   { symbol: "IDX:ICBP", group: "saham", fallbackName: "Indofood CBP" },
-  { symbol: "IDX:INDF", group: "saham", fallbackName: "Indofood Sukses Makmur" },
+  {
+    symbol: "IDX:INDF",
+    group: "saham",
+    fallbackName: "Indofood Sukses Makmur",
+  },
   { symbol: "IDX:UNVR", group: "saham", fallbackName: "Unilever Indonesia" },
   { symbol: "IDX:KLBF", group: "saham", fallbackName: "Kalbe Farma" },
   { symbol: "IDX:PTBA", group: "saham", fallbackName: "Bukit Asam" },
@@ -353,7 +350,11 @@ const TV_SYMBOLS: TvSymbol[] = [
   { symbol: "IDX:CPIN", group: "saham", fallbackName: "Charoen Pokphand" },
   { symbol: "IDX:MDKA", group: "saham", fallbackName: "Merdeka Copper Gold" },
   { symbol: "IDX:BRPT", group: "saham", fallbackName: "Barito Pacific" },
-  { symbol: "IDX:AMRT", group: "saham", fallbackName: "Sumber Alfaria Trijaya" },
+  {
+    symbol: "IDX:AMRT",
+    group: "saham",
+    fallbackName: "Sumber Alfaria Trijaya",
+  },
   { symbol: "IDX:UNTR", group: "saham", fallbackName: "United Tractors" },
   { symbol: "IDX:AKRA", group: "saham", fallbackName: "AKR Corporindo" },
   { symbol: "IDX:MEDC", group: "saham", fallbackName: "Medco Energi" },
@@ -385,13 +386,37 @@ const TV_SYMBOLS: TvSymbol[] = [
   // Komoditas
   { symbol: "COMEX:GC1!", group: "komoditas", fallbackName: "Emas (futures)" },
   { symbol: "COMEX:SI1!", group: "komoditas", fallbackName: "Perak (futures)" },
-  { symbol: "COMEX:HG1!", group: "komoditas", fallbackName: "Tembaga (futures)" },
-  { symbol: "NYMEX:PL1!", group: "komoditas", fallbackName: "Platinum (futures)" },
-  { symbol: "ICEEUR:BRN1!", group: "komoditas", fallbackName: "Brent (futures)" },
+  {
+    symbol: "COMEX:HG1!",
+    group: "komoditas",
+    fallbackName: "Tembaga (futures)",
+  },
+  {
+    symbol: "NYMEX:PL1!",
+    group: "komoditas",
+    fallbackName: "Platinum (futures)",
+  },
+  {
+    symbol: "ICEEUR:BRN1!",
+    group: "komoditas",
+    fallbackName: "Brent (futures)",
+  },
   { symbol: "NYMEX:CL1!", group: "komoditas", fallbackName: "WTI (futures)" },
-  { symbol: "NYMEX:NG1!", group: "komoditas", fallbackName: "Gas alam (futures)" },
-  { symbol: "NYMEX:RB1!", group: "komoditas", fallbackName: "Bensin (futures)" },
-  { symbol: "NYMEX:HO1!", group: "komoditas", fallbackName: "Diesel (futures)" },
+  {
+    symbol: "NYMEX:NG1!",
+    group: "komoditas",
+    fallbackName: "Gas alam (futures)",
+  },
+  {
+    symbol: "NYMEX:RB1!",
+    group: "komoditas",
+    fallbackName: "Bensin (futures)",
+  },
+  {
+    symbol: "NYMEX:HO1!",
+    group: "komoditas",
+    fallbackName: "Diesel (futures)",
+  },
   { symbol: "MYX:FCPO1!", group: "komoditas", fallbackName: "CPO (futures)" },
   { symbol: "ICEUS:KC1!", group: "komoditas", fallbackName: "Kopi Arabika" },
   { symbol: "ICEUS:SB1!", group: "komoditas", fallbackName: "Gula" },
@@ -531,9 +556,7 @@ async function loadFx(): Promise<{ rates: FxRate[]; date: string | null }> {
   const data = await fetchJson<{
     date?: string
     rates?: Record<string, number>
-  }>(
-    `https://api.frankfurter.app/latest?from=USD&to=IDR,${codes}`
-  )
+  }>(`https://api.frankfurter.app/latest?from=USD&to=IDR,${codes}`)
   const idr = data.rates?.IDR
   if (typeof idr !== "number") {
     throw new Error("Frankfurter tidak mengembalikan kurs IDR")
@@ -556,23 +579,125 @@ async function loadFx(): Promise<{ rates: FxRate[]; date: string | null }> {
 /* ------------------------------- World Bank ------------------------------ */
 
 const MACRO_DEFS = [
-  { id: "gdp-growth", code: "NY.GDP.MKTP.KD.ZG", name: "Pertumbuhan PDB", unit: "%", decimals: 1 },
-  { id: "gdp", code: "NY.GDP.MKTP.CD", name: "PDB nominal", unit: "USD", decimals: 0 },
-  { id: "gdp-per-capita", code: "NY.GDP.PCAP.CD", name: "PDB per kapita", unit: "USD", decimals: 0 },
-  { id: "inflation", code: "FP.CPI.TOTL.ZG", name: "Inflasi harga konsumen", unit: "%", decimals: 1 },
-  { id: "unemployment", code: "SL.UEM.TOTL.ZS", name: "Pengangguran", unit: "%", decimals: 1 },
-  { id: "population", code: "SP.POP.TOTL", name: "Populasi", unit: "jiwa", decimals: 0 },
-  { id: "exports", code: "NE.EXP.GNFS.ZS", name: "Ekspor (% PDB)", unit: "%", decimals: 1 },
-  { id: "trade", code: "NE.TRD.GNFS.ZS", name: "Perdagangan (% PDB)", unit: "%", decimals: 1 },
-  { id: "fdi", code: "BX.KLT.DINV.WD.GD.ZS", name: "Investasi asing (% PDB)", unit: "%", decimals: 2 },
-  { id: "current-account", code: "BN.CAB.XOKA.GD.ZS", name: "Transaksi berjalan (% PDB)", unit: "%", decimals: 2 },
-  { id: "manufacturing", code: "NV.IND.MANF.ZS", name: "Industri manufaktur (% PDB)", unit: "%", decimals: 1 },
-  { id: "lending-rate", code: "FR.INR.LEND", name: "Suku bunga pinjaman", unit: "%", decimals: 2 },
-  { id: "gini", code: "SI.POV.GINI", name: "Indeks Gini", unit: "poin", decimals: 1 },
-  { id: "internet", code: "IT.NET.USER.ZS", name: "Pengguna internet", unit: "%", decimals: 1 },
-  { id: "electricity", code: "EG.ELC.ACCS.ZS", name: "Akses listrik", unit: "%", decimals: 1 },
-  { id: "life-expectancy", code: "SP.DYN.LE00.IN", name: "Harapan hidup", unit: "tahun", decimals: 1 },
-  { id: "tertiary", code: "SE.TER.ENRR", name: "Partisipasi pendidikan tinggi", unit: "%", decimals: 1 },
+  {
+    id: "gdp-growth",
+    code: "NY.GDP.MKTP.KD.ZG",
+    name: "Pertumbuhan PDB",
+    unit: "%",
+    decimals: 1,
+  },
+  {
+    id: "gdp",
+    code: "NY.GDP.MKTP.CD",
+    name: "PDB nominal",
+    unit: "USD",
+    decimals: 0,
+  },
+  {
+    id: "gdp-per-capita",
+    code: "NY.GDP.PCAP.CD",
+    name: "PDB per kapita",
+    unit: "USD",
+    decimals: 0,
+  },
+  {
+    id: "inflation",
+    code: "FP.CPI.TOTL.ZG",
+    name: "Inflasi harga konsumen",
+    unit: "%",
+    decimals: 1,
+  },
+  {
+    id: "unemployment",
+    code: "SL.UEM.TOTL.ZS",
+    name: "Pengangguran",
+    unit: "%",
+    decimals: 1,
+  },
+  {
+    id: "population",
+    code: "SP.POP.TOTL",
+    name: "Populasi",
+    unit: "jiwa",
+    decimals: 0,
+  },
+  {
+    id: "exports",
+    code: "NE.EXP.GNFS.ZS",
+    name: "Ekspor (% PDB)",
+    unit: "%",
+    decimals: 1,
+  },
+  {
+    id: "trade",
+    code: "NE.TRD.GNFS.ZS",
+    name: "Perdagangan (% PDB)",
+    unit: "%",
+    decimals: 1,
+  },
+  {
+    id: "fdi",
+    code: "BX.KLT.DINV.WD.GD.ZS",
+    name: "Investasi asing (% PDB)",
+    unit: "%",
+    decimals: 2,
+  },
+  {
+    id: "current-account",
+    code: "BN.CAB.XOKA.GD.ZS",
+    name: "Transaksi berjalan (% PDB)",
+    unit: "%",
+    decimals: 2,
+  },
+  {
+    id: "manufacturing",
+    code: "NV.IND.MANF.ZS",
+    name: "Industri manufaktur (% PDB)",
+    unit: "%",
+    decimals: 1,
+  },
+  {
+    id: "lending-rate",
+    code: "FR.INR.LEND",
+    name: "Suku bunga pinjaman",
+    unit: "%",
+    decimals: 2,
+  },
+  {
+    id: "gini",
+    code: "SI.POV.GINI",
+    name: "Indeks Gini",
+    unit: "poin",
+    decimals: 1,
+  },
+  {
+    id: "internet",
+    code: "IT.NET.USER.ZS",
+    name: "Pengguna internet",
+    unit: "%",
+    decimals: 1,
+  },
+  {
+    id: "electricity",
+    code: "EG.ELC.ACCS.ZS",
+    name: "Akses listrik",
+    unit: "%",
+    decimals: 1,
+  },
+  {
+    id: "life-expectancy",
+    code: "SP.DYN.LE00.IN",
+    name: "Harapan hidup",
+    unit: "tahun",
+    decimals: 1,
+  },
+  {
+    id: "tertiary",
+    code: "SE.TER.ENRR",
+    name: "Partisipasi pendidikan tinggi",
+    unit: "%",
+    decimals: 1,
+  },
 ] as const
 
 type WorldBankResponse = [
@@ -646,7 +771,10 @@ async function loadCrypto(): Promise<{
     }>("https://api.coingecko.com/api/v3/global"),
   ])
 
-  if (pricesResult.status === "rejected" && globalResult.status === "rejected") {
+  if (
+    pricesResult.status === "rejected" &&
+    globalResult.status === "rejected"
+  ) {
     throw pricesResult.reason
   }
 
@@ -707,7 +835,11 @@ async function loadFearGreed(): Promise<{
   asOf: string | null
 }> {
   const data = await fetchJson<{
-    data?: Array<{ value?: string; value_classification?: string; timestamp?: string }>
+    data?: Array<{
+      value?: string
+      value_classification?: string
+      timestamp?: string
+    }>
   }>("https://api.alternative.me/fng/?limit=1")
   const row = data.data?.[0]
   const value = Number.parseInt(row?.value ?? "", 10)
@@ -737,28 +869,28 @@ const PEER_COUNTRIES = [
 
 async function loadPeers(): Promise<PeerEconomy[]> {
   const rows = await mapConcurrent(PEER_COUNTRIES, 3, async (country) => {
-      const [growth, perCapita, inflation] = await Promise.all(
-        ["NY.GDP.MKTP.KD.ZG", "NY.GDP.PCAP.CD", "FP.CPI.TOTL.ZG"].map((code) =>
-          fetchJson<WorldBankResponse>(
-            `https://api.worldbank.org/v2/country/${country.code}/indicator/${code}?format=json&per_page=12&date=2018:2026`
-          ).catch(() => null)
-        )
+    const [growth, perCapita, inflation] = await Promise.all(
+      ["NY.GDP.MKTP.KD.ZG", "NY.GDP.PCAP.CD", "FP.CPI.TOTL.ZG"].map((code) =>
+        fetchJson<WorldBankResponse>(
+          `https://api.worldbank.org/v2/country/${country.code}/indicator/${code}?format=json&per_page=12&date=2018:2026`
+        ).catch(() => null)
       )
-      const latest = (result: WorldBankResponse | null) =>
-        result?.[1]?.find(
-          (row) => typeof row.value === "number" && Number.isFinite(row.value)
-        ) ?? null
-      const g = latest(growth)
-      const pc = latest(perCapita)
-      const inf = latest(inflation)
-      return {
-        code: country.code,
-        name: country.name,
-        gdpGrowth: g?.value ?? null,
-        gdpPerCapitaUsd: pc?.value ?? null,
-        inflation: inf?.value ?? null,
-        year: g?.date ?? pc?.date ?? inf?.date ?? null,
-      } satisfies PeerEconomy
+    )
+    const latest = (result: WorldBankResponse | null) =>
+      result?.[1]?.find(
+        (row) => typeof row.value === "number" && Number.isFinite(row.value)
+      ) ?? null
+    const g = latest(growth)
+    const pc = latest(perCapita)
+    const inf = latest(inflation)
+    return {
+      code: country.code,
+      name: country.name,
+      gdpGrowth: g?.value ?? null,
+      gdpPerCapitaUsd: pc?.value ?? null,
+      inflation: inf?.value ?? null,
+      year: g?.date ?? pc?.date ?? inf?.date ?? null,
+    } satisfies PeerEconomy
   })
   if (rows.every((row) => row.gdpGrowth === null)) {
     throw new Error("World Bank tidak mengembalikan data pembanding")
@@ -824,9 +956,7 @@ function newsId(seed: string) {
   return Math.abs(hash).toString(36)
 }
 
-async function loadNewsSource(
-  def: NewsSourceDef
-): Promise<EconomyNewsItem[]> {
+async function loadNewsSource(def: NewsSourceDef): Promise<EconomyNewsItem[]> {
   const response = await fetchWithTimeout(
     def.url,
     {
@@ -869,7 +999,9 @@ function normalizeNewsTitle(value: string) {
     .trim()
 }
 
-function mergeEconomyNews(groups: Array<EconomyNewsItem[] | null>): EconomyNewsItem[] {
+function mergeEconomyNews(
+  groups: Array<EconomyNewsItem[] | null>
+): EconomyNewsItem[] {
   const seen = new Set<string>()
   const merged: EconomyNewsItem[] = []
   for (const item of groups.flat()) {
@@ -901,20 +1033,24 @@ export async function getEconomySnapshot(): Promise<EconomySnapshot> {
   const promise = (async () => {
     const [quotes, fx, macro, peers, crypto, fearGreed, ...newsGroups] =
       await Promise.all([
-      runSource(CORE_SOURCE_DEFS[0], loadMarkets, (value) => value.length),
-      runSource(CORE_SOURCE_DEFS[1], loadFx, (value) => value.rates.length),
-      runSource(CORE_SOURCE_DEFS[2], loadMacro, (value) => value.length),
-      runSource(CORE_SOURCE_DEFS[3], loadPeers, (value) => value.length),
-      runSource(
-        CORE_SOURCE_DEFS[4],
-        loadCrypto,
-        (value) => value.assets.length + 3
-      ),
-      runSource(CORE_SOURCE_DEFS[5], loadFearGreed, () => 1),
-      ...NEWS_SOURCE_DEFS.map((def) =>
-        runSource(def, () => loadNewsSource(def), (value) => value.length)
-      ),
-    ])
+        runSource(CORE_SOURCE_DEFS[0], loadMarkets, (value) => value.length),
+        runSource(CORE_SOURCE_DEFS[1], loadFx, (value) => value.rates.length),
+        runSource(CORE_SOURCE_DEFS[2], loadMacro, (value) => value.length),
+        runSource(CORE_SOURCE_DEFS[3], loadPeers, (value) => value.length),
+        runSource(
+          CORE_SOURCE_DEFS[4],
+          loadCrypto,
+          (value) => value.assets.length + 3
+        ),
+        runSource(CORE_SOURCE_DEFS[5], loadFearGreed, () => 1),
+        ...NEWS_SOURCE_DEFS.map((def) =>
+          runSource(
+            def,
+            () => loadNewsSource(def),
+            (value) => value.length
+          )
+        ),
+      ])
 
     const sources: EconomySource[] = SOURCE_DEFS.map((def) => {
       const state = sourceState.get(def.id)
@@ -952,9 +1088,7 @@ export async function getEconomySnapshot(): Promise<EconomySnapshot> {
     const marketQuotes = quotes ?? []
     const economyNews = mergeEconomyNews(newsGroups)
     const newsSourceIds = new Set(NEWS_SOURCE_DEFS.map((def) => def.id))
-    const newsSources = sources.filter((source) =>
-      newsSourceIds.has(source.id)
-    )
+    const newsSources = sources.filter((source) => newsSourceIds.has(source.id))
     const newsNewestAt =
       economyNews.find((item) => item.publishedAt)?.publishedAt ?? null
     const cryptoSection: CryptoSection | null = crypto
@@ -976,12 +1110,10 @@ export async function getEconomySnapshot(): Promise<EconomySnapshot> {
       timezone: TIMEZONE,
       summary: {
         quotes: marketQuotes.length,
-        gainers: marketQuotes.filter(
-          (quote) => (quote.changePercent ?? 0) > 0
-        ).length,
-        losers: marketQuotes.filter(
-          (quote) => (quote.changePercent ?? 0) < 0
-        ).length,
+        gainers: marketQuotes.filter((quote) => (quote.changePercent ?? 0) > 0)
+          .length,
+        losers: marketQuotes.filter((quote) => (quote.changePercent ?? 0) < 0)
+          .length,
         sourcesOnline: sources.filter((source) => source.ok).length,
         sourcesTotal: sources.length,
         medianLatencyMs: medianLatency,

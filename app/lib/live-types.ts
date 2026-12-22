@@ -1,10 +1,5 @@
 export type LiveCategory =
-  | "gempa"
-  | "cuaca"
-  | "penerbangan"
-  | "pasar"
-  | "berita"
-  | "siber"
+  "gempa" | "cuaca" | "penerbangan" | "pasar" | "berita" | "siber"
 
 export type LiveSeverity = "critical" | "high" | "medium" | "low"
 
@@ -22,13 +17,13 @@ export type LiveSignal = {
   metric: string
   longitude: number | null
   latitude: number | null
-  /** Aircraft heading in degrees, used to rotate the plane marker. */
+
   bearing?: number | null
-  /** "search" untuk hasil pencarian berita on-demand dari AI agent. */
+
   origin?: "live" | "search"
-  /** Presisi lokasi berita: kota, wilayah, negara, dari query, atau belum tahu. */
+
   locationPrecision?: "city" | "area" | "country" | "query" | "unknown"
-  /** Asal koordinat berita ditemukan. */
+
   locationSource?: "title" | "geocode" | "query" | "gdacs"
 }
 
@@ -114,20 +109,18 @@ export function formatWib(
   if (!value) return "—"
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return "—"
-  return new Intl.DateTimeFormat("id-ID", {
-    timeZone: "Asia/Jakarta",
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    ...options,
-  }).format(date) + " WIB"
+  return (
+    new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      ...options,
+    }).format(date) + " WIB"
+  )
 }
 
-/**
- * Gabungkan snapshot inti (non-berita) yang selalu segar dengan snapshot
- * berita yang dimuat lazy saat layer berita dibuka.
- */
 export function mergeLiveSnapshots(
   core: LiveSnapshot,
   withNews: LiveSnapshot | null

@@ -1,4 +1,4 @@
-import { ExternalLink, X } from "lucide-react"
+import { ExternalLink, MapPin, X } from "lucide-react"
 
 import {
   categoryColor,
@@ -8,7 +8,6 @@ import {
   type LiveConnection,
   type LiveSignal,
 } from "~/lib/live-types"
-import { impactRadiusKm } from "~/lib/impact-zones"
 
 export function SelectionPanels({
   signal,
@@ -18,17 +17,33 @@ export function SelectionPanels({
 }: {
   signal: LiveSignal | null
   connection: LiveConnection | null
+  signals?: LiveSignal[]
+  onSelectSignal?: (signal: LiveSignal) => void
   onCloseSignal: () => void
   onCloseConnection: () => void
 }) {
   if (!signal && !connection) return null
 
   return (
-    <aside className="flex h-full w-80 max-w-[85vw] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-background p-4">
+    <aside className="flex h-full w-80 shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-background p-4">
+      <div className="flex items-center justify-between border-b border-border pb-2.5">
+        <span className="text-xs font-medium text-muted-foreground">
+          {signal ? "Selection Inspector" : "Relasi Spasial"}
+        </span>
+        <button
+          type="button"
+          onClick={signal ? onCloseSignal : onCloseConnection}
+          aria-label="Tutup panel detail"
+          className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          <X className="size-3.5" />
+        </button>
+      </div>
+
       {signal ? (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-start justify-between gap-2">
-            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <span className="flex items-center gap-2 text-xs text-muted-foreground">
               <span
                 className="size-2 rounded-full"
                 style={{ backgroundColor: categoryColor[signal.category] }}
@@ -36,88 +51,79 @@ export function SelectionPanels({
               {categoryLabel[signal.category]} ·{" "}
               {severityLabel[signal.severity]}
             </span>
-            <button
-              type="button"
-              onClick={onCloseSignal}
-              aria-label="Tutup detail sinyal"
-              className="-mt-0.5 -mr-1 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <X className="size-3.5" />
-            </button>
+            <h3 className="text-sm leading-snug font-semibold text-foreground">
+              {signal.title}
+            </h3>
+            <p className="text-xs font-medium text-foreground/80">
+              {signal.metric}
+            </p>
           </div>
-          <p className="mt-2 text-sm leading-snug font-medium">
-            {signal.title}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {signal.metric} · {signal.source} · {formatWib(signal.occurredAt)}
-          </p>
-          {signal.category === "berita" && signal.locationPrecision ? (
-            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              Lokasi:{" "}
-              {signal.locationPrecision === "city"
-                ? "perkiraan tingkat kota"
-                : signal.locationPrecision === "area"
-                  ? "perkiraan tingkat wilayah"
-                  : signal.locationPrecision === "country"
-                    ? "perkiraan tingkat negara"
-                    : signal.locationPrecision === "query"
-                      ? "mengikuti wilayah pencarian"
-                      : "belum spesifik"}
-              {" · "}sumber:{" "}
-              {signal.locationSource === "title"
-                ? "kata kunci judul"
-                : signal.locationSource === "geocode"
-                  ? "geocoding"
-                  : signal.locationSource === "gdacs"
-                    ? "GDACS"
-                    : "query pencarian"}
+
+          <div className="flex flex-col gap-2 border-t border-border pt-3">
+            <span className="text-xs font-medium text-muted-foreground">
+              Properties
+            </span>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-xs">
+              <dt className="text-muted-foreground">Sumber</dt>
+              <dd className="text-right font-medium text-foreground">
+                {signal.source}
+              </dd>
+              <dt className="text-muted-foreground">Waktu</dt>
+              <dd className="text-right tabular-nums text-foreground">
+                {formatWib(signal.occurredAt)}
+              </dd>
+              <dt className="text-muted-foreground">Koordinat</dt>
+              <dd className="flex items-center justify-end gap-1 tabular-nums text-foreground">
+                <MapPin className="size-3 text-muted-foreground" />
+                {signal.latitude != null && signal.longitude != null
+                  ? `${signal.latitude.toFixed(4)}, ${signal.longitude.toFixed(4)}`
+                  : "—"}
+              </dd>
+              <dt className="text-muted-foreground">Tingkat</dt>
+              <dd className="text-right font-medium text-foreground">
+                {severityLabel[signal.severity]}
+              </dd>
+            </dl>
+          </div>
+
+          <div className="flex flex-col gap-1.5 border-t border-border pt-3">
+            <span className="text-xs font-medium text-muted-foreground">
+              Detail
+            </span>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {signal.detail}
             </p>
-          ) : null}
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            {signal.detail}
-          </p>
-          {impactRadiusKm(signal) !== null ? (
-            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              Zona terdampak otomatis: ± {impactRadiusKm(signal)} km dari titik
-              sinyal (estimasi dari magnitudo, AQI, atau kata kunci berita).
-            </p>
-          ) : null}
+          </div>
+
           {signal.url ? (
-            <a
-              href={signal.url}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-foreground underline-offset-4 hover:underline"
-            >
-              Buka sumber
-              <ExternalLink className="size-3" />
-            </a>
+            <div className="border-t border-border pt-3">
+              <a
+                href={signal.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+              >
+                Buka sumber resmi
+                <ExternalLink className="size-3.5" />
+              </a>
+            </div>
           ) : null}
         </div>
-      ) : null}
-
-      {connection && !signal ? (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-start justify-between gap-2">
-            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <span
-                className="size-2 rounded-full"
-                style={{ backgroundColor: connection.color }}
-              />
-              Relasi spasial
-            </span>
-            <button
-              type="button"
-              onClick={onCloseConnection}
-              aria-label="Tutup detail relasi"
-              className="-mt-0.5 -mr-1 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <X className="size-3.5" />
-            </button>
+      ) : connection ? (
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span
+              className="size-2 rounded-full"
+              style={{ backgroundColor: connection.color }}
+            />
+            Koneksi aktif
           </div>
-          <p className="mt-2 text-sm font-medium">{connection.label}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Dihitung dari koordinat sinyal live, bukan asumsi rute.
+          <p className="text-sm font-semibold text-foreground">
+            {connection.label}
+          </p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Dihitung secara presisi dari koordinat sinyal live, bukan asumsi
+            rute.
           </p>
         </div>
       ) : null}

@@ -4,9 +4,11 @@ import {
   Check,
   LoaderCircle,
   SendHorizontal,
+  ShieldCheck,
   Sparkles,
   ThumbsDown,
   ThumbsUp,
+  TriangleAlert,
   UserRound,
   X,
 } from "lucide-react"
@@ -19,15 +21,17 @@ import type {
   ChatMessage,
   RecommendationDecision,
 } from "~/components/dashboard/dashboard-types"
-
-/* ------------------------- Format jawaban AI ------------------------- */
+import type { AgentEvidence } from "~/lib/evidence-types"
 
 function renderInline(text: string, keyPrefix: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
   return parts.filter(Boolean).map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={`${keyPrefix}-${index}`} className="font-medium text-foreground">
+        <strong
+          key={`${keyPrefix}-${index}`}
+          className="font-medium text-foreground"
+        >
           {part.slice(2, -2)}
         </strong>
       )
@@ -143,10 +147,7 @@ function AnswerContent({ text }: { text: string }) {
           )
         }
         return (
-          <ol
-            key={`items-${blockIndex}`}
-            className="flex flex-col gap-2"
-          >
+          <ol key={`items-${blockIndex}`} className="flex flex-col gap-2">
             {block.items.map((item, itemIndex) => {
               const isNumbered = item.marker !== "•"
               return (
@@ -183,6 +184,112 @@ function AnswerContent({ text }: { text: string }) {
           </ol>
         )
       })}
+    </div>
+  )
+}
+
+/* --------------------------- Dasar analisis -------------------------- */
+
+function EvidenceBox({ evidence }: { evidence: AgentEvidence }) {
+  const [open, setOpen] = useState(false)
+  const tone =
+    evidence.confidence.level === "tinggi"
+      ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"
+      : evidence.confidence.level === "sedang"
+        ? "border-amber-400/30 bg-amber-500/10 text-amber-200"
+        : "border-red-400/30 bg-red-500/10 text-red-200"
+
+  const formatTime = (iso: string | null) =>
+    iso
+      ? new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }).format(new Date(iso)) + " WIB"
+      : "—"
+
+  return (
+    <div className="border-b border-white/5 bg-white/[0.015] px-3 py-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span
+          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-medium ${tone}`}
+        >
+          <ShieldCheck className="size-2.5" />
+          {evidence.confidence.label}
+        </span>
+        <span className="text-[9px] text-muted-foreground tabular-nums">
+          skor {evidence.confidence.score}/100
+        </span>
+        <span className="text-[9px] text-muted-foreground">
+          · {evidence.sources.liveOnline}/{evidence.sources.liveTotal} sumber
+          live
+        </span>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          className="ml-auto text-[9px] text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+        >
+          {open ? "Tutup dasar analisis" : "Dasar analisis"}
+        </button>
+      </div>
+
+      {open ? (
+        <div className="mt-2 flex flex-col gap-2 rounded-lg border border-white/10 bg-black/20 p-2.5">
+          <p className="text-[10px] leading-relaxed text-muted-foreground">
+            {evidence.confidence.summary}
+          </p>
+          <dl className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            {evidence.facts.map((fact) => (
+              <div
+                key={fact.label}
+                className="flex flex-col gap-0.5 rounded-md bg-white/[0.03] px-2 py-1.5"
+              >
+                <dt className="text-[9px] text-muted-foreground">
+                  {fact.label}
+                </dt>
+                <dd className="text-[10px] leading-snug font-medium text-foreground/90">
+                  {fact.value}
+                </dd>
+                <dd className="text-[9px] leading-snug text-muted-foreground/80">
+                  {fact.source}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {evidence.topicClusters.length > 0 ? (
+            <div className="flex flex-wrap gap-1">
+              {evidence.topicClusters.map((cluster) => (
+                <span
+                  key={cluster.topic}
+                  className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[9px] text-muted-foreground"
+                >
+                  {cluster.label} · {cluster.mediaCount} media
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {evidence.warnings.length > 0 ? (
+            <ul className="flex flex-col gap-1">
+              {evidence.warnings.map((warning, index) => (
+                <li
+                  key={index}
+                  className="flex items-start gap-1.5 text-[9px] leading-relaxed text-amber-200/90"
+                >
+                  <TriangleAlert className="mt-px size-2.5 shrink-0" />
+                  <span>{warning}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="text-[9px] text-muted-foreground/70">
+            Snapshot live {formatTime(evidence.snapshotAt)} · ekonomi{" "}
+            {formatTime(evidence.economyAt)} · {evidence.sources.newsOnline}/
+            {evidence.sources.newsTotal} kanal berita ekonomi
+          </p>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -396,6 +503,9 @@ export function ChatThread({
                         Analisis live
                       </span>
                     </div>
+                    {message.evidence ? (
+                      <EvidenceBox evidence={message.evidence} />
+                    ) : null}
                     <div className="w-full px-3 py-2.5">
                       <AnswerContent text={message.text} />
                       {message.connectionMap ? (
@@ -523,10 +633,6 @@ export function ChatThread({
             <SendHorizontal />
           </Button>
         </form>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1.5 text-[9px] leading-tight text-muted-foreground">
-          <span>Enter kirim · Shift+Enter baris baru</span>
-          <span>Agent mengusulkan · manusia memutuskan</span>
-        </div>
       </div>
     </>
   )

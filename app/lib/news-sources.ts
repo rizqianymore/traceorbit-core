@@ -1,7 +1,6 @@
 import type { LiveSeverity, LiveSignal } from "~/lib/live-types"
 import { detectNewsRegion } from "~/lib/news-geo"
 
-/** Daftar kanal RSS berita terverifikasi (diuji langsung, bukan asumsi). */
 export type NewsFeedDef = {
   id: string
   name: string
@@ -232,14 +231,10 @@ export type ParsedNewsItem = {
   link: string
   description: string
   occurredAt: string | null
-  /** Nama media asal jika feed menyertakannya (mis. Google/Bing News). */
+
   outlet?: string | null
 }
 
-/**
- * Parser RSS/Atom toleran: mengambil item dari <item> atau <entry>, membersihkan
- * tag HTML di deskripsi, dan menormalkan tautan pengalihan Bing News.
- */
 export function parseNewsFeed(xml: string, limit = 8): ParsedNewsItem[] {
   const items: ParsedNewsItem[] = []
   const isAtom = !/<item\b/i.test(xml) && /<entry\b/i.test(xml)
@@ -286,14 +281,16 @@ export function parseNewsFeed(xml: string, limit = 8): ParsedNewsItem[] {
       if (target) {
         try {
           link = decodeURIComponent(target)
-        } catch {
-          // biarkan tautan asli
-        }
+        } catch {}
       }
     }
     if (link.startsWith("//")) link = `https:${link}`
 
-    const description = decodeXml(rawDescription).slice(0, 260)
+    const description = decodeXml(rawDescription)
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 260)
     items.push({
       title,
       link,
@@ -373,7 +370,9 @@ export function toNewsSignal(input: NewsSignalInput): LiveSignal {
     title,
     detail:
       (item.description || "Ringkasan tidak disertakan oleh kanal RSS.") +
-      (region ? ` Lokasi diperkirakan dari kata kunci judul berita: ${region.region}.` : "") +
+      (region
+        ? ` Lokasi diperkirakan dari kata kunci judul berita: ${region.region}.`
+        : "") +
       (outlet ? ` Sumber: ${outlet}.` : ""),
     url: href,
     occurredAt,

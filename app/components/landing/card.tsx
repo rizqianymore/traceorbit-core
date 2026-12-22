@@ -1,9 +1,5 @@
 import { cn } from "cn"
 
-/*
- * Permukaan card standar untuk seluruh halaman.
- * Hanya border tipis: tanpa latar, blur, shadow, atau gradient.
- */
 export function Card({
   className,
   children,

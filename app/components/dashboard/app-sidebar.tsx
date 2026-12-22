@@ -6,7 +6,6 @@ import {
   FileCheck2,
   GalleryVerticalEnd,
   LayoutDashboard,
-  LineChart,
   LogOut,
   Settings,
 } from "lucide-react"
@@ -44,12 +43,6 @@ const groups = [
         icon: LayoutDashboard,
       },
       {
-        id: "ekonomi",
-        label: "Ekonomi live",
-        href: "/dashboard/ekonomi",
-        icon: LineChart,
-      },
-      {
         id: "audit",
         label: "Jejak audit",
         href: "/dashboard/audit",
@@ -80,8 +73,8 @@ export function AppSidebar() {
   const { pathname } = useLocation()
   const active = pathname.endsWith("/audit")
     ? "audit"
-    : pathname.endsWith("/ekonomi")
-      ? "ekonomi"
+    : pathname.endsWith("/eval")
+      ? "eval"
       : pathname.endsWith("/pengaturan")
         ? "pengaturan"
         : "peta"
@@ -118,9 +111,7 @@ export function AppSidebar() {
                       <SidebarMenuButton
                         isActive={active === item.id}
                         tooltip={item.label}
-                        render={
-                          <a href={item.href} />
-                        }
+                        render={<a href={item.href} />}
                       >
                         <Icon />
                         <span>{item.label}</span>

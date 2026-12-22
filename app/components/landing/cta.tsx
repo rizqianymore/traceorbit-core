@@ -74,7 +74,11 @@ export function CallToAction() {
                 <Button type="submit" size="lg" className="self-start">
                   Kirim pesan
                 </Button>
-                <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+                <p
+                  className="text-sm text-muted-foreground"
+                  role="status"
+                  aria-live="polite"
+                >
                   {sent
                     ? "Pesan diterima di halaman ini. Formulir demo belum terhubung ke server."
                     : "Formulir demo — pesan belum dikirim ke server."}

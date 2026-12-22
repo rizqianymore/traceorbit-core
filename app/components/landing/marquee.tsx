@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from "react"
 
-/*
- * Menjeda marquee saat berada di luar layar agar tidak ada animasi
- * yang berjalan sia-sia (hemat GPU dan baterai, terutama di mobile).
- */
 export function useMarqueeVisibility() {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)

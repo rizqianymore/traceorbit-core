@@ -5,15 +5,14 @@ import { clsx, type ClassValue } from "clsx"
 const cn = (...inputs: ClassValue[]) => clsx(inputs)
 
 interface NumberTickerProps extends ComponentPropsWithoutRef<"span"> {
-  /** The value to count to. */
   value: number
-  /** The value to start counting from. */
+
   startValue?: number
-  /** The direction to count in. */
+
   direction?: "up" | "down"
-  /** The delay before counting. */
+
   delay?: number
-  /** The number of decimal places to show. */
+
   decimalPlaces?: number
 }
 

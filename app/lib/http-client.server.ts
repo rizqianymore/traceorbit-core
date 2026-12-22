@@ -1,15 +1,3 @@
-/**
- * Klien HTTP bersama untuk semua sumber live.
- *
- * Aturan yang diterapkan:
- * - User-Agent deskriptif (bukan meniru browser) yang bisa dioverride via env.
- * - Header Accept sesuai jenis konten dan header bahasa Indonesia.
- * - Retry eksponensial + jitter untuk error jaringan, 429, dan 5xx.
- * - Menghormati header Retry-After (dibatasi agar tidak menggantung request).
- * - Jarak minimum antar-request per host untuk API yang membatasi laju.
- * - Cache TTL + deduplikasi request yang sedang berjalan.
- */
-
 export const APP_USER_AGENT =
   process.env.HTTP_USER_AGENT?.trim() ||
   "TraceOrbit/1.0 (situational dashboard; live public feeds; +https://traceorbit.id)"
@@ -22,7 +10,6 @@ const hostLastRequestAt = new Map<string, number>()
 const hostChains = new Map<string, Promise<unknown>>()
 const hostMinIntervalMs = new Map<string, number>()
 
-/** Atur jarak minimum antar-request untuk host tertentu (mis. API berkuota). */
 export function setHostMinInterval(host: string, intervalMs: number) {
   hostMinIntervalMs.set(host.toLowerCase(), intervalMs)
 }
@@ -45,13 +32,15 @@ function withHostSlot<T>(url: string, run: () => Promise<T>): Promise<T> {
   if (minInterval <= 0) return run()
 
   const previous = hostChains.get(host) ?? Promise.resolve()
-  const next = previous.catch(() => undefined).then(async () => {
-    const last = hostLastRequestAt.get(host) ?? 0
-    const wait = last + minInterval - Date.now()
-    if (wait > 0) await sleep(wait)
-    hostLastRequestAt.set(host, Date.now())
-    return run()
-  })
+  const next = previous
+    .catch(() => undefined)
+    .then(async () => {
+      const last = hostLastRequestAt.get(host) ?? 0
+      const wait = last + minInterval - Date.now()
+      if (wait > 0) await sleep(wait)
+      hostLastRequestAt.set(host, Date.now())
+      return run()
+    })
   hostChains.set(
     host,
     next.catch(() => undefined)

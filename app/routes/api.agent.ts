@@ -37,7 +37,9 @@ focusId harus salah satu id pada snapshot live atau pada daftar beritaPencarian,
 Berita adalah judul dan ringkasan feed, bukan analisis. Sebutkan nama media asal dan waktu terbitnya. Untuk pertanyaan ekonomi, gunakan beritaEkonomi live sebagai konteks peristiwa terkini dan sebutkan umurnya. Data ekonomi adalah kuotasi pasar, bukan saran investasi.`
 
 async function fetchDynamicCityWeather(message: string) {
-  const match = message.match(/(?:analis[aei]|cek|pantau|kondisi|cuaca)\s+(?:kota\s+)?([a-zA-Z\s]{3,24})/i)
+  const match = message.match(
+    /(?:analis[aei]|cek|pantau|kondisi|cuaca)\s+(?:kota\s+)?([a-zA-Z\s]{3,24})/i
+  )
   const cityQuery = match?.[1]?.trim()
   if (!cityQuery) return null
 
@@ -84,8 +86,10 @@ async function fetchDynamicCityWeather(message: string) {
 }
 
 function signalAge(occurredAt: string | null, referenceAt: string) {
-  if (!occurredAt) return { umurJam: null as number | null, umurHari: null as number | null }
-  const diffMs = new Date(referenceAt).getTime() - new Date(occurredAt).getTime()
+  if (!occurredAt)
+    return { umurJam: null as number | null, umurHari: null as number | null }
+  const diffMs =
+    new Date(referenceAt).getTime() - new Date(occurredAt).getTime()
   if (!Number.isFinite(diffMs)) {
     return { umurJam: null as number | null, umurHari: null as number | null }
   }
@@ -293,7 +297,8 @@ export async function action({ request }: Route.ActionArgs) {
   const todaySignals = snapshot.signals
     .filter((signal) => {
       if (signal.category === "penerbangan" || !signal.occurredAt) return false
-      const ageMs = new Date(generatedAt).getTime() - new Date(signal.occurredAt).getTime()
+      const ageMs =
+        new Date(generatedAt).getTime() - new Date(signal.occurredAt).getTime()
       return ageMs >= 0 && ageMs <= 24 * 3_600_000
     })
     .map((signal) => compactSignal(signal, generatedAt))

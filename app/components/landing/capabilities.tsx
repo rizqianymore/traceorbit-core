@@ -1,13 +1,13 @@
 import { Database, Network, ShieldCheck } from "lucide-react"
 
 import { Card } from "~/components/landing/card"
-import { Container, Section, SectionHeading } from "~/components/landing/container"
+import {
+  Container,
+  Section,
+  SectionHeading,
+} from "~/components/landing/container"
 import { Reveal, Stagger, StaggerItem } from "~/components/landing/motion"
-/*
- * Foto kartu: Pexels — "Security control room with a diverse team monitoring
- * live surveillance feeds" (30481728). Lisensi Pexels, gratis tanpa atribusi.
- * https://www.pexels.com/photo/security-control-room-with-diverse-team-monitoring-30481728/
- */
+
 const capabilities = [
   {
     title: "Mengumpulkan & merapikan",
@@ -41,11 +41,7 @@ export function Capabilities() {
           />
         </Reveal>
 
-        {/*
-         * Bento: tiga langkah di baris atas, lalu foto tinggi + kutipan.
-         * md memakai 3 kolom (1:1:1 / 1:2), lg memakai 12 kolom (3:3:3:3
-         * dengan foto setinggi dua baris).
-         */}
+        {}
         <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-12">
           {capabilities.map((capability) => {
             const Icon = capability.icon

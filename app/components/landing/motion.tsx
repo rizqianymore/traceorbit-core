@@ -1,15 +1,6 @@
 import { motion, useReducedMotion } from "motion/react"
 import type { ReactNode } from "react"
 
-/*
- * Animasi standar untuk landing page.
- *
- * Prinsip:
- * - Halus dan singkat: hanya opacity + pergeseran vertikal kecil.
- * - Sekali jalan: animasi tidak diulang saat pengguna scroll naik-turun.
- * - Menghormati preferensi "reduce motion" dari sistem operasi.
- */
-
 export const easeOut = [0.22, 1, 0.36, 1] as const
 
 export function Reveal({

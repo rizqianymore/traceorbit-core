@@ -54,7 +54,9 @@ export function EconomyHeader({
             onClick={onRefresh}
             className="inline-flex items-center gap-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
           >
-            <RefreshCw className={`size-3 ${refreshing ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`size-3 ${refreshing ? "animate-spin" : ""}`}
+            />
             {refreshing ? "Memuat" : "Segarkan"}
           </button>
           <span className="text-muted-foreground/40">·</span>

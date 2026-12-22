@@ -48,9 +48,7 @@ export function SiteFooter() {
             <div className="grid grid-cols-2 gap-10 sm:gap-16">
               {footerGroups.map((group) => (
                 <div key={group.title} className="flex flex-col gap-4">
-                  <p className="text-sm text-muted-foreground">
-                    {group.title}
-                  </p>
+                  <p className="text-sm text-muted-foreground">{group.title}</p>
                   <nav className="flex flex-col gap-3">
                     {group.links.map((link) => (
                       <a

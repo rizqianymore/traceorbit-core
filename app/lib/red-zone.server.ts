@@ -23,7 +23,15 @@ type Venue = {
 
 const VENUES: Venue[] = [
   {
-    keywords: ["dpr ri", "gedung dpr", "kompleks dpr", "dpr", "senayan", "parlemen", "mpr"],
+    keywords: [
+      "dpr ri",
+      "gedung dpr",
+      "kompleks dpr",
+      "dpr",
+      "senayan",
+      "parlemen",
+      "mpr",
+    ],
     name: "DPR RI, Senayan, Jakarta",
     short: "DPR RI",
     searchArea: "Jakarta",
@@ -65,7 +73,7 @@ const HAZARD_DEFS: Array<{
   {
     hazard: "Banjir",
     pattern: /\b(banjir|genangan|banjir bandang|rob)\b/i,
-    radii: [3.5, 7.5, 13],
+    radii: [2, 4, 7],
     searchLabel: "banjir",
   },
   {
@@ -88,7 +96,8 @@ const HAZARD_DEFS: Array<{
   },
   {
     hazard: "Cuaca ekstrem",
-    pattern: /\b(cuaca ekstrem|badai|angin kencang|puting beliung|hujan deras)\b/i,
+    pattern:
+      /\b(cuaca ekstrem|badai|angin kencang|puting beliung|hujan deras)\b/i,
     radii: [5, 11, 20],
     searchLabel: "cuaca ekstrem",
   },
@@ -147,12 +156,14 @@ export function planRedZone(message: string): RedZoneRequest {
   if (!text || !REDZONE_INTENT.test(text) || QUESTION_ONLY.test(text)) {
     return empty
   }
-  if (!MAKE_INTENT.test(text) && !/\b(di|untuk|wilayah|kawasan|sekitar)\b/i.test(text)) {
+  if (
+    !MAKE_INTENT.test(text) &&
+    !/\b(di|untuk|wilayah|kawasan|sekitar)\b/i.test(text)
+  ) {
     return empty
   }
 
-  const hazardDef =
-    HAZARD_DEFS.find((def) => def.pattern.test(text)) ?? null
+  const hazardDef = HAZARD_DEFS.find((def) => def.pattern.test(text)) ?? null
   const hazard = hazardDef?.hazard ?? "Multi-ancaman"
 
   const venue = matchVenue(text)
@@ -196,12 +207,7 @@ export function planRedZone(message: string): RedZoneRequest {
   }
 }
 
-function distanceKm(
-  lon1: number,
-  lat1: number,
-  lon2: number,
-  lat2: number
-) {
+function distanceKm(lon1: number, lat1: number, lon2: number, lat2: number) {
   const toRad = (value: number) => (value * Math.PI) / 180
   const dLat = toRad(lat2 - lat1)
   const dLon = toRad(lon2 - lon1)
@@ -245,7 +251,8 @@ export function buildRedZonePlan(
     ) {
       return false
     }
-    if (!pattern) return signal.severity === "critical" || signal.severity === "high"
+    if (!pattern)
+      return signal.severity === "critical" || signal.severity === "high"
     return pattern.test(`${signal.title} ${signal.detail}`)
   })
 

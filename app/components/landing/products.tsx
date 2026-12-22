@@ -1,7 +1,11 @@
 import { LineChart, Lock, Radar, ShieldCheck } from "lucide-react"
 
 import { Card } from "~/components/landing/card"
-import { Container, Section, SectionHeading } from "~/components/landing/container"
+import {
+  Container,
+  Section,
+  SectionHeading,
+} from "~/components/landing/container"
 import { Reveal, Stagger, StaggerItem } from "~/components/landing/motion"
 
 const products = [

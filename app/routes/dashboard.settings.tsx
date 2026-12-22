@@ -66,7 +66,10 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
           </div>
           <dl className="flex flex-col gap-2">
             {[
-              { label: "Snapshot terakhir", value: formatWib(snapshot.generatedAt, { second: "2-digit" }) },
+              {
+                label: "Snapshot terakhir",
+                value: formatWib(snapshot.generatedAt, { second: "2-digit" }),
+              },
               { label: "Zona waktu", value: config.timezone },
               {
                 label: "Sumber aktif",
@@ -79,7 +82,10 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
                     ? "—"
                     : `${snapshot.summary.medianLatencyMs} ms`,
               },
-              { label: "Sinyal di snapshot", value: String(snapshot.summary.signals) },
+              {
+                label: "Sinyal di snapshot",
+                value: String(snapshot.summary.signals),
+              },
             ].map((item) => (
               <div
                 key={item.label}
@@ -136,7 +142,8 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
                     </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground">
-                    {source.note} · cache {configSource?.ttlSeconds ?? source.ttlSeconds} dtk
+                    {source.note} · cache{" "}
+                    {configSource?.ttlSeconds ?? source.ttlSeconds} dtk
                     {source.lastSuccessAt
                       ? ` · sukses ${formatWib(source.lastSuccessAt)}`
                       : ""}
@@ -148,7 +155,6 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
           </ul>
         </section>
 
-
         <section className="flex flex-col gap-3 rounded-lg bg-white/[0.03] p-4">
           <div className="flex flex-col gap-1">
             <h2 className="flex items-center gap-2 text-sm font-medium">
@@ -156,10 +162,11 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
               Sumber ekonomi
             </h2>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Pipeline ekonomi terpisah dari peta, dengan cache sendiri. {economy.summary.quotes} kuotasi ·{" "}
-              {economy.macro.length} indikator makro · {economy.peers.length} negara pembanding ·{" "}
-              {economy.summary.sourcesOnline}/
-              {economy.summary.sourcesTotal} sumber online.
+              Pipeline ekonomi terpisah dari peta, dengan cache sendiri.{" "}
+              {economy.summary.quotes} kuotasi · {economy.macro.length}{" "}
+              indikator makro · {economy.peers.length} negara pembanding ·{" "}
+              {economy.summary.sourcesOnline}/{economy.summary.sourcesTotal}{" "}
+              sumber online.
             </p>
           </div>
           <ul className="flex flex-col gap-2">
@@ -264,14 +271,14 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
         </section>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="ghost" render={<a href="/dashboard" />}>
+            Kembali ke peta
+          </Button>
           <Button
             size="sm"
             variant="ghost"
-            render={<a href="/dashboard" />}
+            render={<a href="/dashboard/audit" />}
           >
-            Kembali ke peta
-          </Button>
-          <Button size="sm" variant="ghost" render={<a href="/dashboard/audit" />}>
             Lihat jejak audit
           </Button>
         </div>

@@ -1,10 +1,5 @@
 export type MarketGroup =
-  | "indeks"
-  | "saham"
-  | "valas"
-  | "obligasi"
-  | "komoditas"
-  | "kripto"
+  "indeks" | "saham" | "valas" | "obligasi" | "komoditas" | "kripto"
 
 export type MarketQuote = {
   id: string

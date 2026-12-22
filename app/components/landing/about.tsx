@@ -122,7 +122,7 @@ export function About() {
               </div>
             </Reveal>
 
-            {/* Wordmark besar sebagai penyeimbang teks Tentang. */}
+            {}
             <Reveal delay={0.08} className="lg:col-span-5">
               <div className="flex items-center justify-center py-4">
                 <Logo className="text-2xl sm:text-4xl lg:text-5xl" />

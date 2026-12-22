@@ -18,7 +18,9 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function parseMagnitude(signal: LiveSignal): number | null {
-  const match = `${signal.metric} ${signal.title}`.match(/\bM\s*(\d+(?:[.,]\d+)?)/i)
+  const match = `${signal.metric} ${signal.title}`.match(
+    /\bM\s*(\d+(?:[.,]\d+)?)/i
+  )
   if (!match) return null
   const value = Number.parseFloat(match[1].replace(",", "."))
   return Number.isFinite(value) ? value : null
@@ -33,18 +35,51 @@ function parseAqi(signal: LiveSignal): number | null {
 
 function newsRadiusKm(signal: LiveSignal): number {
   const text = `${signal.title} ${signal.detail}`.toLowerCase()
-  const base =
-    signal.severity === "critical"
-      ? 60
-      : signal.severity === "high"
-        ? 40
-        : signal.severity === "medium"
-          ? 25
-          : 15
-  if (/tsunami|banjir bandang|longsor|letusan|gempa/.test(text)) return base + 20
-  if (/banjir|kebakaran|karhutla|asap|badai|cuaca ekstrem/.test(text)) return base + 10
-  if (/demo|mogok|kerusuhan|konflik|perang|serangan/.test(text)) return base + 5
-  return base
+  const severity = signal.severity
+  // Radius berita dibuat lokal per kejadian, bukan memblok satu kota penuh.
+  if (/tsunami|banjir bandang|longsor|letusan/.test(text)) {
+    return severity === "critical"
+      ? 22
+      : severity === "high"
+        ? 14
+        : severity === "medium"
+          ? 9
+          : 5
+  }
+  if (/banjir|genangan|rob/.test(text)) {
+    return severity === "critical"
+      ? 9
+      : severity === "high"
+        ? 6
+        : severity === "medium"
+          ? 4
+          : 2
+  }
+  if (/kebakaran|karhutla|asap|badai|cuaca ekstrem/.test(text)) {
+    return severity === "critical"
+      ? 16
+      : severity === "high"
+        ? 11
+        : severity === "medium"
+          ? 7
+          : 4
+  }
+  if (/demo|mogok|kerusuhan|konflik|perang|serangan/.test(text)) {
+    return severity === "critical"
+      ? 5
+      : severity === "high"
+        ? 3.5
+        : severity === "medium"
+          ? 2.5
+          : 1.5
+  }
+  return severity === "critical"
+    ? 18
+    : severity === "high"
+      ? 12
+      : severity === "medium"
+        ? 8
+        : 4
 }
 
 /**
@@ -96,12 +131,8 @@ export function buildImpactZones(
   limit = 24
 ): GeoJSON.FeatureCollection {
   const sorted = [...signals]
-    .filter(
-      (signal) => signal.longitude !== null && signal.latitude !== null
-    )
-    .sort(
-      (a, b) => severityWeight[a.severity] - severityWeight[b.severity]
-    )
+    .filter((signal) => signal.longitude !== null && signal.latitude !== null)
+    .sort((a, b) => severityWeight[a.severity] - severityWeight[b.severity])
 
   const grouped = new Map<
     string,
@@ -131,9 +162,7 @@ export function buildImpactZones(
       })
     } else {
       existing.radiusKm = Math.max(existing.radiusKm, radiusKm)
-      if (
-        severityWeight[signal.severity] < severityWeight[existing.severity]
-      ) {
+      if (severityWeight[signal.severity] < severityWeight[existing.severity]) {
         existing.signal = signal
         existing.severity = signal.severity
       }

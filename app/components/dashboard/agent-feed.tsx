@@ -91,7 +91,9 @@ export function SignalFeed({
             aria-label="Segarkan dari sumber"
             className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
           >
-            <RefreshCw className={`size-3 ${refreshing ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`size-3 ${refreshing ? "animate-spin" : ""}`}
+            />
           </button>
           <button
             type="button"

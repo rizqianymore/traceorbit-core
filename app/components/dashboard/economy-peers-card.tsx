@@ -54,10 +54,7 @@ export function PeersCard({ peers }: { peers: PeerEconomy[] }) {
                       </span>
                     </td>
                     <td className="py-1.5 text-right tabular-nums">
-                      <Change
-                        value={peer.gdpGrowth}
-                        className="justify-end"
-                      />
+                      <Change value={peer.gdpGrowth} className="justify-end" />
                     </td>
                     <td className="py-1.5 text-right tabular-nums">
                       {peer.gdpPerCapitaUsd !== null

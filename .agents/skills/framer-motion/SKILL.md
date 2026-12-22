@@ -13,11 +13,13 @@ You are an expert in Framer Motion (now Motion), React, and TypeScript. Follow t
 ## Core Principles
 
 ### Import from the Correct Package
+
 - Use `import { motion } from "motion/react"` for React projects (not "framer-motion" - this is outdated)
 - The library was renamed from Framer Motion to Motion
 - Always use the latest Motion API
 
 ### Performance-First Approach
+
 - Animate transform properties (`x`, `y`, `scale`, `rotate`) and `opacity` for best performance
 - These properties can be hardware-accelerated and don't trigger layout recalculations
 - Avoid animating properties that cause layout shifts like `width`, `height`, `top`, `left`, `margin`, `padding`
@@ -25,6 +27,7 @@ You are an expert in Framer Motion (now Motion), React, and TypeScript. Follow t
 ## Hardware Acceleration
 
 ### Use will-change Properly
+
 ```tsx
 // When animating transforms
 <motion.div
@@ -40,6 +43,7 @@ You are an expert in Framer Motion (now Motion), React, and TypeScript. Follow t
 ```
 
 ### Properties to Add to willChange
+
 - `transform` - for x, y, scale, rotate, skew
 - `opacity` - for opacity animations
 - `filter` - for blur, brightness, etc.
@@ -49,29 +53,32 @@ You are an expert in Framer Motion (now Motion), React, and TypeScript. Follow t
 ## Animation Best Practices
 
 ### Use Variants for Complex Animations
+
 ```tsx
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1
-    }
-  }
-};
+      staggerChildren: 0.1,
+    },
+  },
+}
 
 const itemVariants = {
   hidden: { y: 20, opacity: 0 },
-  visible: { y: 0, opacity: 1 }
-};
+  visible: { y: 0, opacity: 1 },
+}
 ```
 
 ### Use layoutId for Shared Element Transitions
+
 ```tsx
 <motion.div layoutId="shared-element" />
 ```
 
 ### Prefer spring Animations
+
 ```tsx
 // Springs feel more natural than duration-based animations
 <motion.div
@@ -83,50 +90,57 @@ const itemVariants = {
 ## React Integration
 
 ### Memoization for Performance
+
 ```tsx
 // Memoize animation variants
-const variants = useMemo(() => ({
-  hidden: { opacity: 0 },
-  visible: { opacity: 1 }
-}), []);
+const variants = useMemo(
+  () => ({
+    hidden: { opacity: 0 },
+    visible: { opacity: 1 },
+  }),
+  []
+)
 
 // Memoize callbacks
 const handleAnimationComplete = useCallback(() => {
   // handler logic
-}, []);
+}, [])
 ```
 
 ### Avoid Inline Style Objects
+
 ```tsx
 // Bad - creates new object on every render
-<motion.div style={{ willChange: "transform" }} />
+;<motion.div style={{ willChange: "transform" }} />
 
 // Good - define outside or memoize
-const style = { willChange: "transform" };
-<motion.div style={style} />
+const style = { willChange: "transform" }
+;<motion.div style={style} />
 ```
 
 ## Accessibility
 
 ### Respect Reduced Motion Preferences
+
 ```tsx
-import { useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react"
 
 function Component() {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotion()
 
   return (
     <motion.div
       animate={{ x: shouldReduceMotion ? 0 : 100 }}
       transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
     />
-  );
+  )
 }
 ```
 
 ## Gesture Animations
 
 ### Use Gesture Props Correctly
+
 ```tsx
 <motion.button
   whileHover={{ scale: 1.05 }}
@@ -138,24 +152,26 @@ function Component() {
 ## Scroll Animations
 
 ### Use useScroll for Scroll-Linked Animations
+
 ```tsx
-import { useScroll, useTransform, motion } from "motion/react";
+import { useScroll, useTransform, motion } from "motion/react"
 
 function ParallaxComponent() {
-  const { scrollYProgress } = useScroll();
-  const y = useTransform(scrollYProgress, [0, 1], [0, -100]);
+  const { scrollYProgress } = useScroll()
+  const y = useTransform(scrollYProgress, [0, 1], [0, -100])
 
-  return <motion.div style={{ y }} />;
+  return <motion.div style={{ y }} />
 }
 ```
 
 ## Exit Animations
 
 ### Use AnimatePresence for Exit Animations
-```tsx
-import { AnimatePresence, motion } from "motion/react";
 
-<AnimatePresence mode="wait">
+```tsx
+import { AnimatePresence, motion } from "motion/react"
+
+;<AnimatePresence mode="wait">
   {isVisible && (
     <motion.div
       key="modal"
@@ -170,12 +186,13 @@ import { AnimatePresence, motion } from "motion/react";
 ## Common Patterns
 
 ### Staggered List Animation
+
 ```tsx
 <motion.ul
   initial="hidden"
   animate="visible"
   variants={{
-    visible: { transition: { staggerChildren: 0.07 } }
+    visible: { transition: { staggerChildren: 0.07 } },
   }}
 >
   {items.map((item) => (
@@ -183,7 +200,7 @@ import { AnimatePresence, motion } from "motion/react";
       key={item.id}
       variants={{
         hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0 }
+        visible: { opacity: 1, y: 0 },
       }}
     />
   ))}
@@ -191,13 +208,14 @@ import { AnimatePresence, motion } from "motion/react";
 ```
 
 ### Page Transitions
+
 ```tsx
 const pageTransition = {
   initial: { opacity: 0, x: -20 },
   animate: { opacity: 1, x: 0 },
   exit: { opacity: 0, x: 20 },
-  transition: { duration: 0.3 }
-};
+  transition: { duration: 0.3 },
+}
 ```
 
 ## Performance Debugging

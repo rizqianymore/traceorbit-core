@@ -29,7 +29,10 @@ export async function action({ request }: Route.ActionArgs) {
   const verdict: FeedbackVerdict | null =
     body.verdict === "up" || body.verdict === "down" ? body.verdict : null
   if (!verdict) {
-    return Response.json({ error: "Verdict harus up atau down" }, { status: 400 })
+    return Response.json(
+      { error: "Verdict harus up atau down" },
+      { status: 400 }
+    )
   }
   const reply = body.reply?.trim()
   if (!reply) {
@@ -54,8 +57,6 @@ export async function action({ request }: Route.ActionArgs) {
         entry.correction ? `\nKoreksi: ${entry.correction}` : ""
       }`,
     })
-  } catch {
-    // Audit tidak boleh menggagalkan feedback
-  }
+  } catch {}
   return Response.json({ entry }, { status: 201 })
 }

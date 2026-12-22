@@ -65,7 +65,9 @@ export function EconomyRealtimeChart({
         <div className="flex items-center gap-2 text-xs">
           <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
           <span className="font-medium tabular-nums">
-            {latest != null ? `Rp${latest.toLocaleString("id-ID")}` : "Memuat..."}
+            {latest != null
+              ? `Rp${latest.toLocaleString("id-ID")}`
+              : "Memuat..."}
           </span>
           {diff != null ? (
             <span

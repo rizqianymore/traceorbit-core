@@ -4,10 +4,7 @@ import {
   fetchText,
   TtlCache,
 } from "~/lib/http-client.server"
-import {
-  detectNewsRegion,
-  extractPlaceCandidates,
-} from "~/lib/news-geo"
+import { detectNewsRegion, extractPlaceCandidates } from "~/lib/news-geo"
 import {
   newsSeverity,
   parseNewsFeed,
@@ -34,9 +31,11 @@ export type NewsSearchResult = {
 }
 
 const searchCache = new TtlCache<NewsSearchResult>(5 * 60_000)
-const geocodeCache = new TtlCache<{ region: string; longitude: number; latitude: number } | null>(
-  24 * 60 * 60_000
-)
+const geocodeCache = new TtlCache<{
+  region: string
+  longitude: number
+  latitude: number
+} | null>(24 * 60 * 60_000)
 
 const NEWS_WORD_REGEX =
   /\b(berita|kabar|news|headline|headlines|liputan|isu|terbaru|terkini|update|perkembangan|viral|trending|apa yang terjadi|situasi terkini|zona|range|terdampak|dampak|overlay|pin|marker)\b/i
@@ -44,10 +43,6 @@ const EXPLICIT_SEARCH_REGEX =
   /\b(cari|carikan|telusuri|search|find|cek|pantau|tampilkan|tunjukkan|petakan|tandai|gambar|gambarkan|buatkan|bikinkan|di\s*peta|ke\s*peta|di\s*map|ke\s*map)\b/i
 const WEATHER_REGEX = /\b(cuaca|suhu|hujan|angin|aqi|kualitas udara)\b/i
 
-/**
- * Tentukan apakah pesan pengguna meminta pencarian berita dan bersihkan
- * topiknya menjadi kata kunci pencarian.
- */
 export function planNewsSearch(message: string): {
   search: boolean
   query: string
@@ -110,7 +105,11 @@ async function geocodePlace(place: string) {
       }
     })
     if (!result) return null
-    return { region: result.region, longitude: result.longitude, latitude: result.latitude }
+    return {
+      region: result.region,
+      longitude: result.longitude,
+      latitude: result.latitude,
+    }
   } catch {
     return null
   }
@@ -172,7 +171,10 @@ function buildSearchSignals(
     items: ParsedNewsItem[]
   }>,
   queryRegion: ReturnType<typeof detectNewsRegion>
-): { items: LiveSignal[]; pending: Array<{ signal: LiveSignal; text: string }> } {
+): {
+  items: LiveSignal[]
+  pending: Array<{ signal: LiveSignal; text: string }>
+} {
   const seen = new Set<string>()
   const signals: LiveSignal[] = []
   const pending: Array<{ signal: LiveSignal; text: string }> = []
@@ -273,7 +275,8 @@ export async function searchNews(rawQuery: string): Promise<NewsSearchResult> {
         id: "search-google-news",
         name: "Google News RSS",
         ok: results[0].status === "fulfilled",
-        itemCount: results[0].status === "fulfilled" ? results[0].value.length : 0,
+        itemCount:
+          results[0].status === "fulfilled" ? results[0].value.length : 0,
         latencyMs: null,
         error:
           results[0].status === "rejected"
@@ -284,7 +287,8 @@ export async function searchNews(rawQuery: string): Promise<NewsSearchResult> {
         id: "search-bing-news",
         name: "Bing News RSS",
         ok: results[1].status === "fulfilled",
-        itemCount: results[1].status === "fulfilled" ? results[1].value.length : 0,
+        itemCount:
+          results[1].status === "fulfilled" ? results[1].value.length : 0,
         latencyMs: null,
         error:
           results[1].status === "rejected"
@@ -323,7 +327,8 @@ export async function searchNews(rawQuery: string): Promise<NewsSearchResult> {
             " Lokasi belum spesifik; tidak dipetakan agar tidak menyesatkan."
         }
       } else if (!signal.locationPrecision) {
-        signal.locationPrecision = signal.locationSource === "geocode" ? "city" : "query"
+        signal.locationPrecision =
+          signal.locationSource === "geocode" ? "city" : "query"
       }
     }
 
@@ -354,7 +359,8 @@ export function filterSnapshotNews(
   return signals
     .filter((signal) => signal.category === "berita")
     .filter((signal) => {
-      const haystack = `${signal.title} ${signal.detail} ${signal.metric} ${signal.source}`.toLowerCase()
+      const haystack =
+        `${signal.title} ${signal.detail} ${signal.metric} ${signal.source}`.toLowerCase()
       return terms.some((term) => haystack.includes(term))
     })
     .slice(0, 6)

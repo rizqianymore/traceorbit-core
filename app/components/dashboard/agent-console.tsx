@@ -5,6 +5,7 @@ import { AgentFilters, SignalFeed } from "~/components/dashboard/agent-feed"
 import { ChatThread } from "~/components/dashboard/agent-chat"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import type { ConnectionMapData } from "~/components/dashboard/connection-map"
+import type { AgentEvidence } from "~/lib/evidence-types"
 import type { RedZonePlanData } from "~/lib/red-zones"
 import type {
   AgentRecommendation,
@@ -102,6 +103,7 @@ export function AgentConsole({
         recommendations?: string[]
         connectionMap?: ConnectionMapData | null
         redZones?: RedZonePlanData | null
+        evidence?: AgentEvidence | null
         news?: LiveSignal[]
         newsQuery?: string | null
       }
@@ -155,6 +157,13 @@ export function AgentConsole({
             ? (data.reply ?? "Tidak ada respons dari AI.")
             : (data.error ?? "Gagal menghubungi AI."),
           question: text,
+          evidence:
+            response.ok &&
+            data.evidence &&
+            typeof data.evidence === "object" &&
+            data.evidence.confidence
+              ? data.evidence
+              : null,
           recommendations,
           connectionMap: response.ok ? connectionMap : null,
         },
@@ -262,9 +271,7 @@ export function AgentConsole({
           detail: target,
         }),
       })
-    } catch {
-      // Keputusan tetap tampil di sesi walau audit gagal ditulis.
-    }
+    } catch {}
   }
 
   const recordReview = async () => {
@@ -304,10 +311,12 @@ export function AgentConsole({
           <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-[#121212]" />
         </span>
         <span className="flex flex-col items-start">
-          <span className="text-[13px] leading-tight font-medium">Trace AI</span>
+          <span className="text-[13px] leading-tight font-medium">
+            Trace AI
+          </span>
           <span className="text-[10px] leading-tight text-muted-foreground">
-            Live · {snapshot.summary.sourcesOnline}/{snapshot.summary.sourcesTotal}{" "}
-            sumber
+            Live · {snapshot.summary.sourcesOnline}/
+            {snapshot.summary.sourcesTotal} sumber
           </span>
         </span>
       </button>
@@ -318,7 +327,7 @@ export function AgentConsole({
     <aside
       role="dialog"
       aria-label="Trace AI"
-      className="absolute top-3 bottom-3 left-3 z-20 flex max-h-[calc(100svh-1.5rem)] w-[min(23rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl bg-[#121212]/95 shadow-2xl ring-1 ring-white/10 backdrop-blur-md max-sm:right-3 max-sm:w-auto"
+      className="absolute inset-y-0 left-0 z-20 flex h-full w-[min(26rem,100vw)] flex-col overflow-hidden border-r border-border bg-[#121212]/95 backdrop-blur-md max-sm:w-full"
     >
       <header className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
         <div className="flex items-center gap-3">

@@ -1,4 +1,4 @@
-import { type RouteConfig, index, route } from "@react-router/dev/routes";
+import { type RouteConfig, index, route } from "@react-router/dev/routes"
 
 export default [
   index("routes/home.tsx"),
@@ -12,9 +12,8 @@ export default [
   route("api/ontology", "routes/api.ontology.ts"),
   route("dashboard", "routes/dashboard-layout.tsx", [
     index("routes/dashboard._index.tsx"),
-    route("ekonomi", "routes/dashboard.ekonomi.tsx"),
     route("audit", "routes/dashboard.audit.tsx"),
     route("eval", "routes/dashboard.eval.tsx"),
     route("pengaturan", "routes/dashboard.settings.tsx"),
   ]),
-] satisfies RouteConfig;
+] satisfies RouteConfig

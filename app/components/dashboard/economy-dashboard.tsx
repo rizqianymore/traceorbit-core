@@ -135,8 +135,8 @@ export function EconomyDashboard({
 
         <p className="flex items-center gap-1.5 border-t border-white/10 pt-3 text-[9px] leading-relaxed text-muted-foreground">
           <RefreshCw className={`size-3 ${refreshing ? "animate-spin" : ""}`} />
-          Kuotasi TradingView dapat tertunda 10–15 menit sesuai bursa. Data makro
-          adalah tahunan. Kripto dan valas mengikuti jadwal sumber
+          Kuotasi TradingView dapat tertunda 10–15 menit sesuai bursa. Data
+          makro adalah tahunan. Kripto dan valas mengikuti jadwal sumber
           masing-masing. Tidak ada angka yang diisi manual.
         </p>
       </div>

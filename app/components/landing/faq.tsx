@@ -5,7 +5,11 @@ import {
   AccordionTrigger,
 } from "~/components/ui/accordion"
 import { Card } from "~/components/landing/card"
-import { Container, Section, SectionHeading } from "~/components/landing/container"
+import {
+  Container,
+  Section,
+  SectionHeading,
+} from "~/components/landing/container"
 import { Reveal } from "~/components/landing/motion"
 
 const faqs = [

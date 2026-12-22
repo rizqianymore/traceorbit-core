@@ -7,10 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card"
-import {
-  Change,
-  quoteValue,
-} from "~/components/dashboard/economy-format"
+import { Change, quoteValue } from "~/components/dashboard/economy-format"
 import {
   marketGroupLabel,
   marketGroupOrder,
@@ -98,10 +95,7 @@ function MarketRow({ quote }: { quote: MarketQuote }) {
       <span className="text-right text-[11px] font-medium tabular-nums">
         {quoteValue(quote)}
       </span>
-      <Change
-        value={quote.changePercent}
-        className="justify-end text-[10px]"
-      />
+      <Change value={quote.changePercent} className="justify-end text-[10px]" />
     </div>
   )
 }

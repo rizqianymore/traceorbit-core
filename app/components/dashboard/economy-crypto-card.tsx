@@ -124,7 +124,10 @@ function CryptoStats({ crypto }: { crypto: CryptoSection }) {
   return (
     <dl className="flex flex-col gap-1 text-[10px]">
       {stats.map((item) => (
-        <div key={item.label} className="flex items-center justify-between gap-2">
+        <div
+          key={item.label}
+          className="flex items-center justify-between gap-2"
+        >
           <dt className="text-muted-foreground">{item.label}</dt>
           <dd className="text-right font-medium tabular-nums">{item.value}</dd>
         </div>

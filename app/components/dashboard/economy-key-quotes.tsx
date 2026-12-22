@@ -1,4 +1,8 @@
-import { Change, KEY_LABELS, quoteValue } from "~/components/dashboard/economy-format"
+import {
+  Change,
+  KEY_LABELS,
+  quoteValue,
+} from "~/components/dashboard/economy-format"
 import type { MarketQuote } from "~/lib/economy-types"
 
 export function KeyQuotes({ quotes }: { quotes: MarketQuote[] }) {

@@ -28,11 +28,6 @@ const metrics = [
   },
 ]
 
-/*
- * Background footage: Pexels — "Bustling Jakarta Night Aerial View"
- * https://www.pexels.com/video/bustling-jakarta-night-aerial-view-39777951/
- * Lisensi Pexels (gratis, tanpa atribusi wajib).
- */
 const videoSources = {
   wide: "/hero/jakarta-1080.mp4",
   narrow: "/hero/jakarta-720.mp4",
@@ -54,23 +49,24 @@ function HeroBackground() {
 
     if (connection?.saveData) return
 
-    // Jaringan lambat: cukup poster.
-    if (connection?.effectiveType && /(^|-)3g$|2g/.test(connection.effectiveType))
+    if (
+      connection?.effectiveType &&
+      /(^|-)3g$|2g/.test(connection.effectiveType)
+    )
       return
 
-    // Perangkat kelas bawah: hindari video agar tetap ringan.
     if (
       typeof navigator.hardwareConcurrency === "number" &&
       navigator.hardwareConcurrency <= 4
     )
       return
 
-    // Di layar kecil cukup poster: hemat data dan baterai.
     if (window.matchMedia("(max-width: 767px)").matches) return
 
-    setSource(window.innerWidth < 1024 ? videoSources.narrow : videoSources.wide)
+    setSource(
+      window.innerWidth < 1024 ? videoSources.narrow : videoSources.wide
+    )
 
-    // Tunda pemuatan video agar poster dan teks tampil lebih dulu.
     const timer = window.setTimeout(() => setEnabled(true), 600)
 
     return () => window.clearTimeout(timer)
@@ -82,7 +78,6 @@ function HeroBackground() {
     const video = videoRef.current
     if (!video) return
 
-    // Hemat resource: video hanya diputar saat hero terlihat.
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -195,7 +190,9 @@ export function Hero() {
                 <dd className="text-xl font-medium tracking-tight sm:text-2xl">
                   {metric.value}
                 </dd>
-                <p className="text-base text-muted-foreground">{metric.detail}</p>
+                <p className="text-base text-muted-foreground">
+                  {metric.detail}
+                </p>
               </dl>
             </StaggerItem>
           ))}

@@ -1,4 +1,5 @@
 import type { ConnectionMapData } from "~/components/dashboard/connection-map"
+import type { AgentEvidence } from "~/lib/evidence-types"
 import type { LiveCategory, LiveSeverity } from "~/lib/live-types"
 
 export type CategoryFilter = LiveCategory | "semua"
@@ -21,6 +22,7 @@ export type ChatMessage = {
   role: "agent" | "human"
   text: string
   question?: string
+  evidence?: AgentEvidence | null
   feedback?: ChatFeedback
   recommendations?: AgentRecommendation[]
   connectionMap?: ConnectionMapData | null

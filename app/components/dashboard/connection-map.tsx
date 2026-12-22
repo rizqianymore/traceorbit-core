@@ -28,7 +28,10 @@ export function ConnectionMap({ title, nodes, edges }: ConnectionMapData) {
   const [activeId, setActiveId] = useState<string | null>(null)
 
   const layout = useMemo(() => {
-    const map = new Map<string, { x: number; y: number; node: ConnectionNode }>()
+    const map = new Map<
+      string,
+      { x: number; y: number; node: ConnectionNode }
+    >()
     if (nodes.length === 0) return map
 
     if (nodes.length === 1) {
@@ -36,7 +39,6 @@ export function ConnectionMap({ title, nodes, edges }: ConnectionMapData) {
       return map
     }
 
-    // Center the first node, place the rest evenly around an elliptical ring
     map.set(nodes[0].id, { x: CX, y: CY, node: nodes[0] })
     const rest = nodes.slice(1)
     const rx = rest.length <= 6 ? 200 : 230
@@ -54,7 +56,7 @@ export function ConnectionMap({ title, nodes, edges }: ConnectionMapData) {
     return map
   }, [nodes])
 
-  const activeNode = activeId ? layout.get(activeId)?.node ?? null : null
+  const activeNode = activeId ? (layout.get(activeId)?.node ?? null) : null
 
   return (
     <div className="mt-2 flex w-full flex-col overflow-hidden rounded-lg border border-border bg-card">
@@ -75,8 +77,7 @@ export function ConnectionMap({ title, nodes, edges }: ConnectionMapData) {
             const from = layout.get(edge.from)
             const to = layout.get(edge.to)
             if (!from || !to) return null
-            const highlighted =
-              activeId === edge.from || activeId === edge.to
+            const highlighted = activeId === edge.from || activeId === edge.to
             const mx = (from.x + to.x) / 2
             const my = (from.y + to.y) / 2
 
@@ -88,9 +89,7 @@ export function ConnectionMap({ title, nodes, edges }: ConnectionMapData) {
                   x2={to.x}
                   y2={to.y}
                   stroke={
-                    highlighted
-                      ? "var(--primary)"
-                      : "var(--muted-foreground)"
+                    highlighted ? "var(--primary)" : "var(--muted-foreground)"
                   }
                   strokeOpacity={highlighted ? 0.95 : 0.35}
                   strokeWidth={highlighted ? 2 : 1.25}
@@ -140,9 +139,7 @@ export function ConnectionMap({ title, nodes, edges }: ConnectionMapData) {
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill={
-                    isCenter
-                      ? "var(--primary-foreground)"
-                      : "var(--foreground)"
+                    isCenter ? "var(--primary-foreground)" : "var(--foreground)"
                   }
                   className="text-[11px] font-medium"
                 >
@@ -158,13 +155,16 @@ export function ConnectionMap({ title, nodes, edges }: ConnectionMapData) {
 
       {activeNode ? (
         <div className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">{activeNode.label}</span>
+          <span className="font-medium text-foreground">
+            {activeNode.label}
+          </span>
           {activeNode.type ? ` · ${activeNode.type}` : ""}
           {activeNode.description ? ` — ${activeNode.description}` : ""}
         </div>
       ) : (
         <div className="border-t border-border px-3 py-1.5 text-[11px] text-muted-foreground">
-          Klik node untuk menyorot koneksi · {nodes.length} node · {edges.length} koneksi
+          Klik node untuk menyorot koneksi · {nodes.length} node ·{" "}
+          {edges.length} koneksi
         </div>
       )}
     </div>

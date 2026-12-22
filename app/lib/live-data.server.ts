@@ -113,10 +113,7 @@ function toIso(value: string | null | undefined): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
 
-function haversineKm(
-  from: [number, number],
-  to: [number, number]
-): number {
+function haversineKm(from: [number, number], to: [number, number]): number {
   const toRad = (value: number) => (value * Math.PI) / 180
   const [lon1, lat1] = from
   const [lon2, lat2] = to
@@ -255,8 +252,7 @@ async function loadQuakes(): Promise<LiveSignal[]> {
 
   if (quakes.length === 0) {
     const failure = results.find(
-      (result): result is PromiseRejectedResult =>
-        result.status === "rejected"
+      (result): result is PromiseRejectedResult => result.status === "rejected"
     )
     throw failure?.reason ?? new Error("BMKG tidak mengembalikan data gempa")
   }
@@ -292,12 +288,30 @@ const STATIONS = [
   { id: "bogor", name: "Kota Bogor", longitude: 106.7972, latitude: -6.5944 },
   { id: "bandung", name: "Bandung", longitude: 107.6191, latitude: -6.9175 },
   { id: "semarang", name: "Semarang", longitude: 110.4203, latitude: -6.9932 },
-  { id: "yogyakarta", name: "Yogyakarta", longitude: 110.3695, latitude: -7.7956 },
+  {
+    id: "yogyakarta",
+    name: "Yogyakarta",
+    longitude: 110.3695,
+    latitude: -7.7956,
+  },
   { id: "surabaya", name: "Surabaya", longitude: 112.7521, latitude: -7.2575 },
   { id: "medan", name: "Medan", longitude: 98.6722, latitude: 3.5952 },
   { id: "makassar", name: "Makassar", longitude: 119.4327, latitude: -5.1477 },
-  { id: "balikpapan", name: "Balikpapan (IKN)", longitude: 116.8529, latitude: -1.2379 },
+  {
+    id: "balikpapan",
+    name: "Balikpapan (IKN)",
+    longitude: 116.8529,
+    latitude: -1.2379,
+  },
   { id: "jayapura", name: "Jayapura", longitude: 140.7181, latitude: -2.5337 },
+  { id: "denpasar", name: "Denpasar", longitude: 115.2126, latitude: -8.6705 },
+  { id: "palembang", name: "Palembang", longitude: 104.7458, latitude: -2.9761 },
+  { id: "manado", name: "Manado", longitude: 124.8421, latitude: 1.4748 },
+  { id: "banjarmasin", name: "Banjarmasin", longitude: 114.5908, latitude: -3.3194 },
+  { id: "pontianak", name: "Pontianak", longitude: 109.3425, latitude: -0.0263 },
+  { id: "ambon", name: "Ambon", longitude: 128.1814, latitude: -3.6954 },
+  { id: "lampung", name: "Bandar Lampung", longitude: 105.2666, latitude: -5.3971 },
+  { id: "pekanbaru", name: "Pekanbaru", longitude: 101.4478, latitude: 0.5071 },
 ] as const
 
 type OpenMeteoCurrent = {
@@ -387,8 +401,7 @@ async function loadStations(): Promise<LiveSignal[]> {
 
   const weatherRows =
     weatherResult.status === "fulfilled" ? weatherResult.value : []
-  const airRows =
-    airResult.status === "fulfilled" ? airResult.value : []
+  const airRows = airResult.status === "fulfilled" ? airResult.value : []
 
   return STATIONS.map((station, index) => {
     const current = weatherRows[index]?.current
@@ -398,8 +411,7 @@ async function loadStations(): Promise<LiveSignal[]> {
     const aqi = air?.us_aqi ?? null
     const code = current?.weather_code
     const label = weatherLabel(code)
-    const occurredAt =
-      current?.time ? toIso(`${current.time}:00+07:00`) : null
+    const occurredAt = current?.time ? toIso(`${current.time}:00+07:00`) : null
     const temperatureText =
       temperature === undefined ? "—" : `${Math.round(temperature)}°C`
 
@@ -497,9 +509,7 @@ async function loadFlights(): Promise<LiveSignal[]> {
       const altitudeFt = Math.round((altitude ?? 0) * 3.28084)
       const flight = callsign?.trim() || icao24
       const occurredAt =
-        lastContact !== null
-          ? new Date(lastContact * 1000).toISOString()
-          : null
+        lastContact !== null ? new Date(lastContact * 1000).toISOString() : null
 
       return {
         id: `flight-${icao24}`,
@@ -548,8 +558,12 @@ async function loadRates(): Promise<LiveSignal[]> {
     )
   )
 
-  const rates: Array<{ code: string; label: string; value: number; date: string }> =
-    []
+  const rates: Array<{
+    code: string
+    label: string
+    value: number
+    date: string
+  }> = []
   for (let index = 0; index < results.length; index += 1) {
     const result = results[index]
     if (result.status !== "fulfilled") continue
@@ -626,19 +640,16 @@ async function loadKev(): Promise<LiveSignal[]> {
     category: "siber",
     sourceId: "cisa-kev",
     source: "CISA KEV",
-    sourceUrl:
-      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    sourceUrl: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
     title: `${entry.cveID} · ${entry.vendorProject} ${entry.product}`,
     detail:
       `${entry.vulnerabilityName}. ${entry.shortDescription} ` +
       `Tindakan: ${entry.requiredAction}`,
-    url:
-      entry.notes?.startsWith("http")
-        ? entry.notes
-        : `https://nvd.nist.gov/vuln/detail/${entry.cveID}`,
+    url: entry.notes?.startsWith("http")
+      ? entry.notes
+      : `https://nvd.nist.gov/vuln/detail/${entry.cveID}`,
     occurredAt: toIso(`${entry.dateAdded}T00:00:00Z`),
-    severity:
-      entry.knownRansomwareCampaignUse === "Known" ? "high" : "medium",
+    severity: entry.knownRansomwareCampaignUse === "Known" ? "high" : "medium",
     metric: `Ditambahkan ${entry.dateAdded}`,
     longitude: null,
     latitude: null,
@@ -658,9 +669,7 @@ const GDACS_EVENT_LABEL: Record<string, string> = {
 }
 
 function gdacsTag(block: string, tag: string) {
-  const match = block.match(
-    new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`)
-  )
+  const match = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`))
   return match ? decodeXml(match[1]) : ""
 }
 
@@ -776,13 +785,38 @@ async function loadNews(def: SourceDef): Promise<LiveSignal[]> {
 /* ------------------------------ Connections ------------------------------ */
 
 const AIRPORTS = [
-  { code: "CGK", name: "Soekarno-Hatta", longitude: 106.6559, latitude: -6.1256 },
-  { code: "HLP", name: "Halim Perdanakusuma", longitude: 106.885, latitude: -6.258 },
-  { code: "SUB", name: "Juanda Surabaya", longitude: 112.787, latitude: -7.3798 },
+  {
+    code: "CGK",
+    name: "Soekarno-Hatta",
+    longitude: 106.6559,
+    latitude: -6.1256,
+  },
+  {
+    code: "HLP",
+    name: "Halim Perdanakusuma",
+    longitude: 106.885,
+    latitude: -6.258,
+  },
+  {
+    code: "SUB",
+    name: "Juanda Surabaya",
+    longitude: 112.787,
+    latitude: -7.3798,
+  },
   { code: "KNO", name: "Kualanamu", longitude: 98.8853, latitude: 3.6422 },
   { code: "DPS", name: "Ngurah Rai", longitude: 115.1672, latitude: -8.7482 },
-  { code: "UPG", name: "Sultan Hasanuddin", longitude: 119.554, latitude: -5.0616 },
-  { code: "BPN", name: "Sultan Aji Muhammad Sulaiman", longitude: 116.894, latitude: -1.2683 },
+  {
+    code: "UPG",
+    name: "Sultan Hasanuddin",
+    longitude: 119.554,
+    latitude: -5.0616,
+  },
+  {
+    code: "BPN",
+    name: "Sultan Aji Muhammad Sulaiman",
+    longitude: 116.894,
+    latitude: -1.2683,
+  },
 ] as const
 
 const CITIES = [
@@ -851,10 +885,7 @@ async function loadSource(def: SourceDef) {
   return runSource(def, () => loadNews(def))
 }
 
-const snapshotCaches = new Map<
-  string,
-  { at: number; snapshot: LiveSnapshot }
->()
+const snapshotCaches = new Map<string, { at: number; snapshot: LiveSnapshot }>()
 const snapshotInflight = new Map<string, Promise<LiveSnapshot>>()
 
 /**
@@ -881,21 +912,15 @@ export async function getLiveSnapshot(
       ? SOURCE_DEFS.filter((def) => def.category === "berita")
       : []
 
-    const [
-      quakes,
-      stations,
-      flights,
-      rates,
-      kev,
-      ...newsGroups
-    ] = await Promise.all([
-      runSource(SOURCE_DEFS[0], loadQuakes),
-      runSource(SOURCE_DEFS[1], loadStations),
-      runSource(SOURCE_DEFS[2], loadFlights),
-      runSource(SOURCE_DEFS[3], loadRates),
-      runSource(SOURCE_DEFS[4], loadKev),
-      ...newsDefs.map((def) => loadSource(def)),
-    ])
+    const [quakes, stations, flights, rates, kev, ...newsGroups] =
+      await Promise.all([
+        runSource(SOURCE_DEFS[0], loadQuakes),
+        runSource(SOURCE_DEFS[1], loadStations),
+        runSource(SOURCE_DEFS[2], loadFlights),
+        runSource(SOURCE_DEFS[3], loadRates),
+        runSource(SOURCE_DEFS[4], loadKev),
+        ...newsDefs.map((def) => loadSource(def)),
+      ])
 
     const signals = [
       ...quakes,

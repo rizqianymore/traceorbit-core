@@ -4,10 +4,6 @@ import { getEconomySnapshot } from "~/lib/economy-data.server"
 import { getLiveSnapshot } from "~/lib/live-data.server"
 import { buildImpactZones } from "~/lib/impact-zones"
 
-/**
- * Ekspos snapshot sebagai objek + relasi ala ontology agar mudah
- * dikonsumsi agen, dashboard lain, atau didemokan sebagai TraceOrbit Core.
- */
 export async function loader({}: Route.LoaderArgs) {
   const [snapshot, economy, audit] = await Promise.all([
     getLiveSnapshot({ includeNews: true }),
@@ -17,7 +13,13 @@ export async function loader({}: Route.LoaderArgs) {
 
   const regions = new Map<
     string,
-    { id: string; label: string; longitude: number; latitude: number; signals: number }
+    {
+      id: string
+      label: string
+      longitude: number
+      latitude: number
+      signals: number
+    }
   >()
   for (const signal of snapshot.signals) {
     if (signal.longitude === null || signal.latitude === null) continue
@@ -39,16 +41,32 @@ export async function loader({}: Route.LoaderArgs) {
 
   const links: Array<{ from: string; to: string; type: string }> = []
   for (const signal of snapshot.signals.slice(0, 180)) {
-    links.push({ from: `signal:${signal.id}`, to: `source:${signal.sourceId}`, type: "from_source" })
-    if (signal.longitude !== null && signal.latitude !== null && signal.category !== "penerbangan") {
+    links.push({
+      from: `signal:${signal.id}`,
+      to: `source:${signal.sourceId}`,
+      type: "from_source",
+    })
+    if (
+      signal.longitude !== null &&
+      signal.latitude !== null &&
+      signal.category !== "penerbangan"
+    ) {
       const key = `${signal.metric || "Lokasi"}:${signal.longitude.toFixed(1)}:${signal.latitude.toFixed(1)}`
       if (regions.has(key)) {
-        links.push({ from: `signal:${signal.id}`, to: `region:${key}`, type: "located_in" })
+        links.push({
+          from: `signal:${signal.id}`,
+          to: `region:${key}`,
+          type: "located_in",
+        })
       }
     }
   }
   for (const entry of audit.slice(0, 15)) {
-    links.push({ from: `audit:${entry.id}`, to: `actor:${entry.actor}`, type: "performed_by" })
+    links.push({
+      from: `audit:${entry.id}`,
+      to: `actor:${entry.actor}`,
+      type: "performed_by",
+    })
   }
 
   const zones = buildImpactZones(snapshot.signals, 24)
