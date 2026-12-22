@@ -88,7 +88,7 @@ const audiences = [
 
 const founders = [
   { name: "Raka Rizqi", role: "Web developer", image: "/founders/1.webp" },
-  { name: "Josua Fransisco", role: "Peran", image: "/founders/2.webp" },
+  { name: "Josua Fransisco", role: "Idea Designer", image: "/founders/2.webp" },
   { name: "Nama", role: "Peran", image: "/founders/3.webp" },
   { name: "Nama", role: "Peran", image: "/founders/4.webp" },
 ]
