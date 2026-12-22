@@ -25,7 +25,7 @@ export default function AuditPage({ loaderData }: Route.ComponentProps) {
         <header className="flex flex-col gap-2">
           <div className="flex items-center gap-2 text-muted-foreground">
             <FileCheck2 className="size-4" />
-            <span className="text-xs tracking-wide uppercase">Jejak audit</span>
+            <span className="text-xs tracking-wide">Jejak audit</span>
           </div>
           <h1 className="text-2xl font-medium tracking-tight">
             Setiap pertanyaan agent dan tinjauan manusia tercatat.

@@ -1,11 +1,21 @@
+import type { ConnectionMapData } from "~/components/dashboard/connection-map"
 import type { LiveCategory, LiveSeverity } from "~/lib/live-types"
 
 export type CategoryFilter = LiveCategory | "semua"
+
+export type RecommendationDecision = "pending" | "approved" | "rejected"
+
+export type AgentRecommendation = {
+  text: string
+  decision: RecommendationDecision
+}
 
 export type ChatMessage = {
   id: number
   role: "agent" | "human"
   text: string
+  recommendations?: AgentRecommendation[]
+  connectionMap?: ConnectionMapData | null
 }
 
 export const categoryFilterOrder: CategoryFilter[] = [

@@ -3,9 +3,14 @@ import { Bot, ChevronLeft } from "lucide-react"
 
 import { AgentFilters, SignalFeed } from "~/components/dashboard/agent-feed"
 import { ChatThread } from "~/components/dashboard/agent-chat"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
+import type { ConnectionMapData } from "~/components/dashboard/connection-map"
+import type { RedZonePlanData } from "~/lib/red-zones"
 import type {
+  AgentRecommendation,
   CategoryFilter,
   ChatMessage,
+  RecommendationDecision,
 } from "~/components/dashboard/dashboard-types"
 import {
   categoryLabel,
@@ -19,6 +24,8 @@ export function AgentConsole({
   filter,
   onFilter,
   onFocus,
+  onNewsResults,
+  onRedZones,
   onRefresh,
   refreshing,
 }: {
@@ -26,6 +33,12 @@ export function AgentConsole({
   filter: CategoryFilter
   onFilter: (filter: CategoryFilter) => void
   onFocus: (signal: LiveSignal) => void
+  onNewsResults: (payload: {
+    query: string
+    news: LiveSignal[]
+    focusId: string | null
+  }) => void
+  onRedZones: (plan: RedZonePlanData) => void
   onRefresh: () => void
   refreshing: boolean
 }) {
@@ -59,8 +72,8 @@ export function AgentConsole({
     return list.slice(0, 40)
   }, [snapshot.signals, filter])
 
-  const sendMessage = async () => {
-    const text = input.trim()
+  const sendMessage = async (override?: string) => {
+    const text = (override ?? input).trim()
     if (!text || isSending) return
 
     const stamp = Date.now()
@@ -86,12 +99,52 @@ export function AgentConsole({
         reply?: string
         error?: string
         focusId?: string | null
+        recommendations?: string[]
+        connectionMap?: ConnectionMapData | null
+        redZones?: RedZonePlanData | null
+        news?: LiveSignal[]
+        newsQuery?: string | null
+      }
+      const recommendations: AgentRecommendation[] = Array.isArray(
+        data.recommendations
+      )
+        ? data.recommendations
+            .filter((item): item is string => typeof item === "string")
+            .map((item) => ({ text: item, decision: "pending" as const }))
+        : []
+      const connectionMap =
+        data.connectionMap &&
+        Array.isArray(data.connectionMap.nodes) &&
+        Array.isArray(data.connectionMap.edges)
+          ? data.connectionMap
+          : null
+      if (response.ok && Array.isArray(data.news) && data.newsQuery) {
+        onNewsResults({
+          query: data.newsQuery,
+          news: data.news,
+          focusId: data.focusId ?? null,
+        })
+      }
+      if (
+        response.ok &&
+        data.redZones &&
+        Array.isArray(data.redZones.zones) &&
+        data.redZones.features?.type === "FeatureCollection"
+      ) {
+        onRedZones(data.redZones)
       }
       if (response.ok && data.focusId) {
         const target = snapshot.signals.find(
           (signal) => signal.id === data.focusId
         )
-        if (target) onFocus(target)
+        if (target) {
+          onFocus(target)
+        } else {
+          const newsTarget = data.news?.find(
+            (signal) => signal.id === data.focusId
+          )
+          if (newsTarget) onFocus(newsTarget)
+        }
       }
       setMessages((previous) => [
         ...previous,
@@ -101,6 +154,8 @@ export function AgentConsole({
           text: response.ok
             ? (data.reply ?? "Tidak ada respons dari AI.")
             : (data.error ?? "Gagal menghubungi AI."),
+          recommendations,
+          connectionMap: response.ok ? connectionMap : null,
         },
       ])
     } catch {
@@ -114,6 +169,43 @@ export function AgentConsole({
       ])
     } finally {
       setIsSending(false)
+    }
+  }
+
+  const decideRecommendation = async (
+    messageId: number,
+    index: number,
+    decision: RecommendationDecision
+  ) => {
+    let target: string | null = null
+    setMessages((previous) =>
+      previous.map((message) => {
+        if (message.id !== messageId || !message.recommendations) return message
+        const next = message.recommendations.map((item, itemIndex) => {
+          if (itemIndex !== index) return item
+          target = item.text
+          return { ...item, decision }
+        })
+        return { ...message, recommendations: next }
+      })
+    )
+    if (!target) return
+    try {
+      await fetch("/api/audit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          actor: "Analis",
+          kind: "human",
+          action:
+            decision === "approved"
+              ? "Menyetujui rekomendasi agent"
+              : "Menolak rekomendasi agent",
+          detail: target,
+        }),
+      })
+    } catch {
+      // Keputusan tetap tampil di sesi walau audit gagal ditulis.
     }
   }
 
@@ -200,26 +292,42 @@ export function AgentConsole({
         </button>
       </header>
 
-      <AgentFilters counts={counts} filter={filter} onFilter={onFilter} />
+      <Tabs defaultValue="chat" className="flex min-h-0 flex-1 flex-col">
+        <div className="px-4 pt-3">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="chat">Chat AI</TabsTrigger>
+            <TabsTrigger value="sinyal">
+              Sinyal live ({feed.length})
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
-      <SignalFeed
-        snapshot={snapshot}
-        feed={feed}
-        review={review}
-        onFocus={onFocus}
-        onRefresh={onRefresh}
-        onReview={recordReview}
-        refreshing={refreshing}
-      />
+        <TabsContent value="chat" className="flex min-h-0 flex-1 flex-col">
+          <ChatThread
+            messages={messages}
+            input={input}
+            isSending={isSending}
+            sourcesOnline={snapshot.summary.sourcesOnline}
+            onInputChange={setInput}
+            onSubmit={() => sendMessage()}
+            onQuickPrompt={(text) => sendMessage(text)}
+            onDecideRecommendation={decideRecommendation}
+          />
+        </TabsContent>
 
-      <ChatThread
-        messages={messages}
-        input={input}
-        isSending={isSending}
-        sourcesOnline={snapshot.summary.sourcesOnline}
-        onInputChange={setInput}
-        onSubmit={sendMessage}
-      />
+        <TabsContent value="sinyal" className="flex min-h-0 flex-1 flex-col">
+          <AgentFilters counts={counts} filter={filter} onFilter={onFilter} />
+          <SignalFeed
+            snapshot={snapshot}
+            feed={feed}
+            review={review}
+            onFocus={onFocus}
+            onRefresh={onRefresh}
+            onReview={recordReview}
+            refreshing={refreshing}
+          />
+        </TabsContent>
+      </Tabs>
     </aside>
   )
 }

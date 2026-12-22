@@ -19,7 +19,7 @@ export async function loader() {
   loadServerEnv()
 
   const [snapshot, config, economy] = await Promise.all([
-    getLiveSnapshot(),
+    getLiveSnapshot({ includeNews: true }),
     Promise.resolve(getLiveConfig()),
     getEconomySnapshot(),
   ])
@@ -45,7 +45,7 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
         <header className="flex flex-col gap-2">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Settings className="size-4" />
-            <span className="text-xs tracking-wide uppercase">Pengaturan</span>
+            <span className="text-xs tracking-wide">Pengaturan</span>
           </div>
           <h1 className="text-2xl font-medium tracking-tight">
             Konfigurasi runtime, bukan contoh.

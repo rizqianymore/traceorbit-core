@@ -8,6 +8,7 @@ import {
   type LiveConnection,
   type LiveSignal,
 } from "~/lib/live-types"
+import { impactRadiusKm } from "~/lib/impact-zones"
 
 export function SelectionPanels({
   signal,
@@ -23,11 +24,11 @@ export function SelectionPanels({
   if (!signal && !connection) return null
 
   return (
-    <div className="absolute bottom-16 left-1/2 z-10 flex w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 flex-col gap-2">
+    <aside className="flex h-full w-80 max-w-[85vw] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-background p-4">
       {signal ? (
-        <div className="w-full rounded-md border border-border bg-background/95 px-3 py-2.5 shadow-md backdrop-blur-sm">
+        <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-[10px] tracking-wide text-muted-foreground uppercase">
+            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <span
                 className="size-2 rounded-full"
                 style={{ backgroundColor: categoryColor[signal.category] }}
@@ -39,36 +40,44 @@ export function SelectionPanels({
               type="button"
               onClick={onCloseSignal}
               aria-label="Tutup detail sinyal"
-              className="-mt-0.5 -mr-1 flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="-mt-0.5 -mr-1 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
-              <X className="size-3" />
+              <X className="size-3.5" />
             </button>
           </div>
-          <p className="mt-1 text-xs font-medium">{signal.title}</p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
+          <p className="mt-2 text-sm leading-snug font-medium">
+            {signal.title}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
             {signal.metric} · {signal.source} · {formatWib(signal.occurredAt)}
           </p>
-          <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             {signal.detail}
           </p>
+          {impactRadiusKm(signal) !== null ? (
+            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+              Zona terdampak otomatis: ± {impactRadiusKm(signal)} km dari titik
+              sinyal (estimasi dari magnitudo, AQI, atau kata kunci berita).
+            </p>
+          ) : null}
           {signal.url ? (
             <a
               href={signal.url}
               target="_blank"
               rel="noreferrer"
-              className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-foreground"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-foreground underline-offset-4 hover:underline"
             >
               Buka sumber
-              <ExternalLink className="size-2.5" />
+              <ExternalLink className="size-3" />
             </a>
           ) : null}
         </div>
       ) : null}
 
       {connection && !signal ? (
-        <div className="w-full rounded-md border border-border bg-background/95 px-3 py-2 shadow-md backdrop-blur-sm">
+        <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-[10px] tracking-wide text-muted-foreground uppercase">
+            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <span
                 className="size-2 rounded-full"
                 style={{ backgroundColor: connection.color }}
@@ -79,17 +88,17 @@ export function SelectionPanels({
               type="button"
               onClick={onCloseConnection}
               aria-label="Tutup detail relasi"
-              className="-mt-0.5 -mr-1 flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="-mt-0.5 -mr-1 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
-              <X className="size-3" />
+              <X className="size-3.5" />
             </button>
           </div>
-          <p className="mt-1 text-xs font-medium">{connection.label}</p>
-          <p className="mt-0.5 text-[10px] text-muted-foreground">
+          <p className="mt-2 text-sm font-medium">{connection.label}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
             Dihitung dari koordinat sinyal live, bukan asumsi rute.
           </p>
         </div>
       ) : null}
-    </div>
+    </aside>
   )
 }

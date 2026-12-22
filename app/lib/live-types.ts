@@ -24,6 +24,8 @@ export type LiveSignal = {
   latitude: number | null
   /** Aircraft heading in degrees, used to rotate the plane marker. */
   bearing?: number | null
+  /** "search" untuk hasil pencarian berita on-demand dari AI agent. */
+  origin?: "live" | "search"
 }
 
 export type LiveSource = {
@@ -55,6 +57,7 @@ export type LiveSnapshot = {
   summary: {
     signals: number
     critical: number
+    high: number
     sourcesOnline: number
     sourcesTotal: number
     medianLatencyMs: number | null
@@ -115,4 +118,62 @@ export function formatWib(
     minute: "2-digit",
     ...options,
   }).format(date) + " WIB"
+}
+
+/**
+ * Gabungkan snapshot inti (non-berita) yang selalu segar dengan snapshot
+ * berita yang dimuat lazy saat layer berita dibuka.
+ */
+export function mergeLiveSnapshots(
+  core: LiveSnapshot,
+  withNews: LiveSnapshot | null
+): LiveSnapshot {
+  if (!withNews) return core
+  const coreSignals = core.signals.filter(
+    (signal) => signal.category !== "berita"
+  )
+  const newsSignals = withNews.signals.filter(
+    (signal) => signal.category === "berita"
+  )
+  const signals = [...coreSignals, ...newsSignals].sort((a, b) => {
+    const risk = severityWeight[a.severity] - severityWeight[b.severity]
+    if (risk !== 0) return risk
+    return (
+      new Date(b.occurredAt ?? 0).getTime() -
+      new Date(a.occurredAt ?? 0).getTime()
+    )
+  })
+  const newsSourceIds = new Set(
+    withNews.sources
+      .filter((source) => source.category === "berita")
+      .map((source) => source.id)
+  )
+  const sources = [
+    ...core.sources.filter((source) => !newsSourceIds.has(source.id)),
+    ...withNews.sources.filter((source) => source.category === "berita"),
+  ]
+  const lastSignalAt = signals.reduce<string | null>((latest, signal) => {
+    if (!signal.occurredAt) return latest
+    if (!latest) return signal.occurredAt
+    return new Date(signal.occurredAt) > new Date(latest)
+      ? signal.occurredAt
+      : latest
+  }, null)
+  return {
+    ...core,
+    summary: {
+      ...core.summary,
+      signals: signals.length,
+      critical: signals.filter((signal) => signal.severity === "critical")
+        .length,
+      high: signals.filter((signal) => signal.severity === "high").length,
+      sourcesOnline: sources.filter((source) => source.ok).length,
+      sourcesTotal: sources.length,
+      lastSignalAt,
+      headlines: newsSignals.length,
+    },
+    sources,
+    signals,
+    connections: core.connections,
+  }
 }

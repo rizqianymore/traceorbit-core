@@ -7,10 +7,24 @@ import type {
   LiveSource,
 } from "~/lib/live-types"
 import { categoryColor, severityWeight } from "~/lib/live-types"
+import {
+  describeHttpError,
+  fetchJson,
+  httpGet,
+  setHostMinInterval,
+} from "~/lib/http-client.server"
+import {
+  decodeXml,
+  NEWS_FEED_DEFS,
+  parseDate,
+  parseNewsFeed,
+  toNewsSignal,
+} from "~/lib/news-sources"
 
-const USER_AGENT =
-  "TraceOrbit/1.0 (live situational dashboard; +https://traceorbit.id)"
 const TIMEZONE = "Asia/Jakarta"
+
+// API berkuota ketat: beri jarak antar-request per host.
+setHostMinInterval("opensky-network.org", 1_000)
 
 const SOURCE_DEFS = [
   {
@@ -54,61 +68,17 @@ const SOURCE_DEFS = [
     ttl: 21600,
   },
   {
-    id: "antara-ekonomi",
-    name: "Antara Ekonomi",
-    url: "https://www.antaranews.com/rss/ekonomi.xml",
+    id: "gdacs-id",
+    name: "GDACS Indonesia",
+    url: "https://www.gdacs.org/xml/rss.xml",
     category: "berita" as LiveCategory,
-    note: "Kanal RSS ekonomi Antara",
+    note: "Peringatan bencana GDACS untuk Indonesia (feed publik yang dipakai ShadowBroker)",
     ttl: 600,
   },
-  {
-    id: "antara-top",
-    name: "Antara Top News",
-    url: "https://www.antaranews.com/rss/top-news.xml",
+  ...NEWS_FEED_DEFS.map((def) => ({
+    ...def,
     category: "berita" as LiveCategory,
-    note: "Kanal RSS berita utama Antara",
-    ttl: 600,
-  },
-  {
-    id: "cnbc-market",
-    name: "CNBC Market",
-    url: "https://www.cnbcindonesia.com/market/rss",
-    category: "berita" as LiveCategory,
-    note: "Kanal RSS pasar CNBC Indonesia",
-    ttl: 600,
-  },
-  {
-    id: "tempo-bisnis",
-    name: "Tempo Bisnis",
-    url: "https://rss.tempo.co/bisnis",
-    category: "berita" as LiveCategory,
-    note: "Kanal RSS bisnis Tempo",
-    ttl: 600,
-  },
-  {
-    id: "tempo-nasional",
-    name: "Tempo Nasional",
-    url: "https://rss.tempo.co/nasional",
-    category: "berita" as LiveCategory,
-    note: "Kanal RSS nasional Tempo",
-    ttl: 600,
-  },
-  {
-    id: "katadata",
-    name: "Katadata",
-    url: "https://katadata.co.id/rss",
-    category: "berita" as LiveCategory,
-    note: "Kanal RSS ekonomi & industri Katadata",
-    ttl: 600,
-  },
-  {
-    id: "cnbc-news",
-    name: "CNBC News",
-    url: "https://www.cnbcindonesia.com/news/rss",
-    category: "berita" as LiveCategory,
-    note: "Kanal RSS berita CNBC Indonesia",
-    ttl: 600,
-  },
+  })),
 ] as const
 
 type SourceDef = (typeof SOURCE_DEFS)[number]
@@ -129,76 +99,6 @@ type CacheEntry = {
 const cache = new Map<string, CacheEntry>()
 const inflight = new Map<string, Promise<LiveSignal[]>>()
 const sourceState = new Map<string, SourceState>()
-
-function errorMessage(error: unknown) {
-  if (error instanceof Error) {
-    const cause = (error as { cause?: { code?: string; message?: string } })
-      .cause
-    const detail = cause?.code ?? cause?.message
-    return detail ? `${error.message} (${detail})` : error.message
-  }
-  return String(error)
-}
-
-async function fetchWithTimeout(
-  url: string,
-  init: RequestInit = {},
-  timeoutMs = 12_000
-) {
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const response = await fetch(url, {
-        ...init,
-        headers: {
-          "User-Agent": USER_AGENT,
-          Accept:
-            "application/json, application/rss+xml, application/xml, text/xml, */*",
-          ...(init.headers ?? {}),
-        },
-        signal: AbortSignal.timeout(timeoutMs),
-      })
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status} dari ${new URL(url).host}`)
-      }
-      return response
-    } catch (error) {
-      const retryable =
-        error instanceof Error &&
-        (error.name === "TypeError" || error.name === "AbortError")
-      if (attempt === 0 && retryable) {
-        await new Promise((resolve) => setTimeout(resolve, 400))
-        continue
-      }
-      throw error
-    }
-  }
-  throw new Error("Permintaan gagal")
-}
-
-async function fetchJson<T>(url: string): Promise<T> {
-  const response = await fetchWithTimeout(url)
-  return (await response.json()) as T
-}
-
-function decodeXml(value: string) {
-  return value
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
-      String.fromCodePoint(Number.parseInt(hex, 16))
-    )
-    .replace(/&#(\d+);/g, (_, code: string) =>
-      String.fromCodePoint(Number.parseInt(code, 10))
-    )
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim()
-}
 
 function severityFromMagnitude(magnitude: number): LiveSeverity {
   if (magnitude >= 6.5) return "critical"
@@ -262,7 +162,7 @@ async function runSource(
         itemCount: previous?.value.length ?? 0,
         latencyMs: null,
         lastSuccessAt: priorState?.lastSuccessAt ?? null,
-        error: errorMessage(error),
+        error: describeHttpError(error),
       })
       return previous?.value ?? []
     } finally {
@@ -389,6 +289,15 @@ const STATIONS = [
     latitude: -6.1045,
   },
   { id: "halim", name: "Halim", longitude: 106.885, latitude: -6.258 },
+  { id: "bogor", name: "Kota Bogor", longitude: 106.7972, latitude: -6.5944 },
+  { id: "bandung", name: "Bandung", longitude: 107.6191, latitude: -6.9175 },
+  { id: "semarang", name: "Semarang", longitude: 110.4203, latitude: -6.9932 },
+  { id: "yogyakarta", name: "Yogyakarta", longitude: 110.3695, latitude: -7.7956 },
+  { id: "surabaya", name: "Surabaya", longitude: 112.7521, latitude: -7.2575 },
+  { id: "medan", name: "Medan", longitude: 98.6722, latitude: 3.5952 },
+  { id: "makassar", name: "Makassar", longitude: 119.4327, latitude: -5.1477 },
+  { id: "balikpapan", name: "Balikpapan (IKN)", longitude: 116.8529, latitude: -1.2379 },
+  { id: "jayapura", name: "Jayapura", longitude: 140.7181, latitude: -2.5337 },
 ] as const
 
 type OpenMeteoCurrent = {
@@ -568,7 +477,7 @@ async function loadFlights(): Promise<LiveSignal[]> {
       )
     })
     .sort((a, b) => (b[4] ?? 0) - (a[4] ?? 0))
-    .slice(0, 50)
+    .slice(0, 100)
     .map((state) => {
       const [
         icao24,
@@ -710,7 +619,7 @@ async function loadKev(): Promise<LiveSignal[]> {
   )
   const entries = [...(data.vulnerabilities ?? [])]
     .sort((a, b) => b.dateAdded.localeCompare(a.dateAdded))
-    .slice(0, 6)
+    .slice(0, 15)
 
   return entries.map((entry) => ({
     id: `kev-${entry.cveID}`,
@@ -736,123 +645,126 @@ async function loadKev(): Promise<LiveSignal[]> {
   }))
 }
 
-/* ---------------------------------- RSS ---------------------------------- */
+/* --------------------------------- GDACS --------------------------------- */
 
-const REGIONS = [
-  { keywords: ["jakarta", "jabodetabek"], region: "Jakarta", longitude: 106.8456, latitude: -6.2088 },
-  { keywords: ["bogor"], region: "Bogor", longitude: 106.7972, latitude: -6.5971 },
-  { keywords: ["depok"], region: "Depok", longitude: 106.8186, latitude: -6.4025 },
-  { keywords: ["tangerang", "banten"], region: "Tangerang", longitude: 106.6319, latitude: -6.1781 },
-  { keywords: ["bekasi"], region: "Bekasi", longitude: 106.9896, latitude: -6.2383 },
-  { keywords: ["bandung", "jawa barat", "jabar"], region: "Bandung", longitude: 107.6191, latitude: -6.9175 },
-  { keywords: ["semarang", "jawa tengah", "jateng"], region: "Semarang", longitude: 110.4229, latitude: -6.9932 },
-  { keywords: ["yogyakarta", "jogja", "diy"], region: "Yogyakarta", longitude: 110.3695, latitude: -7.7956 },
-  { keywords: ["surabaya", "jawa timur", "jatim"], region: "Surabaya", longitude: 112.7521, latitude: -7.2575 },
-  { keywords: ["medan", "sumatera utara", "sumut"], region: "Medan", longitude: 98.6722, latitude: 3.5952 },
-  { keywords: ["palembang", "sumatera selatan", "sumsel"], region: "Palembang", longitude: 104.7566, latitude: -2.9761 },
-  { keywords: ["padang", "sumatera barat", "sumbar"], region: "Padang", longitude: 100.3543, latitude: -0.9471 },
-  { keywords: ["batam", "kepri"], region: "Batam", longitude: 104.0305, latitude: 1.0456 },
-  { keywords: ["pekanbaru", "riau"], region: "Pekanbaru", longitude: 101.4478, latitude: 0.5071 },
-  { keywords: ["lampung"], region: "Bandar Lampung", longitude: 105.261, latitude: -5.4292 },
-  { keywords: ["aceh", "banda aceh"], region: "Banda Aceh", longitude: 95.3238, latitude: 5.5483 },
-  { keywords: ["makassar", "sulawesi selatan", "sulsel"], region: "Makassar", longitude: 119.4327, latitude: -5.1477 },
-  { keywords: ["manado", "sulawesi utara", "sulut"], region: "Manado", longitude: 124.8421, latitude: 1.4748 },
-  { keywords: ["palu", "sulawesi tengah", "sulteng"], region: "Palu", longitude: 119.8707, latitude: -0.8917 },
-  { keywords: ["kendari", "sulawesi tenggara", "sultra"], region: "Kendari", longitude: 122.5137, latitude: -3.9985 },
-  { keywords: ["balikpapan", "kalimantan timur", "kaltim"], region: "Balikpapan", longitude: 116.8529, latitude: -1.2379 },
-  { keywords: ["samarinda"], region: "Samarinda", longitude: 117.1536, latitude: -0.5022 },
-  { keywords: ["banjarmasin", "kalimantan selatan", "kalsel"], region: "Banjarmasin", longitude: 114.5901, latitude: -3.3186 },
-  { keywords: ["pontianak", "kalimantan barat", "kalbar"], region: "Pontianak", longitude: 109.3425, latitude: -0.0263 },
-  { keywords: ["ikn", "nusantara", "kalimantan"], region: "IKN Nusantara", longitude: 116.709, latitude: -0.974 },
-  { keywords: ["bali", "denpasar"], region: "Denpasar", longitude: 115.2126, latitude: -8.6705 },
-  { keywords: ["mataram", "lombok", "ntb"], region: "Mataram", longitude: 116.1167, latitude: -8.5833 },
-  { keywords: ["kupang", "ntt"], region: "Kupang", longitude: 123.607, latitude: -10.1772 },
-  { keywords: ["jayapura", "papua"], region: "Jayapura", longitude: 140.7181, latitude: -2.5337 },
-  { keywords: ["timika"], region: "Timika", longitude: 136.887, latitude: -4.5468 },
-  { keywords: ["sorong"], region: "Sorong", longitude: 131.2558, latitude: -0.8762 },
-  { keywords: ["ambon", "maluku"], region: "Ambon", longitude: 128.1814, latitude: -3.6954 },
-  { keywords: ["ternate", "maluku utara"], region: "Ternate", longitude: 127.3811, latitude: 0.7906 },
-  { keywords: ["singapura", "singapore"], region: "Singapura", longitude: 103.8198, latitude: 1.3521 },
-  { keywords: ["kuala lumpur", "malaysia"], region: "Kuala Lumpur", longitude: 101.6869, latitude: 3.139 },
-  { keywords: ["tiongkok", "china", "beijing"], region: "Beijing", longitude: 116.4074, latitude: 39.9042 },
-  { keywords: ["amerika", "washingto", "as "], region: "Washington", longitude: -77.0369, latitude: 38.9072 },
-  { keywords: ["eropa", "brussels", "uni eropa"], region: "Brussels", longitude: 4.3517, latitude: 50.8503 },
-  { keywords: ["jepang", "tokyo"], region: "Tokyo", longitude: 139.6917, latitude: 35.6895 },
-  { keywords: ["australia", "sydney"], region: "Sydney", longitude: 151.2093, latitude: -33.8688 },
-  { keywords: ["india", "new delhi"], region: "New Delhi", longitude: 77.209, latitude: 28.6139 },
-  { keywords: ["arab saudi", "riyadh", "timur tengah"], region: "Riyadh", longitude: 46.6753, latitude: 24.7136 },
-  { keywords: ["london", "inggris"], region: "London", longitude: -0.1276, latitude: 51.5072 },
-  { keywords: ["jerman", "frankfurt", "berlin"], region: "Frankfurt", longitude: 8.6821, latitude: 50.1109 },
-]
-
-function detectRegion(title: string) {
-  const lower = title.toLowerCase()
-  return REGIONS.find((region) =>
-    region.keywords.some((keyword) => lower.includes(keyword))
-  )
+const GDACS_EVENT_LABEL: Record<string, string> = {
+  EQ: "Gempa",
+  FL: "Banjir",
+  DR: "Kekeringan",
+  TC: "Siklon tropis",
+  VO: "Letusan gunung",
+  WF: "Kebakaran hutan",
+  TS: "Tsunami",
 }
 
-function parseRss(
-  xml: string,
-  def: SourceDef,
-  limit: number
-): LiveSignal[] {
+function gdacsTag(block: string, tag: string) {
+  const match = block.match(
+    new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`)
+  )
+  return match ? decodeXml(match[1]) : ""
+}
+
+function hashId(seed: string) {
+  let hash = 0
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) | 0
+  }
+  return Math.abs(hash).toString(36)
+}
+
+/**
+ * Ambil peringatan bencana GDACS yang menyebut Indonesia dan punya koordinat
+ * presisi dari feed (bukan hasil tebakan geocoding). Gempa dilewati karena
+ * BMKG sudah menjadi sumber utama gempa Indonesia.
+ */
+function parseGdacsIndonesia(xml: string, limit = 6): LiveSignal[] {
+  const blocks = xml.match(/<item\b[^>]*>[\s\S]*?<\/item>/g) ?? []
   const signals: LiveSignal[] = []
-  const itemRegex = /<item\b[^>]*>([\s\S]*?)<\/item>/g
-  let match: RegExpExecArray | null
-
-  while ((match = itemRegex.exec(xml)) !== null && signals.length < limit) {
-    const block = match[1]
-
-    const rawTitle =
-      block.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim() ?? ""
-    const rawLink =
-      block.match(/<link>([\s\S]*?)<\/link>/)?.[1]?.trim() ??
-      block.match(/<guid[^>]*>([\s\S]*?)<\/guid>/)?.[1]?.trim() ??
-      ""
-    const rawDate = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] ?? ""
-    const rawDescription =
-      block.match(/<description>([\s\S]*?)<\/description>/)?.[1] ?? ""
-
-    const title = decodeXml(rawTitle)
-    if (!title) continue
-
-    const link = decodeXml(rawLink)
-    const description = decodeXml(rawDescription).slice(0, 220)
-    const occurredAt = toIso(rawDate)
-    const region = detectRegion(title)
-    const href = link.startsWith("http") ? link : def.url
-
+  for (const block of blocks) {
+    const title = gdacsTag(block, "title")
+    if (!title || !/indonesia/i.test(title)) continue
+    const eventType = gdacsTag(block, "gdacs:eventtype")
+    if (eventType === "EQ") continue
+    const [rawLat, rawLon] = gdacsTag(block, "georss:point")
+      .split(/\s+/)
+      .map((value) => Number.parseFloat(value))
+    if (
+      !Number.isFinite(rawLat) ||
+      !Number.isFinite(rawLon) ||
+      rawLon < 94 ||
+      rawLon > 142 ||
+      rawLat < -12 ||
+      rawLat > 7
+    ) {
+      continue
+    }
+    const alert = gdacsTag(block, "gdacs:alertlevel").toLowerCase()
+    const severity: LiveSeverity =
+      alert === "red" ? "critical" : alert === "orange" ? "high" : "medium"
+    const alertLabel =
+      alert === "red" ? "Merah" : alert === "orange" ? "Oranye" : "Hijau"
+    const eventLabel = GDACS_EVENT_LABEL[eventType] ?? "Bencana"
+    const occurredAt =
+      parseDate(gdacsTag(block, "gdacs:fromdate")) ??
+      parseDate(gdacsTag(block, "pubDate"))
+    const link = gdacsTag(block, "link")
+    const description = gdacsTag(block, "description")
     signals.push({
-      id: `${def.id}-${occurredAt ?? title.slice(0, 24)}-${signals.length}`,
+      id: `gdacs-id-${hashId(gdacsTag(block, "guid") || title)}`,
       category: "berita",
-      sourceId: def.id,
-      source: def.name,
-      sourceUrl: def.url,
+      sourceId: "gdacs-id",
+      source: "GDACS",
+      sourceUrl: "https://www.gdacs.org/",
       title,
       detail:
-        "Lokasi kota diperkirakan dari kata kunci judul. " +
-        (description || "Ringkasan tidak disertakan oleh kanal RSS."),
-      url: href,
+        (description || "Peringatan bencana GDACS.") +
+        ` Tingkat peringatan: ${alertLabel}. Koordinat berasal dari feed GDACS.`,
+      url: link.startsWith("http") ? link : "https://www.gdacs.org/",
       occurredAt,
-      severity: "low",
-      metric: region?.region ?? "Nasional",
-      longitude: region?.longitude ?? null,
-      latitude: region?.latitude ?? null,
+      severity,
+      metric: `${eventLabel} · Peringatan ${alertLabel}`,
+      longitude: rawLon,
+      latitude: rawLat,
+      origin: "live",
     })
+    if (signals.length >= limit) break
   }
-
   return signals
 }
 
-async function loadNews(def: SourceDef): Promise<LiveSignal[]> {
-  const response = await fetchWithTimeout(def.url)
+async function loadGdacs(): Promise<LiveSignal[]> {
+  const response = await httpGet("https://www.gdacs.org/xml/rss.xml", {
+    accept: "application/rss+xml, application/xml, text/xml, */*",
+    timeoutMs: 15_000,
+  })
   const xml = await response.text()
-  const signals = parseRss(xml, def, 6)
+  const signals = parseGdacsIndonesia(xml)
   if (signals.length === 0) {
-    throw new Error("RSS tidak berisi item yang bisa dibaca")
+    throw new Error("GDACS tidak memuat peringatan Indonesia yang bisa dibaca")
   }
   return signals
+}
+
+/* ---------------------------------- RSS ---------------------------------- */
+
+async function loadNews(def: SourceDef): Promise<LiveSignal[]> {
+  const response = await httpGet(def.url, {
+    accept: "application/rss+xml, application/xml, text/xml, */*",
+  })
+  const xml = await response.text()
+  const items = parseNewsFeed(xml, 5)
+  if (items.length === 0) {
+    throw new Error("RSS tidak berisi item yang bisa dibaca")
+  }
+  return items.map((item) =>
+    toNewsSignal({
+      idPrefix: def.id,
+      sourceId: def.id,
+      sourceName: def.name,
+      sourceUrl: def.url,
+      item,
+    })
+  )
 }
 
 /* ------------------------------ Connections ------------------------------ */
@@ -923,26 +835,45 @@ function buildConnections(signals: LiveSignal[]): LiveConnection[] {
     }
   }
 
-  return connections.slice(0, 80)
+  return connections.slice(0, 150)
 }
 
 /* ------------------------------- Snapshot -------------------------------- */
 
 async function loadSource(def: SourceDef) {
+  if (def.id === "gdacs-id") return runSource(def, loadGdacs)
   return runSource(def, () => loadNews(def))
 }
 
-let snapshotCache: { at: number; snapshot: LiveSnapshot } | null = null
-let snapshotInflight: Promise<LiveSnapshot> | null = null
+const snapshotCaches = new Map<
+  string,
+  { at: number; snapshot: LiveSnapshot }
+>()
+const snapshotInflight = new Map<string, Promise<LiveSnapshot>>()
 
-export async function getLiveSnapshot(): Promise<LiveSnapshot> {
-  if (snapshotCache && Date.now() - snapshotCache.at < 15_000) {
-    return snapshotCache.snapshot
+/**
+ * Snapshot live. Berita bersifat opsional dan lazy: hanya feed berita
+ * (RSS + GDACS) yang diambil/dirender saat layer berita dibuka.
+ */
+export async function getLiveSnapshot(
+  options: { includeNews?: boolean } = {}
+): Promise<LiveSnapshot> {
+  const includeNews = options.includeNews ?? false
+  const cacheKey = includeNews ? "all" : "core"
+  const cached = snapshotCaches.get(cacheKey)
+  if (cached && Date.now() - cached.at < 15_000) {
+    return cached.snapshot
   }
-  if (snapshotInflight) return snapshotInflight
+  const running = snapshotInflight.get(cacheKey)
+  if (running) return running
 
   const promise = (async () => {
-    const newsDefs = SOURCE_DEFS.filter((def) => def.category === "berita")
+    const activeDefs = includeNews
+      ? SOURCE_DEFS
+      : SOURCE_DEFS.filter((def) => def.category !== "berita")
+    const newsDefs = includeNews
+      ? SOURCE_DEFS.filter((def) => def.category === "berita")
+      : []
 
     const [
       quakes,
@@ -976,7 +907,7 @@ export async function getLiveSnapshot(): Promise<LiveSnapshot> {
       )
     })
 
-    const sources: LiveSource[] = SOURCE_DEFS.map((def) => {
+    const sources: LiveSource[] = activeDefs.map((def) => {
       const state = sourceState.get(def.id)
       return {
         id: def.id,
@@ -1024,10 +955,9 @@ export async function getLiveSnapshot(): Promise<LiveSnapshot> {
       timezone: TIMEZONE,
       summary: {
         signals: signals.length,
-        critical: signals.filter(
-          (signal) =>
-            signal.severity === "critical" || signal.severity === "high"
-        ).length,
+        critical: signals.filter((signal) => signal.severity === "critical")
+          .length,
+        high: signals.filter((signal) => signal.severity === "high").length,
         sourcesOnline: sources.filter((source) => source.ok).length,
         sourcesTotal: sources.length,
         medianLatencyMs: medianLatency,
@@ -1041,15 +971,15 @@ export async function getLiveSnapshot(): Promise<LiveSnapshot> {
       connections: buildConnections(signals),
     }
 
-    snapshotCache = { at: Date.now(), snapshot }
+    snapshotCaches.set(cacheKey, { at: Date.now(), snapshot })
     return snapshot
   })()
 
-  snapshotInflight = promise
+  snapshotInflight.set(cacheKey, promise)
   try {
     return await promise
   } finally {
-    snapshotInflight = null
+    snapshotInflight.delete(cacheKey)
   }
 }
 

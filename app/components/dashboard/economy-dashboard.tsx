@@ -3,6 +3,7 @@ import { useRevalidator } from "react-router"
 import { RefreshCw } from "lucide-react"
 
 import { CryptoCard } from "~/components/dashboard/economy-crypto-card"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { EconomyHeader } from "~/components/dashboard/economy-header"
 import { KEY_QUOTES } from "~/components/dashboard/economy-format"
 import { FxCard } from "~/components/dashboard/economy-fx-card"
@@ -69,25 +70,45 @@ export function EconomyDashboard({
 
         <KeyQuotes quotes={keyQuotes} />
 
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="flex flex-col gap-4 lg:col-span-2">
-            <EconomyRealtimeChart baseRate={null} />
+        <Tabs defaultValue="pasar" className="flex flex-col gap-4">
+          <TabsList className="w-full max-w-full overflow-x-auto sm:w-fit">
+            <TabsTrigger value="pasar">Pasar & Grafik</TabsTrigger>
+            <TabsTrigger value="makro">Makro & Valas</TabsTrigger>
+            <TabsTrigger value="berita">Berita & Kripto</TabsTrigger>
+            <TabsTrigger value="sumber">Sistem Data</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="pasar" className="flex flex-col gap-4">
+            <EconomyRealtimeChart
+              baseRate={
+                quotes.find((item) => item.symbol === "USDIDR")?.value ?? null
+              }
+            />
             <MarketCard
               quotes={quotes}
               gainers={snapshot.summary.gainers}
               losers={snapshot.summary.losers}
             />
-            <MacroCard indicators={snapshot.macro} />
-            <PeersCard peers={snapshot.peers} />
-            <NewsCard news={news} />
-          </div>
+          </TabsContent>
 
-          <div className="flex flex-col gap-4">
+          <TabsContent value="makro" className="grid gap-4 lg:grid-cols-3">
+            <div className="flex flex-col gap-4 lg:col-span-2">
+              <MacroCard indicators={snapshot.macro} />
+              <PeersCard peers={snapshot.peers} />
+            </div>
             <FxCard rates={snapshot.fx} date={snapshot.fxDate} />
-            <CryptoCard crypto={snapshot.crypto} />
-            <SourcesCard sources={snapshot.sources} support={support} />
+          </TabsContent>
 
-            <div className="flex flex-wrap gap-3 text-[10px] text-muted-foreground">
+          <TabsContent value="berita" className="grid gap-4 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <NewsCard news={news} />
+            </div>
+            <CryptoCard crypto={snapshot.crypto} />
+          </TabsContent>
+
+          <TabsContent value="sumber" className="flex flex-col gap-4">
+            <SourcesCard sources={snapshot.sources} support={support} />
+            <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
               <a
                 href="/dashboard"
                 className="underline-offset-4 hover:text-foreground hover:underline"
@@ -107,8 +128,8 @@ export function EconomyDashboard({
                 Pengaturan sumber
               </a>
             </div>
-          </div>
-        </div>
+          </TabsContent>
+        </Tabs>
 
         <p className="flex items-center gap-1.5 border-t border-white/10 pt-3 text-[9px] leading-relaxed text-muted-foreground">
           <RefreshCw className={`size-3 ${refreshing ? "animate-spin" : ""}`} />

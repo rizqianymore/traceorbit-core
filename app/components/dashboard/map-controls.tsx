@@ -1,4 +1,13 @@
-import { CloudSun, Radio, RotateCcw, Tags, TriangleAlert } from "lucide-react"
+import {
+  CloudSun,
+  LoaderCircle,
+  Newspaper,
+  Radar,
+  Radio,
+  RotateCcw,
+  Tags,
+  TriangleAlert,
+} from "lucide-react"
 
 import type { MapRef } from "~/components/ui/map"
 
@@ -8,17 +17,27 @@ const buttonClass =
 export function MapControls({
   mapRef,
   showLinks,
+  showNews,
+  newsLoading,
+  showZones,
   showAllLabels,
   criticalOnly,
   onToggleLinks,
+  onToggleNews,
+  onToggleZones,
   onToggleLabels,
   onToggleCritical,
 }: {
   mapRef: React.RefObject<MapRef | null>
   showLinks: boolean
+  showNews: boolean
+  newsLoading: boolean
+  showZones: boolean
   showAllLabels: boolean
   criticalOnly: boolean
   onToggleLinks: () => void
+  onToggleNews: () => void
+  onToggleZones: () => void
   onToggleLabels: () => void
   onToggleCritical: () => void
 }) {
@@ -114,6 +133,36 @@ export function MapControls({
         }`}
       >
         <Radio className="size-4" />
+      </button>
+      <button
+        type="button"
+        title={showNews ? "Sembunyikan berita" : "Tampilkan berita"}
+        aria-label={showNews ? "Sembunyikan berita" : "Tampilkan berita"}
+        aria-pressed={showNews}
+        onClick={onToggleNews}
+        className={`${buttonClass} ${
+          showNews ? "bg-accent text-foreground" : "text-muted-foreground"
+        }`}
+      >
+        {newsLoading ? (
+          <LoaderCircle className="size-4 animate-spin" />
+        ) : (
+          <Newspaper className="size-4" />
+        )}
+      </button>
+      <button
+        type="button"
+        title={showZones ? "Sembunyikan zona terdampak" : "Tampilkan zona terdampak"}
+        aria-label={
+          showZones ? "Sembunyikan zona terdampak" : "Tampilkan zona terdampak"
+        }
+        aria-pressed={showZones}
+        onClick={onToggleZones}
+        className={`${buttonClass} ${
+          showZones ? "bg-accent text-foreground" : "text-muted-foreground"
+        }`}
+      >
+        <Radar className="size-4" />
       </button>
       <button
         type="button"

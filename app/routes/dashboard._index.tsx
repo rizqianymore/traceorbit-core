@@ -11,7 +11,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  return { snapshot: await getLiveSnapshot() }
+  return { snapshot: await getLiveSnapshot({ includeNews: false }) }
 }
 
 export default function Dashboard({ loaderData }: Route.ComponentProps) {

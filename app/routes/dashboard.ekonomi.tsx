@@ -14,7 +14,7 @@ export function meta({}: Route.MetaArgs) {
 export async function loader() {
   const [economy, live] = await Promise.all([
     getEconomySnapshot(),
-    getLiveSnapshot(),
+    getLiveSnapshot({ includeNews: true }),
   ])
 
   const news = live.signals

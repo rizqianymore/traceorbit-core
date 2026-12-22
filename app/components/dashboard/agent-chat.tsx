@@ -1,13 +1,27 @@
 import { useEffect, useRef } from "react"
-import { Bot, LoaderCircle, SendHorizontal, UserRound } from "lucide-react"
-
 import {
-  Message,
-  MessageContent,
-} from "~/components/ai-elements/message"
+  Bot,
+  Check,
+  LoaderCircle,
+  SendHorizontal,
+  UserRound,
+  X,
+} from "lucide-react"
+
+import { Message, MessageContent } from "~/components/ai-elements/message"
 import { Button } from "~/components/ui/button"
 import { ScrollArea } from "~/components/ui/scroll-area"
-import type { ChatMessage } from "~/components/dashboard/dashboard-types"
+import { ConnectionMap } from "~/components/dashboard/connection-map"
+import type {
+  ChatMessage,
+  RecommendationDecision,
+} from "~/components/dashboard/dashboard-types"
+
+const QUICK_PROMPTS = [
+  "Analisis IHSG dan kurs USD/IDR hari ini",
+  "Ringkas risiko banjir di Indonesia",
+  "Buat peta koneksi dampak banjir ke ekonomi",
+]
 
 export function ChatThread({
   messages,
@@ -16,6 +30,8 @@ export function ChatThread({
   sourcesOnline,
   onInputChange,
   onSubmit,
+  onQuickPrompt,
+  onDecideRecommendation,
 }: {
   messages: ChatMessage[]
   input: string
@@ -23,6 +39,12 @@ export function ChatThread({
   sourcesOnline: number
   onInputChange: (value: string) => void
   onSubmit: () => void
+  onQuickPrompt: (text: string) => void
+  onDecideRecommendation: (
+    messageId: number,
+    index: number,
+    decision: RecommendationDecision
+  ) => void
 }) {
   const chatEndRef = useRef<HTMLDivElement>(null)
 
@@ -34,35 +56,122 @@ export function ChatThread({
     <>
       <ScrollArea className="min-h-0 flex-1">
         <div className="flex flex-col gap-3 px-4 pt-3 pb-2">
-        {messages.length === 0 ? (
-          <div className="flex items-start gap-2">
-            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-muted-foreground">
-              <Bot className="size-3.5" />
-            </span>
-            <div className="rounded-lg bg-white/[0.04] px-3 py-2 text-[13px] leading-relaxed text-muted-foreground">
-              Tanyakan analisis pasar, kurs rupiah, berita ekonomi, atau kondisi
-              wilayah di peta.
+          {messages.length === 0 ? (
+            <div className="flex items-start gap-2">
+              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-muted-foreground">
+                <Bot className="size-3.5" />
+              </span>
+              <div className="flex min-w-0 flex-col gap-2">
+                <div className="rounded-lg bg-white/[0.04] px-3 py-2 text-[13px] leading-relaxed text-muted-foreground">
+                  Tanyakan analisis pasar, kurs rupiah, berita ekonomi, atau
+                  kondisi wilayah di peta. Agent mengusulkan, Anda yang
+                  memutuskan.
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_PROMPTS.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      disabled={isSending}
+                      onClick={() => onQuickPrompt(prompt)}
+                      className="rounded-full border border-white/10 px-2.5 py-1 text-left text-[11px] text-muted-foreground transition-colors hover:border-white/20 hover:text-foreground disabled:opacity-50"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-        ) : null}
+          ) : null}
 
-        {messages.map((message) => {
-          const from = message.role === "human" ? "user" : "assistant"
-          return (
-            <Message key={message.id} from={from}>
-              <MessageContent className="whitespace-pre-line break-words text-[13px] leading-relaxed">
-                {message.text}
-              </MessageContent>
-            </Message>
-          )
-        })}
-        {isSending ? (
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <LoaderCircle className="size-3 animate-spin" />
-            Trace AI membaca data live…
-          </div>
-        ) : null}
-        <div ref={chatEndRef} />
+          {messages.map((message) => {
+            const from = message.role === "human" ? "user" : "assistant"
+            return (
+              <Message key={message.id} from={from}>
+                <MessageContent className="whitespace-pre-line break-words text-[13px] leading-relaxed">
+                  {message.text}
+                  {message.connectionMap ? (
+                    <ConnectionMap
+                      title={message.connectionMap.title}
+                      nodes={message.connectionMap.nodes}
+                      edges={message.connectionMap.edges}
+                    />
+                  ) : null}
+                  {message.recommendations &&
+                  message.recommendations.length > 0 ? (
+                    <div className="mt-2 flex flex-col gap-1.5 rounded-lg border border-white/10 bg-white/[0.02] p-2.5">
+                      <p className="text-[11px] text-muted-foreground">
+                        Rekomendasi agent · menunggu keputusan manusia
+                      </p>
+                      {message.recommendations.map((item, index) => (
+                        <div
+                          key={`${message.id}-${index}`}
+                          className="flex items-start gap-2 text-[12px]"
+                        >
+                          <span className="mt-0.5 min-w-0 flex-1 leading-snug">
+                            {item.text}
+                          </span>
+                          {item.decision === "pending" ? (
+                            <span className="flex shrink-0 items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onDecideRecommendation(
+                                    message.id,
+                                    index,
+                                    "approved"
+                                  )
+                                }
+                                title="Setujui rekomendasi"
+                                aria-label="Setujui rekomendasi"
+                                className="flex size-5 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300 transition-colors hover:bg-emerald-500/25"
+                              >
+                                <Check className="size-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onDecideRecommendation(
+                                    message.id,
+                                    index,
+                                    "rejected"
+                                  )
+                                }
+                                title="Tolak rekomendasi"
+                                aria-label="Tolak rekomendasi"
+                                className="flex size-5 items-center justify-center rounded-full bg-white/[0.06] text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+                              >
+                                <X className="size-3" />
+                              </button>
+                            </span>
+                          ) : (
+                            <span
+                              className={`shrink-0 text-[10px] ${
+                                item.decision === "approved"
+                                  ? "text-emerald-300"
+                                  : "text-muted-foreground"
+                              }`}
+                            >
+                              {item.decision === "approved"
+                                ? "Disetujui"
+                                : "Ditolak"}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </MessageContent>
+              </Message>
+            )
+          })}
+          {isSending ? (
+            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <LoaderCircle className="size-3 animate-spin" />
+              Trace AI membaca data live…
+            </div>
+          ) : null}
+          <div ref={chatEndRef} />
         </div>
       </ScrollArea>
 

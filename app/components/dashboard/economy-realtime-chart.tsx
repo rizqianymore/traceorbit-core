@@ -35,37 +35,23 @@ export function EconomyRealtimeChart({
 }: {
   baseRate: number | null
 }) {
-  const anchor = baseRate ?? 16250
-  const [points, setPoints] = useState<Point[]>(() => {
-    const now = Date.now()
-    return Array.from({ length: 14 }, (_, i) => ({
-      time: formatTime(new Date(now - (13 - i) * 3000)),
-      value: Math.round(anchor + Math.sin(i * 0.7) * 18),
-    }))
-  })
+  const [points, setPoints] = useState<Point[]>(() =>
+    baseRate != null
+      ? [{ time: formatTime(new Date()), value: Math.round(baseRate) }]
+      : []
+  )
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setPoints((prev) => {
-        const last = prev[prev.length - 1]?.value ?? anchor
-        const delta = Math.round((Math.random() - 0.48) * 14)
-        const nextVal = Math.max(
-          anchor - 80,
-          Math.min(anchor + 80, last + delta)
-        )
-        return [
-          ...prev.slice(1),
-          { time: formatTime(new Date()), value: nextVal },
-        ]
-      })
-    }, 3000)
+    if (baseRate == null) return
+    setPoints((prev) => [
+      ...prev.slice(-19),
+      { time: formatTime(new Date()), value: Math.round(baseRate) },
+    ])
+  }, [baseRate])
 
-    return () => window.clearInterval(id)
-  }, [anchor])
-
-  const latest = points[points.length - 1]?.value ?? anchor
-  const first = points[0]?.value ?? anchor
-  const diff = latest - first
+  const latest = points[points.length - 1]?.value ?? baseRate
+  const first = points[0]?.value ?? baseRate
+  const diff = latest != null && first != null ? latest - first : null
 
   return (
     <Card>
@@ -79,16 +65,18 @@ export function EconomyRealtimeChart({
         <div className="flex items-center gap-2 text-xs">
           <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
           <span className="font-medium tabular-nums">
-            Rp{latest.toLocaleString("id-ID")}
+            {latest != null ? `Rp${latest.toLocaleString("id-ID")}` : "Memuat..."}
           </span>
-          <span
-            className={`tabular-nums ${
-              diff >= 0 ? "text-emerald-400" : "text-red-400"
-            }`}
-          >
-            {diff >= 0 ? "+" : ""}
-            {diff}
-          </span>
+          {diff != null ? (
+            <span
+              className={`tabular-nums ${
+                diff >= 0 ? "text-emerald-400" : "text-red-400"
+              }`}
+            >
+              {diff >= 0 ? "+" : ""}
+              {diff}
+            </span>
+          ) : null}
         </div>
       </CardHeader>
       <CardContent>

@@ -12,10 +12,12 @@ export function MarkerDot({
   signal,
   selected,
   labelVisible,
+  searchResult = false,
 }: {
   signal: LiveSignal
   selected: boolean
   labelVisible: boolean
+  searchResult?: boolean
 }) {
   const color = categoryColor[signal.category]
   const size = selected ? "size-4" : "size-2.5"
@@ -45,18 +47,31 @@ export function MarkerDot({
     )
   }
 
+  const pulse =
+    (signal.category === "gempa" ||
+      (signal.category === "berita" &&
+        (signal.severity === "critical" || signal.severity === "high"))) &&
+    (signal.severity === "critical" || signal.severity === "high")
+
   return (
     <div className="group flex items-center gap-1.5">
       <span className="relative flex shrink-0 items-center justify-center">
-        {signal.category === "gempa" &&
-        (signal.severity === "critical" || signal.severity === "high") ? (
+        {searchResult ? (
+          <span
+            className="absolute size-6 animate-pulse rounded-full opacity-30"
+            style={{ backgroundColor: color }}
+          />
+        ) : null}
+        {pulse ? (
           <span
             className="absolute size-4 animate-ping rounded-full opacity-40"
             style={{ backgroundColor: color }}
           />
         ) : null}
         <span
-          className={`relative rounded-full border border-background ${size}`}
+          className={`relative rounded-full border border-background ${size} ${
+            searchResult ? "ring-2 ring-amber-300/80" : ""
+          }`}
           style={{ backgroundColor: color }}
         />
         {selected ? (
