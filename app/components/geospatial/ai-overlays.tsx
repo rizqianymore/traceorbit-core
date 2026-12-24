@@ -752,13 +752,13 @@ export function AiOverlays({ overlays }: { overlays: TacticalOverlay[] }) {
             <div
               className={
                 item.subtle
-                  ? "pointer-events-none rounded-sm bg-background/80 px-1.5 py-0.5 font-mono text-[9px] font-medium whitespace-nowrap text-foreground/90 shadow-sm backdrop-blur-sm"
-                  : "pointer-events-none flex items-center gap-1 rounded-sm bg-background/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap text-foreground shadow backdrop-blur-sm"
+                  ? "pointer-events-none rounded-md bg-background/90 px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-foreground shadow-sm backdrop-blur-sm sm:text-[11px]"
+                  : "pointer-events-none flex items-center gap-1.5 rounded-md bg-background/95 px-2 py-1 font-mono text-[11px] font-semibold whitespace-nowrap text-foreground shadow backdrop-blur-sm sm:text-xs"
               }
               style={{
                 borderLeft: item.subtle
-                  ? `2px solid ${item.color}`
-                  : `2.5px solid ${item.color}`,
+                  ? `2.5px solid ${item.color}`
+                  : `3px solid ${item.color}`,
               }}
             >
               {item.text}

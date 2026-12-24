@@ -4,6 +4,7 @@ import { Bot, ChevronLeft } from "lucide-react"
 import { AgentFilters, SignalFeed } from "~/components/dashboard/agent-feed"
 import { ChatThread } from "~/components/dashboard/agent-chat"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
+import { Button } from "~/components/ui/button"
 import type { ConnectionMapData } from "~/components/dashboard/connection-map"
 import type { AgentEvidence } from "~/lib/evidence-types"
 import type { RedZonePlanData } from "~/lib/red-zones"
@@ -303,28 +304,29 @@ export function AgentConsole({
 
   if (collapsed) {
     return (
-      <button
+      <Button
         type="button"
+        variant="outline"
         onClick={() => setCollapsed(false)}
         aria-label="Buka panel agent"
         aria-expanded={false}
         title="Buka Trace AI"
-        className="absolute top-3 left-3 z-20 flex items-center gap-2.5 rounded-full bg-[#121212]/95 py-2 pr-3.5 pl-2 shadow-lg ring-1 ring-white/10 backdrop-blur transition-colors hover:bg-[#1a1a1a] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="absolute top-3 left-3 z-20 flex h-auto items-center gap-2.5 rounded-full bg-background/95 py-2 pr-3.5 pl-2 shadow-lg backdrop-blur hover:bg-accent"
       >
-        <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
+        <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
           <Bot className="size-3.5" />
-          <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-[#121212]" />
+          <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-background" />
         </span>
         <span className="flex flex-col items-start">
           <span className="text-[13px] leading-tight font-medium">
             Trace AI
           </span>
-          <span className="text-[10px] leading-tight text-muted-foreground">
+          <span className="text-[11px] leading-tight text-muted-foreground">
             Live · {snapshot.summary.sourcesOnline}/
             {snapshot.summary.sourcesTotal} sumber
           </span>
         </span>
-      </button>
+      </Button>
     )
   }
 
@@ -332,13 +334,13 @@ export function AgentConsole({
     <aside
       role="dialog"
       aria-label="Trace AI"
-      className="absolute inset-y-0 left-0 z-20 flex h-full w-[min(26rem,100vw)] flex-col overflow-hidden border-r border-border bg-[#121212]/95 backdrop-blur-md max-sm:w-full"
+      className="absolute inset-y-0 left-0 z-20 flex h-full w-[min(26rem,100vw)] flex-col overflow-hidden border-r border-border bg-background/95 backdrop-blur-md max-sm:w-full"
     >
       <header className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
         <div className="flex items-center gap-3">
-          <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06]">
+          <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
             <Bot className="size-[18px]" />
-            <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-[#121212]" />
+            <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-background" />
           </span>
           <div className="flex flex-col">
             <p className="text-base leading-none font-medium">Trace AI</p>
@@ -352,16 +354,18 @@ export function AgentConsole({
             </p>
           </div>
         </div>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           onClick={() => setCollapsed(true)}
           aria-label="Perkecil panel agent"
           aria-expanded
           title="Perkecil panel"
-          className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+          className="shrink-0 text-muted-foreground"
         >
           <ChevronLeft className="size-4" />
-        </button>
+        </Button>
       </header>
 
       <Tabs defaultValue="chat" className="flex min-h-0 flex-1 flex-col">

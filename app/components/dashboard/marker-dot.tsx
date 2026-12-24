@@ -37,7 +37,7 @@ export function MarkerDot({
           />
         </span>
         <span
-          className={`rounded-sm border border-border/60 bg-background/90 px-1.5 py-0.5 text-[9px] font-medium whitespace-nowrap shadow-sm backdrop-blur ${
+          className={`max-w-[180px] truncate rounded-md border border-border bg-background/95 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-foreground shadow-sm backdrop-blur ${
             labelVisible ? "" : "hidden group-hover:block"
           }`}
         >
@@ -79,7 +79,7 @@ export function MarkerDot({
         ) : null}
       </span>
       <span
-        className={`max-w-[160px] truncate rounded-sm border border-border/60 bg-background/90 px-1.5 py-0.5 text-[9px] font-medium whitespace-nowrap shadow-sm backdrop-blur ${
+        className={`max-w-[190px] truncate rounded-md border border-border bg-background/95 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-foreground shadow-sm backdrop-blur ${
           labelVisible ? "" : "hidden group-hover:block"
         }`}
       >

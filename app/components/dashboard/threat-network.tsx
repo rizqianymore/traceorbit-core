@@ -4,6 +4,7 @@ import { X } from "lucide-react"
 import { distance } from "@turf/turf"
 
 import { MapClusterLayer } from "~/components/ui/map"
+import { Button } from "~/components/ui/button"
 import type { MapRef } from "~/components/ui/map"
 import { AgentConsole } from "~/components/dashboard/agent-console"
 import type { CategoryFilter } from "~/components/dashboard/dashboard-types"
@@ -1000,39 +1001,43 @@ export function ThreatNetwork({
         {agentNews || (redZones && showRedZones) ? (
           <div className="pointer-events-none absolute top-12 left-1/2 z-20 flex max-w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 flex-col items-center gap-1.5">
             {redZones && showRedZones ? (
-              <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-red-500/50 bg-red-950/90 py-1 pr-1 pl-3 text-[11px] text-red-100 shadow-md backdrop-blur">
+              <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-destructive/50 bg-destructive/15 py-1 pr-1 pl-3 text-xs text-foreground shadow-md backdrop-blur">
                 <span className="truncate">
                   Zona merah AI · {redZones.hazard} · {redZones.area} ·{" "}
                   {redZones.zones.length} lapis (estimasi)
                 </span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => setRedZones(null)}
                   aria-label="Hapus zona merah"
-                  className="flex size-5 shrink-0 items-center justify-center rounded-full text-red-200/80 transition-colors hover:bg-red-500/20 hover:text-red-50"
+                  className="shrink-0 rounded-full"
                 >
                   <X className="size-3" />
-                </button>
+                </Button>
               </div>
             ) : null}
             {agentNews ? (
-              <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border/70 bg-background/95 py-1 pr-1 pl-3 text-[11px] shadow-md backdrop-blur">
+              <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border bg-background/95 py-1 pr-1 pl-3 text-xs text-foreground shadow-md backdrop-blur">
                 <span className="truncate">
                   Hasil AI · “{agentNews.query}” ·{" "}
                   {agentNews.items.filter(hasCoords).length}/
                   {agentNews.items.length} berita terpetakan
                 </span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => {
                     setAgentNews(null)
                     setSelectedId(null)
                   }}
                   aria-label="Hapus hasil pencarian berita"
-                  className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  className="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-3" />
-                </button>
+                </Button>
               </div>
             ) : null}
           </div>

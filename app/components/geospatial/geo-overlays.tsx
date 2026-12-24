@@ -307,8 +307,8 @@ export type MapAnnotation = {
 }
 
 const toneClass: Record<NonNullable<MapAnnotation["tone"]>, string> = {
-  info: "border-white/15 bg-[#121212]/95 text-foreground",
-  danger: "border-red-500/70 bg-red-950/90 text-red-100",
+  info: "border-border bg-background/95 text-foreground",
+  danger: "border-destructive/60 bg-destructive/15 text-foreground",
   warning: "border-amber-500/60 bg-amber-950/90 text-amber-100",
   success: "border-emerald-500/60 bg-emerald-950/90 text-emerald-100",
 }
@@ -338,7 +338,7 @@ export function AnnotationLayer({
           >
             <MarkerContent>
               <div
-                className={`flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium shadow-lg ${toneClass[tone]}`}
+                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap shadow-md backdrop-blur sm:text-xs ${toneClass[tone]}`}
               >
                 <span className="relative flex size-2">
                   {annotation.pulse ? (
