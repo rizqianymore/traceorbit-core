@@ -578,11 +578,11 @@ export function AiOverlays({ overlays }: { overlays: TacticalOverlay[] }) {
                 center={overlay.origin}
                 radiusKm={Math.max(1, overlay.radiusKm)}
                 azimuth={overlay.bearing ?? 0}
-                widthDeg={Math.max(10, Math.min(180, overlay.spread ?? 60))}
+                widthDeg={Math.max(10, Math.min(65, overlay.spread ?? 28))}
                 color={overlay.color ?? "#3b82f6"}
                 fillOpacity={0.22}
                 lineOpacity={0.9}
-                lineWidth={1.4}
+                lineWidth={1.3}
               />
             )
           case "fov":
@@ -594,10 +594,10 @@ export function AiOverlays({ overlays }: { overlays: TacticalOverlay[] }) {
                 center={overlay.origin}
                 radiusKm={Math.max(1, overlay.radiusKm)}
                 bearing={overlay.bearing ?? 0}
-                angle={overlay.angle ?? 45}
+                angle={Math.max(8, Math.min(45, overlay.angle ?? 22))}
                 color={overlay.color ?? "#60a5fa"}
-                fillOpacity={0.2}
-                lineOpacity={0.85}
+                fillOpacity={0.24}
+                lineOpacity={0.88}
               />
             )
           case "azimuth":

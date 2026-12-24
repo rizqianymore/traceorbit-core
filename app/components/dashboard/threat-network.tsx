@@ -72,7 +72,6 @@ function windBearing(signal: LiveSignal | null): number | null {
   const value = Number.parseFloat(match[1].replace(",", "."))
   return Number.isFinite(value) ? value : null
 }
-
 export function ThreatNetwork({
   initialSnapshot,
 }: {
@@ -118,7 +117,7 @@ export function ThreatNetwork({
       .then((data) => {
         if (!cancelled && data.snapshot) setScenarioSnapshot(data.snapshot)
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (!cancelled) setScenarioLoading(false)
       })
@@ -306,35 +305,29 @@ export function ThreatNetwork({
     const snapshotIds = new Set(
       displaySnapshot.signals.map((signal) => signal.id)
     )
-    return (agentNews?.items ?? []).filter(
+    const raw = (agentNews?.items ?? []).filter(
       (signal) => hasCoords(signal) && !snapshotIds.has(signal.id)
     )
+    // Satu marker perwakilan per kota/wilayah terdampak agar tidak menumpuk/dobel.
+    const byRegion = new globalThis.Map<string, LiveSignal & { longitude: number; latitude: number }>()
+    for (const signal of raw) {
+      if (!hasCoords(signal)) continue
+      const key = `${signal.longitude.toFixed(1)}:${signal.latitude.toFixed(1)}`
+      const existing = byRegion.get(key)
+      if (
+        !existing ||
+        severityWeight[signal.severity] < severityWeight[existing.severity]
+      ) {
+        byRegion.set(key, signal)
+      }
+    }
+    return [...byRegion.values()]
   }, [agentNews, displaySnapshot.signals])
 
   const searchMarkerPositions = useMemo(() => {
     const positions = new globalThis.Map<string, [number, number]>()
-    const groups = new globalThis.Map<string, LiveSignal[]>()
     for (const signal of pinnedSearchSignals) {
-      const key = `${(signal.longitude as number).toFixed(2)}:${(signal.latitude as number).toFixed(2)}`
-      const list: LiveSignal[] = groups.get(key) ?? []
-      list.push(signal)
-      groups.set(key, list)
-    }
-    for (const group of groups.values()) {
-      group.forEach((signal, index) => {
-        const longitude = signal.longitude as number
-        const latitude = signal.latitude as number
-        if (group.length === 1) {
-          positions.set(signal.id, [longitude, latitude])
-          return
-        }
-        const angle = index * 2.399963
-        const ring = 0.08 + Math.floor(index / 8) * 0.06
-        positions.set(signal.id, [
-          longitude + Math.cos(angle) * ring,
-          latitude + Math.sin(angle) * ring,
-        ])
-      })
+      positions.set(signal.id, [signal.longitude, signal.latitude])
     }
     return positions
   }, [pinnedSearchSignals])
@@ -390,9 +383,9 @@ export function ThreatNetwork({
   // Tampilkan penanda khusus untuk sinyal terpilih dari layer terklaster.
   const selectedClusterSignal =
     selectedSignal &&
-    (selectedSignal.category === "penerbangan" ||
-      selectedSignal.category === "berita") &&
-    hasCoords(selectedSignal)
+      (selectedSignal.category === "penerbangan" ||
+        selectedSignal.category === "berita") &&
+      hasCoords(selectedSignal)
       ? selectedSignal
       : null
 
@@ -629,9 +622,9 @@ export function ThreatNetwork({
 
   const overlayRadiusKm = directionalAnchor
     ? Math.min(
-        directionalAnchor.radiusKm,
-        geo.scenario === "__removed__" ? 100 : 50
-      )
+      directionalAnchor.radiusKm,
+      geo.scenario === "__removed__" ? 100 : 50
+    )
     : 0
 
   const voronoiPoints = useMemo<Array<[number, number]>>(() => {
