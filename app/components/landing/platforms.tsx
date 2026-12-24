@@ -40,7 +40,7 @@ const platforms = [
 
 export function Platforms() {
   return (
-    <Section id="platform" className="border-t border-border/60">
+    <Section id="platform">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading

@@ -52,7 +52,7 @@ const faqs = [
 
 export function Faq() {
   return (
-    <Section id="faq" className="border-t border-border/60">
+    <Section id="faq">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading

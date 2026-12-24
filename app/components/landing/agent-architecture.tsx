@@ -92,7 +92,7 @@ const impacts = [
 
 export function AgentArchitecture() {
   return (
-    <Section id="arsitektur" className="border-t border-border/60">
+    <Section id="arsitektur">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading
@@ -156,7 +156,7 @@ export function AgentArchitecture() {
               {controls.map((control) => (
                 <div
                   key={control.title}
-                  className="flex flex-col gap-1 border-t border-border/60 pt-4"
+                  className="flex flex-col gap-1 pt-4"
                 >
                   <p className="text-sm font-medium">{control.title}</p>
                   <p className="text-sm leading-relaxed text-muted-foreground">
@@ -166,7 +166,7 @@ export function AgentArchitecture() {
               ))}
             </div>
 
-            <div className="grid gap-4 border-t border-border/60 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-4">
               {impacts.map((impact) => (
                 <div key={impact.label} className="flex flex-col gap-1">
                   <p className="text-2xl font-semibold tracking-tight tabular-nums">

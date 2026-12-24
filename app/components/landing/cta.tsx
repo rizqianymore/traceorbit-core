@@ -9,7 +9,7 @@ export function CallToAction() {
   const [sent, setSent] = useState(false)
 
   return (
-    <Section id="kontak" className="border-t border-border/60">
+    <Section id="kontak">
       <Container>
         <Reveal>
           <Card className="grid gap-8 bg-card p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10">
@@ -71,7 +71,7 @@ export function CallToAction() {
               </label>
 
               <div className="flex flex-col gap-3">
-                <Button type="submit" size="lg" className="tr-btn self-start">
+                <Button type="submit" size="lg" className="self-start">
                   Kirim pesan
                 </Button>
                 <p

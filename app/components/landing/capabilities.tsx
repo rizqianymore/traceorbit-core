@@ -30,7 +30,7 @@ const capabilities = [
 
 export function Capabilities() {
   return (
-    <Section id="kapabilitas" className="border-t border-border/60">
+    <Section id="kapabilitas">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading

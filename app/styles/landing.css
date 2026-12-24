@@ -22,7 +22,7 @@
   --input: rgba(244, 244, 239, 0.18);
   --ring: #7cc4ff;
   --brand: #7cc4ff;
-  --radius: 0rem;
+  --radius: 0.25rem;
 
   position: relative;
   isolation: isolate;
@@ -31,26 +31,9 @@
   overflow-x: clip;
 }
 
-.tr-landing ::selection {
-  background: #f4f4ef;
-  color: #101010;
-}
-
 .tr-landing :focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 3px;
-}
-
-/* Header: dark strip with a hairline bottom border at every scroll position. */
-.tr-landing .site-header {
-  background-color: rgba(16, 16, 16, 0.88);
-  border-bottom-color: rgba(244, 244, 239, 0.14);
-  backdrop-filter: blur(10px);
-}
-
-.tr-landing .site-header[data-scrolled="true"] {
-  background-color: rgba(16, 16, 16, 0.96);
-  border-bottom-color: rgba(244, 244, 239, 0.18);
 }
 
 /* Hero grain: subtle film noise over charcoal, never intercepts pointer. */
@@ -182,41 +165,6 @@
 
 .tr-hero-title {
   text-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
-}
-
-/* Landing buttons keep the sharp editorial radius over the global overrides. */
-.tr-landing [data-slot="button"].tr-btn {
-  height: 3rem;
-  padding-inline: 1.5rem;
-  border-radius: 0;
-  font-size: 0.9375rem;
-}
-
-.tr-landing [data-slot="button"].tr-btn-sm {
-  height: 2.5rem;
-  padding-inline: 1rem;
-  border-radius: 0;
-  font-size: 0.9375rem;
-}
-
-.tr-cta-secondary {
-  display: inline-flex;
-  height: 3rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(244, 244, 239, 0.2);
-  padding-inline: 1.5rem;
-  font-size: 1rem;
-  font-weight: 500;
-  color: #f4f4ef;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.tr-cta-secondary:hover {
-  border-color: rgba(244, 244, 239, 0.5);
-  background-color: rgba(244, 244, 239, 0.05);
 }
 
 /* Horizontal agent flow connector on desktop. */

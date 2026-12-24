@@ -25,7 +25,7 @@ const footerGroups = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border/60 py-12 sm:py-16">
+    <footer className="py-12 sm:py-16">
       <Container className="flex flex-col gap-12">
         <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
           <Reveal className="flex max-w-md flex-col gap-4">
@@ -69,7 +69,7 @@ export function SiteFooter() {
           </Reveal>
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-border/60 pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} TraceOrbit — Prototipe demo, GDGoC
             Catalyst 2026.

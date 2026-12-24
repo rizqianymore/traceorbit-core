@@ -44,7 +44,7 @@ const sectors = [
 
 export function Sectors() {
   return (
-    <Section id="sektor" className="border-t border-border/60">
+    <Section id="sektor">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading

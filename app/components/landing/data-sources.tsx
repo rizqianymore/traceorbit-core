@@ -53,7 +53,7 @@ export function DataSources() {
 
   return (
     <Section size="compact">
-      <Container>
+      <Container className="max-w-none">
         <Reveal>
           <h2 className="mx-auto max-w-2xl text-center text-3xl font-medium tracking-tight text-balance sm:text-4xl">
             Dibangun di atas Google AI stack.
@@ -62,7 +62,7 @@ export function DataSources() {
       </Container>
 
       <Reveal delay={0.06} className="mt-8 sm:mt-10">
-        <Container>
+        <Container className="max-w-none">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               { name: "Gemini", logo: "/logos/gemini.svg" },
@@ -93,7 +93,7 @@ export function DataSources() {
       </Reveal>
 
       <Reveal delay={0.1} className="mt-6">
-        <Container>
+        <Container className="max-w-none">
           <p className="mb-4 text-center text-sm text-muted-foreground">
             Terhubung juga dengan alat data dan AI yang sudah Anda pakai.
           </p>

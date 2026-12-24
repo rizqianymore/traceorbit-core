@@ -89,19 +89,16 @@ export function About() {
 
   return (
     <>
-      <Section id="tentang" className="border-t border-border/60">
-        <Container>
+      <Section id="tentang">
+        <Container className="max-w-none">
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
             <Reveal className="lg:col-span-7">
-              <div className="flex max-w-3xl flex-col gap-4">
-                <p className="flex items-center gap-3 text-base text-muted-foreground">
-                  <span aria-hidden className="h-px w-6 shrink-0 bg-brand" />
-                  Tentang
-                </p>
-                <h2 className="text-3xl leading-[1.15] font-medium tracking-tight text-balance sm:text-4xl">
+              <div className="flex max-w-none flex-col gap-4">
+                <p className="text-base text-muted-foreground">Tentang</p>
+                <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">
                   Apa itu TraceOrbit?
                 </h2>
-                <p className="text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+                <p className="text-pretty leading-relaxed text-muted-foreground">
                   TraceOrbit adalah perusahaan keamanan siber. Kami membangun
                   Phantom-9, ruang kerja agentic AI untuk ekonomi digital. Agent
                   mengumpulkan catatan jaringan, transaksi, lokasi, dan data
@@ -117,7 +114,7 @@ export function About() {
             </Reveal>
 
             <Reveal delay={0.08} className="lg:col-span-5">
-              <div className="flex items-center justify-center border border-border/60 bg-card px-6 py-12 sm:py-16">
+              <div className="flex items-center justify-center py-4">
                 <Logo className="text-2xl sm:text-4xl lg:text-5xl" />
               </div>
             </Reveal>
@@ -129,7 +126,7 @@ export function About() {
 
       <Section
         id="untuk-siapa"
-        className="tr-audience border-t border-border/60"
+        className="tr-audience"
       >
         <Container className="relative z-10">
           <div className="tr-audience-head">

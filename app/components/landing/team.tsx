@@ -339,7 +339,7 @@ export function Team() {
   }
 
   return (
-    <Section id="pembuat" className="border-t border-border/60">
+    <Section id="pembuat">
       <Container className="flex flex-col gap-10">
         <Reveal>
           <SectionHeading

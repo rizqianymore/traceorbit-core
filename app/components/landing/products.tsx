@@ -40,7 +40,7 @@ const products = [
 
 export function Products() {
   return (
-    <Section id="produk" className="border-t border-border/60">
+    <Section id="produk">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading
@@ -50,7 +50,7 @@ export function Products() {
           />
         </Reveal>
 
-        <Stagger className="border-t border-border/60">
+        <Stagger>
           {products.map((product, index) => {
             const Icon = product.icon
             return (

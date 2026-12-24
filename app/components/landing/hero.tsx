@@ -1,3 +1,6 @@
+import { useReducedMotion } from "motion/react"
+import { useEffect, useRef, useState } from "react"
+
 import { Button } from "~/components/ui/button"
 import { Container } from "~/components/landing/container"
 import { FadeIn, Stagger, StaggerItem } from "~/components/landing/motion"
@@ -25,52 +28,132 @@ const metrics = [
   },
 ]
 
+const videoSources = {
+  wide: "/hero/jakarta-1080.mp4",
+  narrow: "/hero/jakarta-720.mp4",
+}
+
+function HeroBackground() {
+  const reduceMotion = useReducedMotion()
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [enabled, setEnabled] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const [source, setSource] = useState(videoSources.wide)
+
+  useEffect(() => {
+    const connection = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string }
+      }
+    ).connection
+
+    if (connection?.saveData) return
+
+    if (
+      connection?.effectiveType &&
+      /(^|-)3g$|2g/.test(connection.effectiveType)
+    )
+      return
+
+    if (
+      typeof navigator.hardwareConcurrency === "number" &&
+      navigator.hardwareConcurrency <= 4
+    )
+      return
+
+    if (window.matchMedia("(max-width: 767px)").matches) return
+
+    setSource(
+      window.innerWidth < 1024 ? videoSources.narrow : videoSources.wide
+    )
+
+    const timer = window.setTimeout(() => setEnabled(true), 600)
+
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    if (!enabled || reduceMotion) return
+
+    const video = videoRef.current
+    if (!video) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          void video.play().catch(() => {})
+        } else {
+          video.pause()
+        }
+      },
+      { threshold: 0.15 }
+    )
+
+    observer.observe(video)
+
+    return () => observer.disconnect()
+  }, [enabled, reduceMotion])
+
+  const showVideo = enabled && !reduceMotion
+
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      <picture>
+        <source
+          type="image/webp"
+          srcSet="/hero/jakarta-poster-640.webp 640w, /hero/jakarta-poster-1024.webp 1024w, /hero/jakarta-poster-1600.webp 1600w, /hero/jakarta-poster.webp 1920w"
+          sizes="100vw"
+        />
+        <img
+          src="/hero/jakarta-poster.jpg"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+        />
+      </picture>
+
+      {showVideo ? (
+        <video
+          ref={videoRef}
+          className={
+            "absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 " +
+            (playing ? "opacity-100" : "opacity-0")
+          }
+          src={source}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          disablePictureInPicture
+          onPlaying={() => setPlaying(true)}
+        />
+      ) : null}
+
+      <div className="absolute inset-0 bg-background/70" />
+      <div className="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-background/70 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-background to-transparent" />
+    </div>
+  )
+}
+
 export function Hero() {
   return (
-    <section
-      id="top"
-      className="tr-grain tr-hero relative isolate overflow-hidden bg-[#101010]"
-    >
-      <div
-        aria-hidden="true"
-        className="tr-hero-backdrop pointer-events-none absolute inset-0 select-none"
-      >
-        <div className="tr-hero-map">
-          <img src="/landing/world-map.svg" alt="" draggable={false} />
-        </div>
+    <section id="top" className="relative isolate overflow-hidden">
+      <HeroBackground />
 
-        <div className="tr-hero-photo">
-          <picture>
-            <source
-              type="image/webp"
-              srcSet="/hero/jakarta-poster-640.webp 640w, /hero/jakarta-poster-1024.webp 1024w, /hero/jakarta-poster-1600.webp 1600w, /hero/jakarta-poster.webp 1920w"
-              sizes="100vw"
-            />
-            <img
-              src="/hero/jakarta-poster.jpg"
-              alt=""
-              className="tr-hero-photo-img"
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-            />
-          </picture>
-        </div>
-
-        <div className="tr-hero-scrim" />
-      </div>
-
-      <Container className="relative z-10 flex flex-col items-center gap-10 pt-[calc(7rem+env(safe-area-inset-top))] pb-10 text-center sm:gap-12 sm:pt-[calc(8rem+env(safe-area-inset-top))] sm:pb-14 lg:pt-[calc(8.5rem+env(safe-area-inset-top))]">
-        <div className="flex w-full flex-col items-center gap-6 sm:gap-7">
-          <FadeIn delay={0.06} className="w-full">
-            <h1 className="font-michroma w-full text-[clamp(1rem,4.5vw,1.5rem)] leading-[1.2] font-medium tracking-normal break-words text-balance text-foreground uppercase sm:text-3xl md:text-4xl lg:text-5xl">
-              <span className="block">Agent bekerja.</span>
-              <span className="block">Manusia memutuskan.</span>
+      <Container className="flex min-h-svh max-w-none flex-col justify-center gap-10 pt-[calc(5rem+env(safe-area-inset-top))] pb-12 sm:gap-14 sm:pt-[calc(6rem+env(safe-area-inset-top))] sm:pb-16">
+        <div className="flex flex-col gap-8">
+          <FadeIn delay={0.06}>
+            <h1 className="font-michroma max-w-4xl text-2xl leading-[1.2] font-medium tracking-normal break-words text-balance uppercase sm:text-3xl md:text-4xl lg:text-5xl">
+              Agent bekerja. Manusia memutuskan.
             </h1>
           </FadeIn>
 
-          <FadeIn delay={0.12} className="w-full">
-            <p className="mx-auto max-w-3xl text-pretty text-base leading-relaxed text-muted-foreground">
+          <FadeIn delay={0.12}>
+            <p className="max-w-3xl text-pretty leading-relaxed text-muted-foreground">
               TraceOrbit membangun Phantom-9, ruang kerja agentic AI untuk
               ekonomi digital. Agent mengumpulkan data, menghubungkan transaksi
               dan entitas, lalu menyusun hipotesis. Manusia menyetujui tindakan
@@ -78,17 +161,15 @@ export function Hero() {
             </p>
           </FadeIn>
 
-          <FadeIn delay={0.18} className="w-full">
-            <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
-              <Button
-                size="lg"
-                nativeButton={false}
-                className="tr-btn w-full sm:w-auto"
-                render={<a href="#kontak" />}
-              >
+          <FadeIn delay={0.18}>
+            <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+              <Button size="lg" render={<a href="#kontak" />}>
                 Coba Live Demo
               </Button>
-              <a href="#platform" className="tr-cta-secondary w-full sm:w-auto">
+              <a
+                href="#platform"
+                className="text-base font-medium hover:text-muted-foreground"
+              >
                 Lihat cara kerjanya
               </a>
             </div>
@@ -97,21 +178,21 @@ export function Hero() {
 
         <Stagger
           onMount
-          delay={0.28}
-          className="grid w-full grid-cols-1 border-t border-l border-border/60 min-[360px]:grid-cols-2 lg:grid-cols-4"
+          delay={0.24}
+          className="grid grid-cols-2 gap-6 sm:gap-8 lg:grid-cols-4"
         >
           {metrics.map((metric) => (
-            <StaggerItem key={metric.label} className="h-full">
-              <dl className="flex h-full flex-col gap-1.5 border-r border-b border-border/60 p-4 text-left sm:p-5">
-                <dt className="text-sm text-muted-foreground">
+            <StaggerItem key={metric.label}>
+              <dl className="flex flex-col gap-1">
+                <dt className="text-base text-muted-foreground">
                   {metric.label}
                 </dt>
-                <dd className="order-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:order-none sm:text-3xl">
+                <dd className="text-xl font-medium tracking-tight sm:text-2xl">
                   {metric.value}
                 </dd>
-                <dd className="order-3 text-sm leading-relaxed text-muted-foreground">
+                <p className="text-base text-muted-foreground">
                   {metric.detail}
-                </dd>
+                </p>
               </dl>
             </StaggerItem>
           ))}

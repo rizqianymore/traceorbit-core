@@ -49,7 +49,7 @@ const impacts = [
 
 export function AgentFlow() {
   return (
-    <Section id="cara-kerja" className="border-t border-border/60">
+    <Section id="cara-kerja">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading
