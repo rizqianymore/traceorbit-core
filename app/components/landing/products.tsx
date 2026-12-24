@@ -1,6 +1,5 @@
 import { LineChart, Lock, Radar, ShieldCheck } from "lucide-react"
 
-import { Card } from "~/components/landing/card"
 import {
   Container,
   Section,
@@ -41,7 +40,7 @@ const products = [
 
 export function Products() {
   return (
-    <Section id="produk">
+    <Section id="produk" className="border-t border-border/60">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading
@@ -51,30 +50,31 @@ export function Products() {
           />
         </Reveal>
 
-        <Stagger className="grid gap-4 sm:grid-cols-2">
-          {products.map((product) => {
+        <Stagger className="border-t border-border/60">
+          {products.map((product, index) => {
             const Icon = product.icon
             return (
               <StaggerItem key={product.name}>
-                <Card className="flex h-full flex-col gap-3 p-5 sm:p-6">
-                  <div className="flex items-start gap-2.5">
+                <article className="grid gap-4 border-b border-border/60 py-8 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.6fr)] md:gap-8">
+                  <span className="text-sm text-muted-foreground tabular-nums">
+                    0{index + 1}
+                  </span>
+                  <div className="flex flex-col gap-2">
                     <Icon
-                      className="mt-0.5 size-5 shrink-0 text-muted-foreground"
+                      className="size-6 shrink-0 text-muted-foreground"
                       strokeWidth={1.5}
                     />
-                    <div className="flex flex-col gap-0.5">
-                      <h3 className="text-lg font-medium tracking-tight">
-                        {product.name}
-                      </h3>
-                      <p className="text-xs text-muted-foreground">
-                        {product.tag}
-                      </p>
-                    </div>
+                    <h3 className="text-lg font-medium tracking-tight sm:text-xl">
+                      {product.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {product.tag}
+                    </p>
                   </div>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
+                  <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
                     {product.description}
                   </p>
-                </Card>
+                </article>
               </StaggerItem>
             )
           })}

@@ -1,6 +1,5 @@
 import { Banknote, LifeBuoy, Shield, Zap } from "lucide-react"
 
-import { Card } from "~/components/landing/card"
 import {
   Container,
   Section,
@@ -45,7 +44,7 @@ const sectors = [
 
 export function Sectors() {
   return (
-    <Section id="sektor">
+    <Section id="sektor" className="border-t border-border/60">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading
@@ -55,38 +54,36 @@ export function Sectors() {
           />
         </Reveal>
 
-        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger className="grid gap-px border border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-4">
           {sectors.map((sector) => {
             const Icon = sector.icon
             return (
-              <StaggerItem key={sector.name}>
-                <Card className="flex h-full flex-col gap-4 p-4">
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <Icon
-                        className="size-5 shrink-0 text-muted-foreground"
-                        strokeWidth={1.5}
-                      />
-                      <h3 className="text-lg font-medium tracking-tight">
-                        {sector.name}
-                      </h3>
-                    </div>
-                    <p className="text-base leading-relaxed text-muted-foreground">
-                      {sector.description}
-                    </p>
+              <StaggerItem key={sector.name} className="h-full">
+                <article className="flex h-full flex-col gap-4 bg-card p-5">
+                  <div className="flex items-center gap-2.5">
+                    <Icon
+                      className="size-5 shrink-0 text-muted-foreground"
+                      strokeWidth={1.5}
+                    />
+                    <h3 className="text-lg font-medium tracking-tight">
+                      {sector.name}
+                    </h3>
                   </div>
+                  <p className="text-base leading-relaxed text-muted-foreground">
+                    {sector.description}
+                  </p>
 
-                  <div className="relative mt-auto aspect-[16/10] w-full overflow-hidden rounded-[1rem] border border-border/60 bg-muted">
+                  <div className="relative mt-auto aspect-[16/10] w-full overflow-hidden border border-border/60 bg-muted">
                     <img
                       src={sector.image}
                       alt={sector.imageAlt}
-                      className="absolute inset-0 h-full w-full object-cover saturate-[0.85]"
+                      className="absolute inset-0 h-full w-full object-cover"
                       loading="lazy"
                       decoding="async"
                     />
-                    <div className="absolute inset-0 bg-background/25" />
+                    <div className="absolute inset-0 bg-background/15" />
                   </div>
-                </Card>
+                </article>
               </StaggerItem>
             )
           })}

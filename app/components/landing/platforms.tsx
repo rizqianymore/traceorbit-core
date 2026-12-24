@@ -1,6 +1,5 @@
 import { BrainCircuit, Globe2, Orbit, ShieldCheck } from "lucide-react"
 
-import { Card } from "~/components/landing/card"
 import {
   Container,
   Section,
@@ -41,7 +40,7 @@ const platforms = [
 
 export function Platforms() {
   return (
-    <Section id="platform">
+    <Section id="platform" className="border-t border-border/60">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading
@@ -51,30 +50,28 @@ export function Platforms() {
           />
         </Reveal>
 
-        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger className="grid gap-px border border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-4">
           {platforms.map((platform) => {
             const Icon = platform.icon
             return (
-              <StaggerItem key={platform.name}>
-                <Card className="flex h-full flex-col gap-3 p-5">
-                  <div className="flex items-start gap-2.5">
-                    <Icon
-                      className="mt-0.5 size-6 shrink-0 text-muted-foreground sm:size-7"
-                      strokeWidth={1.5}
-                    />
-                    <div className="flex flex-col gap-0.5">
-                      <h3 className="text-lg font-medium tracking-tight">
-                        {platform.name}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">
-                        {platform.subtitle}
-                      </p>
-                    </div>
+              <StaggerItem key={platform.name} className="h-full">
+                <article className="flex h-full flex-col gap-4 bg-card p-5 sm:p-6">
+                  <Icon
+                    className="size-6 shrink-0 text-muted-foreground sm:size-7"
+                    strokeWidth={1.5}
+                  />
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-lg font-medium tracking-tight">
+                      {platform.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {platform.subtitle}
+                    </p>
                   </div>
                   <p className="text-base leading-relaxed text-muted-foreground">
                     {platform.description}
                   </p>
-                </Card>
+                </article>
               </StaggerItem>
             )
           })}

@@ -1,4 +1,5 @@
 import { BrainCircuit, Database, ShieldCheck, UserCheck } from "lucide-react"
+import { cn } from "cn"
 
 import { Card } from "~/components/landing/card"
 import {
@@ -48,7 +49,7 @@ const impacts = [
 
 export function AgentFlow() {
   return (
-    <Section id="cara-kerja">
+    <Section id="cara-kerja" className="border-t border-border/60">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading
@@ -58,19 +59,28 @@ export function AgentFlow() {
           />
         </Reveal>
 
-        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {steps.map((step, index) => {
             const Icon = step.icon
+            const isDecision = step.agent === "Manusia"
 
             return (
-              <StaggerItem key={step.title}>
-                <Card className="flex h-full flex-col gap-4 p-5 sm:p-6">
+              <StaggerItem key={step.title} className="h-full">
+                <Card
+                  className={cn(
+                    "tr-flow-step relative flex h-full flex-col gap-5 bg-card p-5 sm:p-6",
+                    isDecision && "border-brand/60 bg-[#1b1b1a]"
+                  )}
+                >
                   <div className="flex items-center justify-between gap-3">
                     <Icon
-                      className="size-6 shrink-0 text-muted-foreground sm:size-7"
+                      className={cn(
+                        "size-6 shrink-0 sm:size-7",
+                        isDecision ? "text-brand" : "text-muted-foreground"
+                      )}
                       strokeWidth={1.5}
                     />
-                    <span className="text-xs tabular-nums text-muted-foreground">
+                    <span className="text-sm text-muted-foreground tabular-nums">
                       0{index + 1}
                     </span>
                   </div>
@@ -78,7 +88,14 @@ export function AgentFlow() {
                     <h3 className="text-lg font-medium tracking-tight">
                       {step.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground">
+                    <p
+                      className={cn(
+                        "text-sm",
+                        isDecision
+                          ? "font-medium text-brand"
+                          : "text-muted-foreground"
+                      )}
+                    >
                       {step.agent}
                     </p>
                   </div>
@@ -92,10 +109,10 @@ export function AgentFlow() {
         </Stagger>
 
         <Reveal delay={0.08}>
-          <Card className="grid gap-6 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
+          <Card className="grid gap-6 bg-card p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
             {impacts.map((impact) => (
               <div key={impact.label} className="flex flex-col gap-1">
-                <p className="text-2xl font-medium tracking-tight tabular-nums">
+                <p className="text-2xl font-semibold tracking-tight tabular-nums">
                   {impact.value}
                 </p>
                 <p className="text-sm text-muted-foreground">{impact.label}</p>

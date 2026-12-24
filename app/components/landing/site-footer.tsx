@@ -29,7 +29,7 @@ export function SiteFooter() {
       <Container className="flex flex-col gap-12">
         <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
           <Reveal className="flex max-w-md flex-col gap-4">
-            <a href="#top" aria-label="TraceOrbit">
+            <a href="#top" aria-label="TraceOrbit" className="self-start">
               <Logo className="text-2xl" />
             </a>
             <p className="text-base leading-relaxed text-muted-foreground">
@@ -38,7 +38,7 @@ export function SiteFooter() {
             </p>
             <a
               href="#kontak"
-              className="text-base font-medium underline-offset-4 hover:underline"
+              className="self-start text-base font-medium underline-offset-4 hover:underline"
             >
               Hubungi kami
             </a>
@@ -49,7 +49,10 @@ export function SiteFooter() {
               {footerGroups.map((group) => (
                 <div key={group.title} className="flex flex-col gap-4">
                   <p className="text-sm text-muted-foreground">{group.title}</p>
-                  <nav className="flex flex-col gap-3">
+                  <nav
+                    aria-label={group.title}
+                    className="flex flex-col gap-3"
+                  >
                     {group.links.map((link) => (
                       <a
                         key={link.href}

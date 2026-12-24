@@ -8,7 +8,6 @@ import {
   UserCheck,
 } from "lucide-react"
 
-import { Card } from "~/components/landing/card"
 import {
   Container,
   Section,
@@ -93,7 +92,7 @@ const impacts = [
 
 export function AgentArchitecture() {
   return (
-    <Section id="arsitektur">
+    <Section id="arsitektur" className="border-t border-border/60">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading
@@ -103,19 +102,19 @@ export function AgentArchitecture() {
           />
         </Reveal>
 
-        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="grid gap-px border border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-3">
           {layers.map((layer, index) => {
             const Icon = layer.icon
 
             return (
-              <StaggerItem key={layer.title}>
-                <Card className="flex h-full flex-col gap-4 p-5 sm:p-6">
+              <StaggerItem key={layer.title} className="h-full">
+                <article className="flex h-full flex-col gap-4 bg-card p-5 sm:p-6">
                   <div className="flex items-center justify-between gap-3">
                     <Icon
                       className="size-6 shrink-0 text-muted-foreground sm:size-7"
                       strokeWidth={1.5}
                     />
-                    <span className="text-xs tabular-nums text-muted-foreground">
+                    <span className="text-xs text-muted-foreground tabular-nums">
                       0{index + 1}
                     </span>
                   </div>
@@ -130,21 +129,21 @@ export function AgentArchitecture() {
                   <p className="text-base leading-relaxed text-muted-foreground">
                     {layer.description}
                   </p>
-                </Card>
+                </article>
               </StaggerItem>
             )
           })}
         </Stagger>
 
         <Reveal delay={0.08}>
-          <Card className="flex flex-col gap-6 p-5 sm:p-6">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col gap-6 border border-border/60 bg-card p-5 sm:p-6 lg:p-8">
+            <div className="flex items-start gap-3">
               <ShieldCheck
-                className="size-6 shrink-0 text-muted-foreground sm:size-7"
+                className="mt-0.5 size-6 shrink-0 text-muted-foreground sm:size-7"
                 strokeWidth={1.5}
               />
               <div className="flex flex-col gap-1">
-                <h3 className="text-lg font-medium tracking-tight">
+                <h3 className="text-lg font-medium tracking-tight sm:text-xl">
                   Kepercayaan & kontrol manusia
                 </h3>
                 <p className="text-sm text-muted-foreground">
@@ -153,9 +152,12 @@ export function AgentArchitecture() {
               </div>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
               {controls.map((control) => (
-                <div key={control.title} className="flex flex-col gap-1">
+                <div
+                  key={control.title}
+                  className="flex flex-col gap-1 border-t border-border/60 pt-4"
+                >
                   <p className="text-sm font-medium">{control.title}</p>
                   <p className="text-sm leading-relaxed text-muted-foreground">
                     {control.description}
@@ -167,7 +169,7 @@ export function AgentArchitecture() {
             <div className="grid gap-4 border-t border-border/60 pt-6 sm:grid-cols-2 lg:grid-cols-4">
               {impacts.map((impact) => (
                 <div key={impact.label} className="flex flex-col gap-1">
-                  <p className="text-2xl font-medium tracking-tight tabular-nums">
+                  <p className="text-2xl font-semibold tracking-tight tabular-nums">
                     {impact.value}
                   </p>
                   <p className="text-sm text-muted-foreground">
@@ -181,7 +183,7 @@ export function AgentArchitecture() {
               Ilustrasi simulasi untuk demo. Angka aktual mengikuti data dan
               kebijakan setiap organisasi.
             </p>
-          </Card>
+          </div>
         </Reveal>
       </Container>
     </Section>

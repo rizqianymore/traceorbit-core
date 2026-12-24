@@ -10,7 +10,7 @@ export function Container({
   return (
     <div
       className={cn(
-        "mx-auto w-full px-5 sm:px-8 lg:px-12 2xl:px-16",
+        "mx-auto w-full max-w-[80rem] px-5 sm:px-8 lg:px-12 2xl:px-16",
         className
       )}
     >
@@ -34,8 +34,8 @@ export function Section({
     <section
       id={id}
       className={cn(
-        "py-14 sm:py-20",
-        size === "compact" && "py-10 sm:py-14",
+        "py-16 sm:py-24",
+        size === "compact" && "py-12 sm:py-16",
         className
       )}
     >
@@ -58,13 +58,16 @@ export function SectionHeading({
   return (
     <div className={cn("flex max-w-3xl flex-col gap-4", className)}>
       {eyebrow ? (
-        <p className="text-base text-muted-foreground">{eyebrow}</p>
+        <p className="flex items-center gap-3 text-base text-muted-foreground">
+          <span aria-hidden className="h-px w-6 shrink-0 bg-brand" />
+          {eyebrow}
+        </p>
       ) : null}
-      <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+      <h2 className="text-3xl leading-[1.15] font-medium tracking-tight text-balance sm:text-4xl">
         {title}
       </h2>
       {description ? (
-        <p className="max-w-2xl text-pretty leading-relaxed text-muted-foreground">
+        <p className="max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground">
           {description}
         </p>
       ) : null}

@@ -5,23 +5,23 @@ import { Card } from "~/components/landing/card"
 import { Container, Section } from "~/components/landing/container"
 import { Reveal } from "~/components/landing/motion"
 
-const inputClass =
-  "w-full rounded-sm border border-border/60 bg-transparent px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground/60 focus:border-foreground/40 focus:outline-none"
-
 export function CallToAction() {
   const [sent, setSent] = useState(false)
 
   return (
-    <Section id="kontak">
+    <Section id="kontak" className="border-t border-border/60">
       <Container>
         <Reveal>
-          <Card className="grid gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10">
+          <Card className="grid gap-8 bg-card p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10">
             <div className="flex flex-col gap-4">
-              <p className="text-base text-muted-foreground">Kontak</p>
-              <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+              <p className="flex items-center gap-3 text-base text-muted-foreground">
+                <span aria-hidden className="h-px w-6 shrink-0 bg-brand" />
+                Kontak
+              </p>
+              <h2 className="text-3xl leading-[1.15] font-medium tracking-tight text-balance sm:text-4xl">
                 Ubah data yang berserakan menjadi keputusan cepat.
               </h2>
-              <p className="leading-relaxed text-muted-foreground">
+              <p className="text-base leading-relaxed text-muted-foreground">
                 Ceritakan kebutuhan tim Anda. Kami akan menunjukkan bagaimana
                 agent Phantom-9 memetakan transaksi dan menyusun rekomendasi,
                 sementara tim Anda memegang keputusan akhir.
@@ -39,7 +39,7 @@ export function CallToAction() {
               <label className="flex flex-col gap-1.5 text-base">
                 <span className="text-muted-foreground">Nama</span>
                 <input
-                  className={inputClass}
+                  className="tr-input"
                   type="text"
                   name="nama"
                   placeholder="Nama lengkap"
@@ -51,7 +51,7 @@ export function CallToAction() {
               <label className="flex flex-col gap-1.5 text-base">
                 <span className="text-muted-foreground">Email</span>
                 <input
-                  className={inputClass}
+                  className="tr-input"
                   type="email"
                   name="email"
                   placeholder="nama@organisasi.id"
@@ -63,7 +63,7 @@ export function CallToAction() {
               <label className="flex flex-col gap-1.5 text-base">
                 <span className="text-muted-foreground">Pesan</span>
                 <textarea
-                  className={`${inputClass} min-h-28 resize-none`}
+                  className="tr-input min-h-28 resize-none"
                   name="pesan"
                   placeholder="Apa yang ingin Anda selesaikan?"
                   required
@@ -71,7 +71,7 @@ export function CallToAction() {
               </label>
 
               <div className="flex flex-col gap-3">
-                <Button type="submit" size="lg" className="self-start">
+                <Button type="submit" size="lg" className="tr-btn self-start">
                   Kirim pesan
                 </Button>
                 <p

@@ -4,7 +4,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "~/components/ui/accordion"
-import { Card } from "~/components/landing/card"
 import {
   Container,
   Section,
@@ -53,7 +52,7 @@ const faqs = [
 
 export function Faq() {
   return (
-    <Section id="faq">
+    <Section id="faq" className="border-t border-border/60">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading
@@ -63,24 +62,20 @@ export function Faq() {
         </Reveal>
 
         <Reveal delay={0.08} className="w-full">
-          <Card className="px-5 py-2 sm:px-6">
+          <div className="border-y border-border/60">
             <Accordion defaultValue={["item-1"]}>
               {faqs.map((faq) => (
-                <AccordionItem
-                  key={faq.value}
-                  value={faq.value}
-                  className="py-2"
-                >
-                  <AccordionTrigger className="py-2 text-left text-lg font-medium hover:no-underline">
+                <AccordionItem key={faq.value} value={faq.value}>
+                  <AccordionTrigger className="py-5 text-left text-base font-medium hover:no-underline sm:text-lg">
                     {faq.question}
                   </AccordionTrigger>
-                  <AccordionContent className="pb-4 leading-relaxed text-muted-foreground">
+                  <AccordionContent className="pb-5 text-base leading-relaxed text-muted-foreground">
                     {faq.answer}
                   </AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
-          </Card>
+          </div>
         </Reveal>
       </Container>
     </Section>

@@ -1,6 +1,5 @@
 import { Database, Network, ShieldCheck } from "lucide-react"
 
-import { Card } from "~/components/landing/card"
 import {
   Container,
   Section,
@@ -31,7 +30,7 @@ const capabilities = [
 
 export function Capabilities() {
   return (
-    <Section id="kapabilitas">
+    <Section id="kapabilitas" className="border-t border-border/60">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading
@@ -41,64 +40,58 @@ export function Capabilities() {
           />
         </Reveal>
 
-        {}
-        <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-12">
+        <Stagger className="grid gap-px border border-border/60 bg-border/60 md:grid-cols-3">
           {capabilities.map((capability) => {
             const Icon = capability.icon
             return (
-              <StaggerItem
-                key={capability.title}
-                className="md:col-span-1 lg:col-span-3"
-              >
-                <Card className="flex h-full flex-col gap-4 p-5 sm:p-6">
+              <StaggerItem key={capability.title} className="h-full">
+                <article className="flex h-full flex-col gap-4 bg-card p-6 sm:p-8">
                   <div className="flex items-center gap-3">
                     <Icon
                       className="size-6 shrink-0 text-muted-foreground sm:size-7"
                       strokeWidth={1.5}
                     />
-                    <h3 className="text-lg font-medium tracking-tight">
+                    <h3 className="text-lg font-medium tracking-tight sm:text-xl">
                       {capability.title}
                     </h3>
                   </div>
                   <p className="text-base leading-relaxed text-muted-foreground">
                     {capability.description}
                   </p>
-                </Card>
+                </article>
               </StaggerItem>
             )
           })}
+        </Stagger>
 
-          <StaggerItem className="md:col-span-1 lg:col-span-3 lg:row-span-2">
-            <Card className="h-full overflow-hidden rounded-[1rem]">
-              <div className="relative h-full min-h-64 w-full bg-muted">
-                <picture>
-                  <source
-                    type="image/webp"
-                    srcSet="/capabilities/control-room-portrait-600.webp 600w, /capabilities/control-room-portrait-800.webp 800w, /capabilities/control-room-portrait-1000.webp 1000w"
-                    sizes="(max-width: 767px) 100vw, (max-width: 1023px) 33vw, 25vw"
-                  />
-                  <img
-                    src="/capabilities/control-room-portrait.jpg"
-                    alt="Seorang analis keamanan di ruang kendali dengan bendera Indonesia di latar belakang"
-                    className="absolute inset-0 size-full object-cover object-center"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
-                <div className="pointer-events-none absolute inset-0 bg-background/10" />
-              </div>
-            </Card>
-          </StaggerItem>
+        <Reveal delay={0.08}>
+          <div className="grid gap-4 lg:grid-cols-12">
+            <div className="relative aspect-[4/3] w-full overflow-hidden border border-border/60 bg-muted lg:col-span-4 lg:aspect-auto lg:min-h-80">
+              <picture>
+                <source
+                  type="image/webp"
+                  srcSet="/capabilities/control-room-portrait-600.webp 600w, /capabilities/control-room-portrait-800.webp 800w, /capabilities/control-room-portrait-1000.webp 1000w"
+                  sizes="(max-width: 1023px) 100vw, 33vw"
+                />
+                <img
+                  src="/capabilities/control-room-portrait.jpg"
+                  alt="Seorang analis keamanan di ruang kendali dengan bendera Indonesia di latar belakang"
+                  className="absolute inset-0 size-full object-cover object-center"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <div className="pointer-events-none absolute inset-0 bg-background/10" />
+            </div>
 
-          <StaggerItem className="md:col-span-2 lg:col-span-9">
-            <Card className="flex h-full flex-col justify-between gap-8 p-6 sm:p-8">
-              <p className="max-w-3xl text-xl leading-snug font-medium tracking-tight text-balance sm:text-2xl">
+            <div className="flex flex-col justify-between gap-8 border border-border/60 bg-card p-6 sm:p-8 lg:col-span-8">
+              <p className="max-w-3xl text-xl leading-snug font-medium tracking-tight text-balance sm:text-2xl lg:text-3xl">
                 “Saat krisis keamanan, masalah terbesarnya bukan kurang data —
                 tapi lambatnya menghubungkan data.”
               </p>
 
               <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <p className="max-w-2xl text-pretty leading-relaxed text-muted-foreground">
+                <p className="max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground">
                   Data yang menumpuk tanpa hubungan hanya menambah kebisingan.
                   Phantom-9 menyatukan catatan jaringan, lokasi, dan jejak
                   transaksi ke dalam satu peta yang bisa dibaca. Agent menyusun
@@ -108,15 +101,15 @@ export function Capabilities() {
 
                 <div className="flex shrink-0 flex-col gap-1 sm:text-right">
                   <p className="text-base font-medium">Phantom-9</p>
-                  <p className="text-base text-muted-foreground">
+                  <p className="max-w-xs text-sm text-muted-foreground">
                     Ruang kendali dari TraceOrbit untuk keputusan yang tidak
                     bisa menunggu.
                   </p>
                 </div>
               </div>
-            </Card>
-          </StaggerItem>
-        </Stagger>
+            </div>
+          </div>
+        </Reveal>
       </Container>
     </Section>
   )

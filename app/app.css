@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./styles/overrides.css";
+@import "./styles/landing.css";
 
 /*
  * Hanya subset Latin yang dibutuhkan halaman ini.

@@ -9,15 +9,13 @@ import {
   Zap,
 } from "lucide-react"
 
+import { AudienceGlobe } from "~/components/landing/audience-globe"
 import { Card } from "~/components/landing/card"
-import {
-  Container,
-  Section,
-  SectionHeading,
-} from "~/components/landing/container"
+import { Container, Section } from "~/components/landing/container"
 import { Logo } from "~/components/landing/logo"
 import { useMarqueeVisibility } from "~/components/landing/marquee"
-import { Reveal, Stagger, StaggerItem } from "~/components/landing/motion"
+import { Reveal } from "~/components/landing/motion"
+import { Team } from "~/components/landing/team"
 
 const audiences = [
   {
@@ -86,28 +84,24 @@ const audiences = [
   },
 ]
 
-const founders = [
-  { name: "Raka Rizqi", role: "Web developer", image: "/founders/1.webp" },
-  { name: "Josua Fransisco", role: "Idea Designer", image: "/founders/2.webp" },
-  { name: "Nama", role: "Peran", image: "/founders/3.webp" },
-  { name: "Nama", role: "Peran", image: "/founders/4.webp" },
-]
-
 export function About() {
   const { ref: marqueeRef, visible: marqueeVisible } = useMarqueeVisibility()
 
   return (
     <>
-      <Section id="tentang">
+      <Section id="tentang" className="border-t border-border/60">
         <Container>
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
             <Reveal className="lg:col-span-7">
               <div className="flex max-w-3xl flex-col gap-4">
-                <p className="text-base text-muted-foreground">Tentang</p>
-                <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+                <p className="flex items-center gap-3 text-base text-muted-foreground">
+                  <span aria-hidden className="h-px w-6 shrink-0 bg-brand" />
+                  Tentang
+                </p>
+                <h2 className="text-3xl leading-[1.15] font-medium tracking-tight text-balance sm:text-4xl">
                   Apa itu TraceOrbit?
                 </h2>
-                <p className="text-pretty leading-relaxed text-muted-foreground">
+                <p className="text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
                   TraceOrbit adalah perusahaan keamanan siber. Kami membangun
                   Phantom-9, ruang kerja agentic AI untuk ekonomi digital. Agent
                   mengumpulkan catatan jaringan, transaksi, lokasi, dan data
@@ -122,9 +116,8 @@ export function About() {
               </div>
             </Reveal>
 
-            { }
             <Reveal delay={0.08} className="lg:col-span-5">
-              <div className="flex items-center justify-center py-4">
+              <div className="flex items-center justify-center border border-border/60 bg-card px-6 py-12 sm:py-16">
                 <Logo className="text-2xl sm:text-4xl lg:text-5xl" />
               </div>
             </Reveal>
@@ -132,61 +125,35 @@ export function About() {
         </Container>
       </Section>
 
-      <Section id="pembuat">
-        <Container className="flex flex-col gap-10">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Pembuat"
-              title="Tim di balik TraceOrbit."
-              description="Tim kecil yang merancang, membangun, dan menguji prototipe ini."
-            />
-          </Reveal>
+      <Team />
 
-          <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {founders.map((founder) => (
-              <StaggerItem key={founder.image}>
-                <figure className="flex min-w-0 flex-col gap-2.5">
-                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[1rem] border border-border/60 bg-muted">
-                    <img
-                      src={founder.image}
-                      alt=""
-                      className="absolute inset-0 size-full object-cover object-top"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <figcaption className="flex min-w-0 flex-col gap-0.5">
-                    <span className="truncate text-base font-medium">
-                      {founder.name}
-                    </span>
-                    <span className="truncate text-sm text-muted-foreground">
-                      {founder.role}
-                    </span>
-                  </figcaption>
-                </figure>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </Container>
-      </Section>
+      <Section
+        id="untuk-siapa"
+        className="tr-audience border-t border-border/60"
+      >
+        <Container className="relative z-10">
+          <div className="tr-audience-head">
+            <Reveal>
+              <div className="flex max-w-2xl flex-col gap-3">
+                <p className="flex items-center gap-3 text-base text-muted-foreground">
+                  <span aria-hidden className="h-px w-6 shrink-0 bg-brand" />
+                  Untuk siapa
+                </p>
+                <h2 className="text-3xl leading-[1.15] font-medium tracking-tight text-balance sm:text-4xl">
+                  Dipakai lintas instansi, dari pemerintah sampai swasta.
+                </h2>
+                <p className="text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+                  Setiap organisasi punya data, risiko, dan aturan yang berbeda.
+                  Phantom-9 menyesuaikan diri tanpa memperlambat analisis.
+                </p>
+              </div>
+            </Reveal>
 
-      <Section id="untuk-siapa">
-        <Container>
-          <Reveal>
-            <div className="flex max-w-2xl flex-col gap-3">
-              <p className="text-base text-muted-foreground">Untuk siapa</p>
-              <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">
-                Dipakai lintas instansi, dari pemerintah sampai swasta.
-              </h2>
-              <p className="text-pretty leading-relaxed text-muted-foreground">
-                Setiap organisasi punya data, risiko, dan aturan yang berbeda.
-                Phantom-9 menyesuaikan diri tanpa memperlambat analisis.
-              </p>
-            </div>
-          </Reveal>
+            <AudienceGlobe />
+          </div>
         </Container>
 
-        <Reveal delay={0.08} className="mt-10">
+        <Reveal delay={0.08} className="relative z-10 mt-10 sm:mt-14">
           <div
             ref={marqueeRef}
             className={`marquee${marqueeVisible ? "" : " marquee-paused"}`}
@@ -204,7 +171,7 @@ export function About() {
                     return (
                       <Card
                         key={audience.title}
-                        className="flex w-[19rem] shrink-0 flex-col gap-5 p-4 sm:w-[22rem] sm:p-5"
+                        className="flex w-[19rem] shrink-0 flex-col gap-5 bg-card p-4 sm:w-[22rem] sm:p-5"
                       >
                         <div className="flex flex-1 flex-col justify-between gap-4 px-1 pt-1 sm:px-2 sm:pt-2">
                           <div className="flex items-center gap-3">
@@ -221,7 +188,7 @@ export function About() {
                           </p>
                         </div>
 
-                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1rem] border border-border/60 bg-muted">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-border/60 bg-muted">
                           <img
                             src={audience.image}
                             alt={audience.imageAlt}
@@ -230,7 +197,7 @@ export function About() {
                             decoding="async"
                             draggable={false}
                           />
-                          <div className="absolute inset-0 bg-background/30" />
+                          <div className="absolute inset-0 bg-background/20" />
                         </div>
                       </Card>
                     )

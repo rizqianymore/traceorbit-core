@@ -1,0 +1,865 @@
+﻿/*
+ * Landing page editorial theme.
+ * Scoped to .tr-landing so dashboard routes keep their own tokens.
+ */
+
+.tr-landing {
+  --background: #101010;
+  --foreground: #f4f4ef;
+  --card: #171717;
+  --card-foreground: #f4f4ef;
+  --popover: #171717;
+  --popover-foreground: #f4f4ef;
+  --primary: #f4f4ef;
+  --primary-foreground: #101010;
+  --secondary: #1b1b1a;
+  --secondary-foreground: #f4f4ef;
+  --muted: #1d1d1c;
+  --muted-foreground: #a6a69d;
+  --accent: #222221;
+  --accent-foreground: #f4f4ef;
+  --border: rgba(244, 244, 239, 0.14);
+  --input: rgba(244, 244, 239, 0.18);
+  --ring: #7cc4ff;
+  --brand: #7cc4ff;
+  --radius: 0rem;
+
+  position: relative;
+  isolation: isolate;
+  background-color: #101010;
+  color: #f4f4ef;
+  overflow-x: clip;
+}
+
+.tr-landing ::selection {
+  background: #f4f4ef;
+  color: #101010;
+}
+
+.tr-landing :focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+/* Header: dark strip with a hairline bottom border at every scroll position. */
+.tr-landing .site-header {
+  background-color: rgba(16, 16, 16, 0.88);
+  border-bottom-color: rgba(244, 244, 239, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.tr-landing .site-header[data-scrolled="true"] {
+  background-color: rgba(16, 16, 16, 0.96);
+  border-bottom-color: rgba(244, 244, 239, 0.18);
+}
+
+/* Hero grain: subtle film noise over charcoal, never intercepts pointer. */
+.tr-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opaque='false'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/*
+ * Hero composition, back to front:
+ * charcoal section -> single world map -> Jakarta photo -> scrim -> content.
+ * All backdrop layers stay out of the pointer and accessibility trees.
+ */
+.tr-hero-backdrop {
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* One accurate world map, wider than the hero so both side strips show land. */
+.tr-hero-map {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 128%;
+  transform: translate(-50%, -46%);
+  opacity: 0.24;
+  pointer-events: none;
+  user-select: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+}
+
+.tr-hero-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* Jakarta poster sits on top of the map and fades softly into the charcoal. */
+.tr-hero-photo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 82%;
+  height: 80%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      black 13%,
+      black 87%,
+      transparent 100%
+    ),
+    linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      black 13%,
+      black 87%,
+      transparent 100%
+    ),
+    linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
+  -webkit-mask-composite: source-in;
+}
+
+.tr-hero-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 52%;
+  filter: grayscale(1) contrast(1.05) brightness(0.82);
+}
+
+/* Scrim: keeps copy readable while letting Jakarta streets show through. */
+.tr-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 60% 44% at 50% 36%,
+      rgba(16, 16, 16, 0.58) 0%,
+      rgba(16, 16, 16, 0.26) 58%,
+      rgba(16, 16, 16, 0) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(16, 16, 16, 0.5) 0%,
+      rgba(16, 16, 16, 0.18) 24%,
+      rgba(16, 16, 16, 0.3) 52%,
+      rgba(16, 16, 16, 0.78) 80%,
+      #101010 100%
+    ),
+    linear-gradient(
+      to right,
+      #101010 0%,
+      rgba(16, 16, 16, 0.55) 7%,
+      rgba(16, 16, 16, 0) 18%,
+      rgba(16, 16, 16, 0) 82%,
+      rgba(16, 16, 16, 0.55) 93%,
+      #101010 100%
+    );
+}
+
+.tr-hero-title {
+  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Landing buttons keep the sharp editorial radius over the global overrides. */
+.tr-landing [data-slot="button"].tr-btn {
+  height: 3rem;
+  padding-inline: 1.5rem;
+  border-radius: 0;
+  font-size: 0.9375rem;
+}
+
+.tr-landing [data-slot="button"].tr-btn-sm {
+  height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 0;
+  font-size: 0.9375rem;
+}
+
+.tr-cta-secondary {
+  display: inline-flex;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(244, 244, 239, 0.2);
+  padding-inline: 1.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #f4f4ef;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.tr-cta-secondary:hover {
+  border-color: rgba(244, 244, 239, 0.5);
+  background-color: rgba(244, 244, 239, 0.05);
+}
+
+/* Horizontal agent flow connector on desktop. */
+@media (min-width: 1024px) {
+  .tr-flow-step:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 1.65rem;
+    right: -1.5rem;
+    width: 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+    line-height: 1;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+}
+
+/* FAQ accordion keeps visible hairlines inside the landing theme. */
+.tr-landing [data-slot="accordion-item"]:not(:last-child) {
+  border-bottom: 1px solid rgba(244, 244, 239, 0.14);
+}
+
+.tr-input {
+  width: 100%;
+  border: 1px solid rgba(244, 244, 239, 0.18);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.7rem 0.8rem;
+  font-size: 0.9375rem;
+  color: #f4f4ef;
+  transition: border-color 150ms ease;
+}
+
+.tr-input::placeholder {
+  color: rgba(244, 244, 239, 0.4);
+}
+
+.tr-input:focus {
+  border-color: rgba(244, 244, 239, 0.6);
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  .tr-hero-map {
+    width: 190%;
+    opacity: 0.1;
+    transform: translate(-50%, -42%);
+  }
+
+  .tr-hero-photo {
+    width: 100%;
+    height: 78%;
+  }
+
+  .tr-hero-photo-img {
+    object-position: 55% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-landing *,
+  .tr-landing *::before,
+  .tr-landing *::after {
+    scroll-behavior: auto;
+  }
+}
+
+/* Team: one active card on desktop, accordion on tablet and mobile. */
+.tr-team-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tr-team-card {
+  --team-frame: #1d1d1b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem;
+  border-color: rgba(244, 244, 239, 0.12);
+  background-color: #141413;
+  color: #f4f4ef;
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease;
+}
+
+.tr-team-card.is-active {
+  --team-frame: #242422;
+  border-color: rgba(244, 244, 239, 0.24);
+  background-color: #1c1c1a;
+}
+
+.tr-team-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+}
+
+.tr-team-title {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.tr-team-name {
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #f4f4ef;
+  overflow-wrap: anywhere;
+}
+
+.tr-team-role {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.tr-team-meta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.1rem;
+  color: var(--muted-foreground);
+}
+
+.tr-team-index {
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(166, 166, 157, 0.72);
+}
+
+.tr-team-toggle {
+  position: relative;
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.tr-team-toggle::before,
+.tr-team-toggle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tr-team-toggle::after {
+  transform: rotate(90deg);
+}
+
+.tr-team-card.is-active .tr-team-toggle::after {
+  transform: rotate(0deg);
+}
+
+.tr-team-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tr-team-card.is-active .tr-team-panel {
+  grid-template-rows: 1fr;
+}
+
+.tr-team-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tr-team-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding: 0 0.5rem 0.25rem;
+}
+
+.tr-team-slot {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.tr-team-slot[data-slot="2"] {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - 0.375rem);
+}
+
+.tr-team-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background-color: var(--team-frame);
+  background-image: radial-gradient(
+    circle at 50% 38%,
+    rgba(244, 244, 239, 0.05),
+    transparent 62%
+  );
+  box-shadow:
+    0 0 0 1px rgba(244, 244, 239, 0.1),
+    0 16px 34px rgba(0, 0, 0, 0.38);
+  user-select: none;
+  transition:
+    background-color 300ms ease,
+    box-shadow 240ms ease;
+}
+
+.tr-team-slot.is-hovered .tr-team-frame {
+  box-shadow:
+    0 0 0 1px rgba(244, 244, 239, 0.18),
+    0 26px 48px rgba(0, 0, 0, 0.55);
+}
+
+.tr-team-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 50%;
+  -webkit-user-drag: none;
+}
+
+.tr-team-fallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  color: rgba(244, 244, 239, 0.72);
+}
+
+.tr-team-photo-lift {
+  transform-origin: 50% 60%;
+  will-change: transform;
+}
+
+.tr-team-photo-shift {
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .tr-team-card {
+    padding: 1.25rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .tr-team-stage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding-inline: 0.75rem;
+  }
+
+  .tr-team-slot[data-slot="2"] {
+    grid-column: auto;
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tr-team-list {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0.75rem;
+    min-height: clamp(21.5rem, 31vw, 24.75rem);
+  }
+
+  .tr-team-card {
+    flex: 0 0 auto;
+    width: calc((100% - 2.25rem) * 0.18);
+    padding: 1.25rem;
+    transition:
+      width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 300ms ease,
+      border-color 300ms ease;
+  }
+
+  .tr-team-card.is-active {
+    width: calc((100% - 2.25rem) * 0.46);
+  }
+
+  .tr-team-toggle {
+    display: none;
+  }
+
+  .tr-team-panel {
+    flex: 1 1 auto;
+    grid-template-rows: auto;
+    transition: none;
+  }
+
+  .tr-team-panel-inner {
+    overflow: visible;
+  }
+
+  .tr-team-card.is-wide .tr-team-panel-inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .tr-team-card.is-wide .tr-team-stage {
+    margin-top: 0;
+  }
+
+  .tr-team-stage {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    justify-items: center;
+    gap: 0;
+    margin-top: 1.5rem;
+    padding: 0;
+  }
+
+  .tr-team-slot {
+    grid-area: 1 / 1;
+    width: 94%;
+    transform: translateX(var(--slot-x, 0%))
+      translateY(var(--slot-y, 0px)) rotate(var(--slot-r, 0deg))
+      scale(var(--slot-s, 1));
+    transform-origin: 50% 78%;
+    transition:
+      width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: var(--slot-z, 1);
+  }
+
+  .tr-team-slot[data-slot="2"] {
+    grid-column: 1;
+    width: 94%;
+  }
+
+  .tr-team-slot.is-hovered {
+    z-index: 6;
+  }
+
+  .tr-team-card.is-compact .tr-team-slot {
+    pointer-events: none;
+  }
+
+  .tr-team-card.is-compact .tr-team-slot[data-slot="0"] {
+    --slot-x: -2%;
+    --slot-y: 0px;
+    --slot-r: -2deg;
+    --slot-z: 3;
+    --slot-s: 1;
+  }
+
+  .tr-team-card.is-compact .tr-team-slot[data-slot="1"] {
+    --slot-x: 4%;
+    --slot-y: -4px;
+    --slot-r: 4deg;
+    --slot-z: 2;
+    --slot-s: 0.98;
+  }
+
+  .tr-team-card.is-compact .tr-team-slot[data-slot="2"] {
+    --slot-x: -5%;
+    --slot-y: 4px;
+    --slot-r: -5deg;
+    --slot-z: 1;
+    --slot-s: 0.96;
+  }
+
+  .tr-team-card.is-active .tr-team-slot {
+    width: 35%;
+  }
+
+  .tr-team-card.is-active .tr-team-slot[data-slot="0"] {
+    --slot-x: -92%;
+    --slot-y: 4px;
+    --slot-r: -3deg;
+    --slot-z: 1;
+    --slot-s: 1;
+  }
+
+  .tr-team-card.is-active .tr-team-slot[data-slot="1"] {
+    --slot-x: 0%;
+    --slot-y: -4px;
+    --slot-r: 0.5deg;
+    --slot-z: 2;
+    --slot-s: 1;
+  }
+
+  .tr-team-card.is-active .tr-team-slot[data-slot="2"] {
+    --slot-x: 92%;
+    --slot-y: 6px;
+    --slot-r: 3deg;
+    --slot-z: 1;
+    --slot-s: 1;
+  }
+}
+
+@media (min-width: 1280px) {
+  .tr-team-name {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-team-card,
+  .tr-team-panel,
+  .tr-team-slot,
+  .tr-team-toggle::before,
+  .tr-team-toggle::after,
+  .tr-team-frame {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* Global post-hero backdrop: one rotating folds group on the left. */
+.tr-posthero-stage {
+  position: relative;
+}
+
+.tr-posthero-bg {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100svh;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tr-posthero-stage-content {
+  position: relative;
+  z-index: 1;
+  margin-top: -100svh;
+}
+
+.tr-posthero-folds {
+  position: absolute;
+  inset: 0;
+}
+
+.tr-folds-place {
+  position: absolute;
+  top: 50%;
+  left: -15vw;
+  width: clamp(20rem, 58vw, 46rem);
+  aspect-ratio: 1;
+  /* Slight vertical squash gives the layered bands a shallow 3/4 view. */
+  transform: translateY(-50%) scaleY(0.94);
+  /* Static fade on the right so rings merge into the charcoal behind the copy. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 52%,
+    rgba(0, 0, 0, 0.72) 72%,
+    transparent 94%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 52%,
+    rgba(0, 0, 0, 0.72) 72%,
+    transparent 94%
+  );
+}
+
+/* Static top-left key light shared by all rings; only the ribbons rotate. */
+.tr-folds-place::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 34% 30%,
+      rgba(240, 240, 235, 0.08) 0%,
+      rgba(240, 240, 235, 0.03) 34%,
+      rgba(240, 240, 235, 0) 62%
+    ),
+    radial-gradient(
+      circle at 68% 74%,
+      rgba(0, 0, 0, 0.32) 0%,
+      rgba(0, 0, 0, 0) 58%
+    );
+  mix-blend-mode: screen;
+}
+
+/* Three concentric ribbon rings, each an independent object on the same pivot. */
+.tr-ring {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  animation: tr-ring-spin var(--ring-dur) linear infinite;
+  will-change: transform;
+}
+
+.tr-ring img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+@keyframes tr-ring-spin {
+  from {
+    transform: rotate(var(--ring-start));
+  }
+  to {
+    transform: rotate(calc(var(--ring-start) + 360deg));
+  }
+}
+
+.tr-posthero-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(16, 16, 16, 0.12) 0%,
+      rgba(16, 16, 16, 0.2) 38%,
+      rgba(16, 16, 16, 0.46) 68%,
+      rgba(16, 16, 16, 0.72) 100%
+    ),
+    radial-gradient(
+      ellipse 46% 56% at 20% 46%,
+      rgba(16, 16, 16, 0.2) 0%,
+      rgba(16, 16, 16, 0.07) 60%,
+      rgba(16, 16, 16, 0) 100%
+    );
+}
+
+/* "Untuk siapa" section globe: scroll reveal + own rotation. */
+.tr-audience {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.tr-audience-head {
+  display: grid;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+.tr-audience-globe {
+  position: relative;
+  justify-self: center;
+  width: min(58vw, 15rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 64%,
+    transparent 97%
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 97%);
+}
+
+.tr-globe-reveal {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: translate3d(44px, 0, 0) scale(0.95);
+  will-change: transform, opacity;
+}
+
+.tr-globe-fallback,
+.tr-globe-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tr-globe-fallback {
+  object-fit: contain;
+}
+
+@media (max-width: 1023px) {
+  .tr-folds-place {
+    left: -30vw;
+    width: clamp(18rem, 86vw, 40rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .tr-audience-head {
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 28vw, 25rem);
+    gap: 3rem;
+  }
+
+  .tr-audience-globe {
+    justify-self: end;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-ring {
+    animation: none !important;
+    transform: rotate(var(--ring-start));
+  }
+
+  .tr-globe-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
