@@ -12,11 +12,27 @@ const REVEAL_MAX = 280
 
 type Ring = [number, number][]
 
+type PreparedRing = {
+  start: number
+  length: number
+  clockwise: boolean
+}
+
 type PreparedLand = {
   sinLat: Float32Array
   cosLat: Float32Array
   lon: Float32Array
-  rings: Array<[number, number]>
+  rings: PreparedRing[]
+  maxRing: number
+}
+
+type ClippedRun = {
+  entryX: number
+  entryY: number
+  exitX: number
+  exitY: number
+  verts: number[]
+  next: number
 }
 
 function clamp01(value: number) {
@@ -29,8 +45,9 @@ function prepareLand(rings: Ring[]): PreparedLand {
   const sinLat = new Float32Array(total)
   const cosLat = new Float32Array(total)
   const lon = new Float32Array(total)
-  const bounds: Array<[number, number]> = []
+  const prepared: PreparedRing[] = []
   let offset = 0
+  let maxRing = 0
   for (const ring of rings) {
     for (let i = 0; i < ring.length; i++) {
       const [lng, lat] = ring[i]
@@ -39,10 +56,42 @@ function prepareLand(rings: Ring[]): PreparedLand {
       cosLat[offset + i] = Math.cos(latRad)
       lon[offset + i] = (lng - CENTER_LON) * DEG
     }
-    bounds.push([offset, ring.length])
+    // Orientasi spherical menentukan arah busur horizon saat clipping.
+    let solid = 0
+    if (ring.length >= 3) {
+      const ax = cosLat[offset] * Math.sin(lon[offset])
+      const ay = sinLat[offset]
+      const az = cosLat[offset] * Math.cos(lon[offset])
+      for (let i = 1; i < ring.length - 1; i++) {
+        const bi = offset + i
+        const ci = offset + i + 1
+        const bx = cosLat[bi] * Math.sin(lon[bi])
+        const by = sinLat[bi]
+        const bz = cosLat[bi] * Math.cos(lon[bi])
+        const cx = cosLat[ci] * Math.sin(lon[ci])
+        const cy = sinLat[ci]
+        const cz = cosLat[ci] * Math.cos(lon[ci])
+        const det =
+          ax * (by * cz - bz * cy) +
+          ay * (bz * cx - bx * cz) +
+          az * (bx * cy - by * cx)
+        const den =
+          1 +
+          (ax * bx + ay * by + az * bz) +
+          (bx * cx + by * cy + bz * cz) +
+          (cx * ax + cy * ay + cz * az)
+        solid += 2 * Math.atan2(det, den)
+      }
+    }
+    prepared.push({
+      start: offset,
+      length: ring.length,
+      clockwise: solid < 0,
+    })
     offset += ring.length
+    maxRing = Math.max(maxRing, ring.length)
   }
-  return { sinLat, cosLat, lon, rings: bounds }
+  return { sinLat, cosLat, lon, rings: prepared, maxRing }
 }
 
 function drawGlobe(
@@ -148,53 +197,35 @@ function drawGlobe(
   ctx.stroke()
 
   if (land) {
-    const { sinLat, cosLat, lon, rings } = land
-    ctx.beginPath()
-    for (const [start, length] of rings) {
-      let prevX = 0
-      let prevY = 0
-      let prevZ = 0
-      let prevVisible = false
-      let started = false
+    const { sinLat, cosLat, lon, rings, maxRing } = land
+    const px = new Float32Array(maxRing)
+    const py = new Float32Array(maxRing)
+    const pz = new Float32Array(maxRing)
+    const fillPath = new Path2D()
+    const coastPath = new Path2D()
 
-      const edge = (
-        ax: number,
-        ay: number,
-        az: number,
-        av: boolean,
-        bx: number,
-        by: number,
-        bz: number,
-        bv: boolean
-      ) => {
-        if (av && bv) {
-          if (!started) {
-            ctx.moveTo(cx + ax * r, cy - ay * r)
-            started = true
-          }
-          ctx.lineTo(cx + bx * r, cy - by * r)
-        } else if (av && !bv) {
-          const t = az / (az - bz)
-          const ix = ax + t * (bx - ax)
-          const iy = ay + t * (by - ay)
-          const len = Math.hypot(ix, iy) || 1
-          if (!started) {
-            ctx.moveTo(cx + ax * r, cy - ay * r)
-            started = true
-          }
-          ctx.lineTo(cx + (ix / len) * r, cy - (iy / len) * r)
-          started = false
-        } else if (!av && bv) {
-          const t = az / (az - bz)
-          const ix = ax + t * (bx - ax)
-          const iy = ay + t * (by - ay)
-          const len = Math.hypot(ix, iy) || 1
-          ctx.moveTo(cx + (ix / len) * r, cy - (iy / len) * r)
-          ctx.lineTo(cx + bx * r, cy - by * r)
-          started = true
-        }
-      }
+    const horizonPoint = (
+      ax: number,
+      ay: number,
+      az: number,
+      bx: number,
+      by: number,
+      bz: number
+    ) => {
+      const t = az / (az - bz)
+      let ix = ax + t * (bx - ax)
+      let iy = ay + t * (by - ay)
+      const len = Math.hypot(ix, iy) || 1
+      ix /= len
+      iy /= len
+      return [ix, iy] as const
+    }
 
+    for (const ring of rings) {
+      const { start, length, clockwise } = ring
+      if (length < 3) continue
+
+      let visibleCount = 0
       for (let i = 0; i < length; i++) {
         const idx = start + i
         const lo = lon[idx] + angle
@@ -207,30 +238,170 @@ function drawGlobe(
         const z1 = y0 * sp + z0 * cp
         const x = x0 * cr - y1 * sr
         const y = x0 * sr + y1 * cr
-        const z = z1
-        const visible = z > 0
-        if (i > 0) {
-          edge(prevX, prevY, prevZ, prevVisible, x, y, z, visible)
-        }
-        prevX = x
-        prevY = y
-        prevZ = z
-        prevVisible = visible
+        px[i] = x
+        py[i] = y
+        pz[i] = z1
+        if (z1 > 0) visibleCount++
       }
-      if (length > 1) {
-        const idx = start
-        const lo = lon[idx] + angle
-        const sl = sinLat[idx]
-        const cl = cosLat[idx]
-        const x0 = cl * Math.sin(lo)
-        const y0 = sl
-        const z0 = cl * Math.cos(lo)
-        const y1 = y0 * cp - z0 * sp
-        const z1 = y0 * sp + z0 * cp
-        const x = x0 * cr - y1 * sr
-        const y = x0 * sr + y1 * cr
-        const z = z1
-        edge(prevX, prevY, prevZ, prevVisible, x, y, z, z > 0)
+
+      if (visibleCount === 0) continue
+
+      if (visibleCount === length) {
+        fillPath.moveTo(cx + px[0] * r, cy - py[0] * r)
+        coastPath.moveTo(cx + px[0] * r, cy - py[0] * r)
+        for (let i = 1; i < length; i++) {
+          fillPath.lineTo(cx + px[i] * r, cy - py[i] * r)
+          coastPath.lineTo(cx + px[i] * r, cy - py[i] * r)
+        }
+        fillPath.closePath()
+        coastPath.closePath()
+        continue
+      }
+
+      // Mulai dari titik masuk hemisphere agar run yang melintasi akhir array
+      // tidak terpecah menjadi dua subpath.
+      let entryIdx = -1
+      for (let i = 0; i < length; i++) {
+        const prev = (i - 1 + length) % length
+        if (pz[prev] <= 0 && pz[i] > 0) {
+          entryIdx = i
+          break
+        }
+      }
+      if (entryIdx < 0) continue
+
+      // Kumpulkan run yang terlihat beserta titik masuk/keluar horizon.
+      const runs: ClippedRun[] = []
+      let prev = (entryIdx - 1 + length) % length
+      const [entryX, entryY] = horizonPoint(
+        px[prev],
+        py[prev],
+        pz[prev],
+        px[entryIdx],
+        py[entryIdx],
+        pz[entryIdx]
+      )
+      let run: ClippedRun = {
+        entryX,
+        entryY,
+        exitX: 0,
+        exitY: 0,
+        verts: [entryIdx],
+        next: -1,
+      }
+
+      prev = entryIdx
+      for (let step = 1; step < length; step++) {
+        const curr = (entryIdx + step) % length
+        const prevVisible = pz[prev] > 0
+        const currVisible = pz[curr] > 0
+
+        if (prevVisible && currVisible) {
+          run.verts.push(curr)
+        } else if (prevVisible && !currVisible) {
+          const [nextExitX, nextExitY] = horizonPoint(
+            px[prev],
+            py[prev],
+            pz[prev],
+            px[curr],
+            py[curr],
+            pz[curr]
+          )
+          run.exitX = nextExitX
+          run.exitY = nextExitY
+          runs.push(run)
+        } else if (!prevVisible && currVisible) {
+          const [nextEntryX, nextEntryY] = horizonPoint(
+            px[prev],
+            py[prev],
+            pz[prev],
+            px[curr],
+            py[curr],
+            pz[curr]
+          )
+          run = {
+            entryX: nextEntryX,
+            entryY: nextEntryY,
+            exitX: 0,
+            exitY: 0,
+            verts: [curr],
+            next: -1,
+          }
+        }
+        prev = curr
+      }
+
+      // Sambungkan tiap exit ke entry terdekat searah orientasi ring di
+      // sepanjang lingkaran horizon. Ini memasangkan run yang benar walau
+      // ring memotong horizon lebih dari dua kali.
+      for (let i = 0; i < runs.length; i++) {
+        const currentRun = runs[i]
+        let best = i
+        let bestDelta = Infinity
+        for (let j = 0; j < runs.length; j++) {
+          const candidate = runs[j]
+          const delta = clockwise
+            ? Math.atan2(currentRun.exitY, currentRun.exitX) -
+              Math.atan2(candidate.entryY, candidate.entryX)
+            : Math.atan2(candidate.entryY, candidate.entryX) -
+              Math.atan2(currentRun.exitY, currentRun.exitX)
+          const wrapped = ((delta % tau) + tau) % tau
+          if (wrapped < bestDelta) {
+            bestDelta = wrapped
+            best = j
+          }
+        }
+        currentRun.next = best
+      }
+
+      const visited = new Array<boolean>(runs.length).fill(false)
+      for (let startRun = 0; startRun < runs.length; startRun++) {
+        if (visited[startRun]) continue
+        let cursor = startRun
+        let first = true
+        while (!visited[cursor]) {
+          visited[cursor] = true
+          const activeRun = runs[cursor]
+          const entrySx = cx + activeRun.entryX * r
+          const entrySy = cy - activeRun.entryY * r
+          if (first) {
+            fillPath.moveTo(entrySx, entrySy)
+            first = false
+          }
+          coastPath.moveTo(entrySx, entrySy)
+          for (const vertex of activeRun.verts) {
+            const sx = cx + px[vertex] * r
+            const sy = cy - py[vertex] * r
+            fillPath.lineTo(sx, sy)
+            coastPath.lineTo(sx, sy)
+          }
+          const exitSx = cx + activeRun.exitX * r
+          const exitSy = cy - activeRun.exitY * r
+          fillPath.lineTo(exitSx, exitSy)
+          coastPath.lineTo(exitSx, exitSy)
+
+          const nextRun = runs[activeRun.next]
+          const nextEntrySx = cx + nextRun.entryX * r
+          const nextEntrySy = cy - nextRun.entryY * r
+          if (
+            Math.hypot(
+              activeRun.exitX - nextRun.entryX,
+              activeRun.exitY - nextRun.entryY
+            ) > 1e-5
+          ) {
+            fillPath.arc(
+              cx,
+              cy,
+              r,
+              -Math.atan2(activeRun.exitY, activeRun.exitX),
+              -Math.atan2(nextRun.entryY, nextRun.entryX),
+              !clockwise
+            )
+          }
+          fillPath.lineTo(nextEntrySx, nextEntrySy)
+          cursor = activeRun.next
+        }
+        fillPath.closePath()
       }
     }
 
@@ -244,11 +415,11 @@ function drawGlobe(
     landFill.addColorStop(0.55, "#3d423e")
     landFill.addColorStop(1, "#262a28")
     ctx.fillStyle = landFill
-    ctx.fill("nonzero")
+    ctx.fill(fillPath, "nonzero")
     ctx.strokeStyle = "rgba(226, 229, 222, 0.62)"
     ctx.lineWidth = Math.max(0.8, dpr * 0.95)
     ctx.lineJoin = "round"
-    ctx.stroke()
+    ctx.stroke(coastPath)
   }
 
   const shade = ctx.createRadialGradient(

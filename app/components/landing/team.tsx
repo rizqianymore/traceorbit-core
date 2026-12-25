@@ -64,7 +64,7 @@ function getDesktopSnapshot() {
 }
 
 function getDesktopServerSnapshot() {
-  return false
+  return true
 }
 
 function useIsDesktop() {
@@ -190,7 +190,7 @@ function FounderPhoto({
                 alt=""
                 className="tr-team-img"
                 style={{ objectPosition: photo.position ?? "50% 50%" }}
-                loading={slot === 0 ? "eager" : "lazy"}
+                loading="eager"
                 decoding="async"
                 draggable={false}
               />
@@ -294,18 +294,16 @@ function FounderCard({
 
 export function Team() {
   const isDesktop = useIsDesktop()
-  const [active, setActive] = useState<number | null>(0)
+  const [active, setActive] = useState<number | null>(null)
   const lastSwitchPoint = useRef<{ x: number; y: number } | null>(null)
+  const lastPointerPoint = useRef<{ x: number; y: number } | null>(null)
 
-  const current = isDesktop ? (active ?? 0) : active
-
-  useEffect(() => {
-    if (isDesktop && active === null) setActive(0)
-  }, [isDesktop, active])
+  // Mobile tetap accordion dengan satu card terbuka; desktop boleh kosong.
+  const current = isDesktop ? active : (active ?? 0)
 
   const activateOnHover = (index: number, point: { x: number; y: number }) => {
     if (!isDesktop || index === current) return
-    // Perubahan lebar bisa memunculkan pointerenter sintetis di titik yang sama.
+    // Perubahan lebar bisa memunculkan pointermove sintetis di titik yang sama.
     const last = lastSwitchPoint.current
     if (
       last &&
@@ -319,23 +317,38 @@ export function Team() {
 
   const handleListPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!isDesktop || event.pointerType === "touch") return
+    const point = { x: event.clientX, y: event.clientY }
+    const previous = lastPointerPoint.current
+    if (
+      previous &&
+      Math.hypot(point.x - previous.x, point.y - previous.y) < 1
+    ) {
+      return
+    }
+    lastPointerPoint.current = point
     const target = event.target as Element | null
     const card = target?.closest<HTMLElement>("[data-team-index]")
-    if (!card) return
+    if (!card) {
+      // Cursor di celah antar-card: tutup semua card.
+      if (current !== null) {
+        lastSwitchPoint.current = point
+        setActive(null)
+      }
+      return
+    }
     const index = Number(card.dataset.teamIndex)
-    activateOnHover(index, { x: event.clientX, y: event.clientY })
+    activateOnHover(index, point)
   }
 
-  const handleListPointerLeave = () => {
+  const handleListPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
     lastSwitchPoint.current = null
+    lastPointerPoint.current = null
+    if (!isDesktop || event.pointerType === "touch") return
+    setActive(null)
   }
 
   const handleToggle = (index: number) => {
-    if (isDesktop) {
-      setActive(index)
-      return
-    }
-    setActive((previous) => (previous === index ? null : index))
+    setActive(index)
   }
 
   return (
@@ -352,6 +365,17 @@ export function Team() {
         <Reveal delay={0.08}>
           <div
             className="tr-team-list"
+            style={{
+              gridTemplateColumns: founders
+                .map((_, index) =>
+                  current === null
+                    ? "0.25fr"
+                    : index === current
+                      ? "0.46fr"
+                      : "0.18fr"
+                )
+                .join(" "),
+            }}
             onPointerMove={handleListPointerMove}
             onPointerLeave={handleListPointerLeave}
           >

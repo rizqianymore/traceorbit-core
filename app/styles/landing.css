@@ -352,7 +352,7 @@
 .tr-team-panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 340ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .tr-team-card.is-active .tr-team-panel {
@@ -362,6 +362,19 @@
 .tr-team-panel-inner {
   min-height: 0;
   overflow: hidden;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity 220ms ease,
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tr-team-card.is-active .tr-team-panel-inner {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 300ms ease 40ms,
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tr-team-stage {
@@ -461,48 +474,40 @@
 
 @media (min-width: 1024px) {
   .tr-team-list {
-    flex-direction: row;
+    display: grid;
+    /* Kolom diisi inline dari state aktif: 0.46fr + 3 x 0.18fr. */
+    grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     gap: 0.75rem;
-    min-height: clamp(21.5rem, 31vw, 24.75rem);
+    /* Tinggi deretan dikunci: buka/tutup atau hover tidak menggeser section. */
+    height: clamp(23.75rem, 31vw, 25rem);
+    transition: grid-template-columns 340ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .tr-team-card {
-    flex: 0 0 auto;
-    width: calc((100% - 2.25rem) * 0.18);
+    min-height: 0;
     padding: 1.25rem;
     transition:
-      width 360ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 300ms ease,
-      border-color 300ms ease;
-  }
-
-  .tr-team-card.is-active {
-    width: calc((100% - 2.25rem) * 0.46);
+      background-color 400ms ease,
+      border-color 400ms ease;
   }
 
   .tr-team-toggle {
     display: none;
   }
 
+  /* Semua card selalu menampilkan galeri; area ini dicadangkan sejak awal. */
   .tr-team-panel {
     flex: 1 1 auto;
-    grid-template-rows: auto;
-    transition: none;
+    min-height: 0;
+    grid-template-rows: 1fr;
   }
 
   .tr-team-panel-inner {
     overflow: visible;
-  }
-
-  .tr-team-card.is-wide .tr-team-panel-inner {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .tr-team-card.is-wide .tr-team-stage {
-    margin-top: 0;
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   .tr-team-stage {
@@ -510,60 +515,68 @@
     align-items: end;
     justify-items: center;
     gap: 0;
+    /* Isi sisa tinggi card: galeri tidak pernah keluar dari card. */
+    height: calc(100% - 1.5rem);
     margin-top: 1.5rem;
-    padding: 0;
+    padding: 0 0 0.25rem;
+  }
+
+  .tr-team-card.is-wide .tr-team-stage {
+    align-items: center;
   }
 
   .tr-team-slot {
     grid-area: 1 / 1;
-    width: 94%;
+    width: 80%;
     transform: translateX(var(--slot-x, 0%))
       translateY(var(--slot-y, 0px)) rotate(var(--slot-r, 0deg))
       scale(var(--slot-s, 1));
     transform-origin: 50% 78%;
     transition:
-      width 360ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      width 340ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform 340ms cubic-bezier(0.4, 0, 0.2, 1);
     z-index: var(--slot-z, 1);
   }
 
   .tr-team-slot[data-slot="2"] {
     grid-column: 1;
-    width: 94%;
+    width: 80%;
   }
 
   .tr-team-slot.is-hovered {
     z-index: 6;
   }
 
+  /* Card ringkas: tumpukan foto, satu jelas di depan. */
   .tr-team-card.is-compact .tr-team-slot {
     pointer-events: none;
   }
 
   .tr-team-card.is-compact .tr-team-slot[data-slot="0"] {
-    --slot-x: -2%;
+    --slot-x: -6%;
     --slot-y: 0px;
-    --slot-r: -2deg;
+    --slot-r: -4deg;
+    --slot-z: 1;
+    --slot-s: 0.94;
+  }
+
+  .tr-team-card.is-compact .tr-team-slot[data-slot="1"] {
+    --slot-x: 0%;
+    --slot-y: 0px;
+    --slot-r: 0deg;
     --slot-z: 3;
     --slot-s: 1;
   }
 
-  .tr-team-card.is-compact .tr-team-slot[data-slot="1"] {
-    --slot-x: 4%;
-    --slot-y: -4px;
+  .tr-team-card.is-compact .tr-team-slot[data-slot="2"] {
+    --slot-x: 6%;
+    --slot-y: 0px;
     --slot-r: 4deg;
     --slot-z: 2;
-    --slot-s: 0.98;
+    --slot-s: 0.94;
   }
 
-  .tr-team-card.is-compact .tr-team-slot[data-slot="2"] {
-    --slot-x: -5%;
-    --slot-y: 4px;
-    --slot-r: -5deg;
-    --slot-z: 1;
-    --slot-s: 0.96;
-  }
-
+  /* Card aktif: tiga foto berjajar seperti kipas dengan overlap tipis. */
   .tr-team-card.is-active .tr-team-slot {
     width: 35%;
   }
@@ -600,8 +613,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tr-team-list,
   .tr-team-card,
   .tr-team-panel,
+  .tr-team-panel-inner,
   .tr-team-slot,
   .tr-team-toggle::before,
   .tr-team-toggle::after,
@@ -611,17 +626,19 @@
   }
 }
 
-/* Global post-hero backdrop: one rotating folds group on the left. */
+/* Global post-hero backdrop: one layer of independently moving matte panels. */
 .tr-posthero-stage {
   position: relative;
 }
 
 .tr-posthero-bg {
+  --tr-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opaque='false'/%3E%3C/svg%3E");
   position: sticky;
   top: 0;
   z-index: 0;
   height: 100svh;
   overflow: hidden;
+  background: #050505;
   opacity: 0;
   pointer-events: none;
   user-select: none;
@@ -633,83 +650,164 @@
   margin-top: -100svh;
 }
 
-.tr-posthero-folds {
+.tr-panels {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 
-.tr-folds-place {
+.tr-panel {
+  --panel-light: #171717;
+  --panel-dark: #0b0b0b;
+  --panel-highlight: 0.045;
+  --panel-depth: 5px;
+  --panel-side-light: #121212;
+  --panel-side-dark: #070707;
+  --panel-inset:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    inset 1px 0 0 rgba(255, 255, 255, 0.03),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.32);
+  --panel-shadow-near: 2px 3px 3px rgba(0, 0, 0, 0.55);
+  --panel-shadow-far: 14px 18px 28px rgba(0, 0, 0, 0.42);
   position: absolute;
-  top: 50%;
-  left: -15vw;
-  width: clamp(20rem, 58vw, 46rem);
-  aspect-ratio: 1;
-  /* Slight vertical squash gives the layered bands a shallow 3/4 view. */
-  transform: translateY(-50%) scaleY(0.94);
-  /* Static fade on the right so rings merge into the charcoal behind the copy. */
-  -webkit-mask-image: linear-gradient(
-    to right,
-    #000 0%,
-    #000 52%,
-    rgba(0, 0, 0, 0.72) 72%,
-    transparent 94%
-  );
-  mask-image: linear-gradient(
-    to right,
-    #000 0%,
-    #000 52%,
-    rgba(0, 0, 0, 0.72) 72%,
-    transparent 94%
-  );
-}
-
-/* Static top-left key light shared by all rings; only the ribbons rotate. */
-.tr-folds-place::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
+  top: var(--panel-y);
+  left: var(--panel-x);
+  width: var(--panel-w);
+  height: var(--panel-h);
+  border-radius: 0;
   background:
     radial-gradient(
-      circle at 34% 30%,
-      rgba(240, 240, 235, 0.08) 0%,
-      rgba(240, 240, 235, 0.03) 34%,
-      rgba(240, 240, 235, 0) 62%
+      120% 140% at 0% 0%,
+      rgba(255, 255, 255, var(--panel-highlight)) 0%,
+      rgba(255, 255, 255, 0) 48%
     ),
-    radial-gradient(
-      circle at 68% 74%,
-      rgba(0, 0, 0, 0.32) 0%,
-      rgba(0, 0, 0, 0) 58%
+    linear-gradient(
+      135deg,
+      var(--panel-light) 0%,
+      var(--panel-dark) 100%
     );
-  mix-blend-mode: screen;
-}
-
-/* Three concentric ribbon rings, each an independent object on the same pivot. */
-.tr-ring {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 50%;
-  animation: tr-ring-spin var(--ring-dur) linear infinite;
+  box-shadow:
+    var(--panel-inset),
+    var(--panel-shadow-near),
+    var(--panel-shadow-far);
+  z-index: var(--panel-z);
+  animation: tr-panel-shift var(--panel-dur) ease-in-out var(--panel-delay)
+    infinite alternate;
   will-change: transform;
 }
 
-.tr-ring img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: none;
+/* Sisi kanan dan bawah bertemu di satu sudut membentuk balok dangkal. */
+.tr-panel::before,
+.tr-panel::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
 }
 
-@keyframes tr-ring-spin {
+.tr-panel::before {
+  top: 0;
+  left: 100%;
+  width: var(--panel-depth);
+  height: calc(100% + var(--panel-depth));
+  background: linear-gradient(
+    to bottom,
+    var(--panel-side-light),
+    var(--panel-side-dark)
+  );
+}
+
+.tr-panel::after {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--panel-depth);
+  background: linear-gradient(
+    to right,
+    var(--panel-side-light),
+    var(--panel-side-dark)
+  );
+}
+
+.tr-panel-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--tr-grain);
+  background-size: 160px 160px;
+  opacity: 0.045;
+}
+
+.tr-panel-front {
+  --panel-light: #242424;
+  --panel-dark: #101010;
+  --panel-highlight: 0.07;
+  --panel-depth: 6px;
+  --panel-side-light: #1b1b1b;
+  --panel-side-dark: #080808;
+  --panel-inset:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.34);
+  --panel-shadow-near: 2px 4px 4px rgba(0, 0, 0, 0.65);
+  --panel-shadow-far: 18px 22px 34px rgba(0, 0, 0, 0.55);
+}
+
+.tr-panel-mid {
+  --panel-light: #171717;
+  --panel-dark: #0b0b0b;
+  --panel-highlight: 0.045;
+  --panel-depth: 5px;
+  --panel-side-light: #121212;
+  --panel-side-dark: #070707;
+  --panel-inset:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    inset 1px 0 0 rgba(255, 255, 255, 0.03),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.32);
+  --panel-shadow-near: 2px 3px 3px rgba(0, 0, 0, 0.55);
+  --panel-shadow-far: 14px 18px 28px rgba(0, 0, 0, 0.42);
+}
+
+.tr-panel-back {
+  --panel-light: #0e0e0e;
+  --panel-dark: #060606;
+  --panel-highlight: 0.025;
+  --panel-depth: 4px;
+  --panel-side-light: #0a0a0a;
+  --panel-side-dark: #050505;
+  --panel-inset:
+    inset 0 1px 0 rgba(255, 255, 255, 0.025),
+    inset 1px 0 0 rgba(255, 255, 255, 0.015),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+  --panel-shadow-near: 2px 3px 2px rgba(0, 0, 0, 0.4);
+  --panel-shadow-far: 10px 14px 20px rgba(0, 0, 0, 0.3);
+}
+
+.tr-panel-front .tr-panel-grain {
+  opacity: 0.045;
+}
+
+.tr-panel-mid .tr-panel-grain {
+  opacity: 0.03;
+}
+
+.tr-panel-back .tr-panel-grain {
+  opacity: 0.018;
+}
+
+@keyframes tr-panel-shift {
   from {
-    transform: rotate(var(--ring-start));
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: rotate(calc(var(--ring-start) + 360deg));
+    transform: translate3d(
+      calc(var(--panel-travel) * var(--panel-travel-scale, 1)),
+      0,
+      0
+    );
   }
 }
 
+/* Pusat digelapkan agar teks tetap tenang di atas panel dekoratif. */
 .tr-posthero-scrim {
   position: absolute;
   inset: 0;
@@ -717,16 +815,26 @@
   background:
     linear-gradient(
       90deg,
-      rgba(16, 16, 16, 0.12) 0%,
-      rgba(16, 16, 16, 0.2) 38%,
-      rgba(16, 16, 16, 0.46) 68%,
-      rgba(16, 16, 16, 0.72) 100%
+      rgba(5, 5, 5, 0) 0%,
+      rgba(5, 5, 5, 0.2) 10%,
+      rgba(5, 5, 5, 0.58) 28%,
+      rgba(5, 5, 5, 0.74) 50%,
+      rgba(5, 5, 5, 0.58) 72%,
+      rgba(5, 5, 5, 0.2) 90%,
+      rgba(5, 5, 5, 0) 100%
     ),
     radial-gradient(
-      ellipse 46% 56% at 20% 46%,
-      rgba(16, 16, 16, 0.2) 0%,
-      rgba(16, 16, 16, 0.07) 60%,
-      rgba(16, 16, 16, 0) 100%
+      ellipse 44% 56% at 50% 46%,
+      rgba(5, 5, 5, 0.6) 0%,
+      rgba(5, 5, 5, 0.34) 60%,
+      rgba(5, 5, 5, 0) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(5, 5, 5, 0.18) 0%,
+      rgba(5, 5, 5, 0.06) 30%,
+      rgba(5, 5, 5, 0.12) 72%,
+      rgba(5, 5, 5, 0.38) 100%
     );
 }
 
@@ -750,13 +858,6 @@
   aspect-ratio: 1;
   pointer-events: none;
   user-select: none;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 0%,
-    #000 64%,
-    transparent 97%
-  );
-  mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 97%);
 }
 
 .tr-globe-reveal {
@@ -781,10 +882,22 @@
   object-fit: contain;
 }
 
-@media (max-width: 1023px) {
-  .tr-folds-place {
-    left: -30vw;
-    width: clamp(18rem, 86vw, 40rem);
+@media (max-width: 767px) {
+  .tr-panel,
+  .tr-panel-front,
+  .tr-panel-mid,
+  .tr-panel-back {
+    --panel-depth: 3px;
+    --panel-shadow-near: 1px 2px 2px rgba(0, 0, 0, 0.4);
+    --panel-shadow-far: 6px 8px 12px rgba(0, 0, 0, 0.26);
+  }
+
+  .tr-panel {
+    --panel-travel-scale: 0.38;
+  }
+
+  .tr-panel[data-mobile-hidden] {
+    display: none;
   }
 }
 
@@ -801,9 +914,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tr-ring {
+  .tr-panel {
     animation: none !important;
-    transform: rotate(var(--ring-start));
+    transform: none !important;
   }
 
   .tr-globe-reveal {
