@@ -23,6 +23,7 @@ type FounderPhotoAsset = {
 type Founder = {
   name: string
   role: string
+  tools: string[]
   photos: FounderPhotoAsset[]
 }
 
@@ -32,21 +33,25 @@ const founders: Founder[] = [
   {
     name: "Raka Rizqi",
     role: "Backend, Database & AI",
+    tools: ["Node.js", "Superbase", "OpenAI-compatible API"],
     photos: [{ src: "/founders/1.webp", aspect: 607 / 911, position: "50% 50%" }],
   },
   {
     name: "Josua Fransisco",
     role: "Tech Lead & DevOps",
+    tools: ["Docker", "Node.js", "React Router SSR"],
     photos: [{ src: "/founders/2.webp", aspect: 1280 / 960, position: "50% 68%" }],
   },
   {
     name: "Arjuna Pratama Wibowo",
     role: "UI/UX, Frontend & CMS",
+    tools: ["React", "Tailwind CSS", "Motion"],
     photos: [{ src: "/founders/3.webp", aspect: 864 / 1296, position: "100% 50%" }],
   },
   {
     name: "Victor Dominicus",
     role: "SEO, Performance & QA",
+    tools: ["TypeScript", "Vite", "React Router"],
     photos: [{ src: "/founders/4.webp", aspect: 960 / 1280, position: "50% 50%" }],
   },
 ]
@@ -232,11 +237,13 @@ function FounderCard({
   const panel = `team-panel-${index}`
   const isWide = (founder.photos[0]?.aspect ?? 1) > 1
 
+  const indexLabel = `[0${index + 1}]`
+
   return (
     <article
-      className={`tr-team-card rounded-sm border ${
-        active ? "is-active" : "is-compact"
-      }${isWide ? " is-wide" : ""}`}
+      className={`tr-team-card ${active ? "is-active" : "is-compact"}${
+        isWide ? " is-wide" : ""
+      }`}
       data-team-index={index}
       data-active={active ? "true" : "false"}
     >
@@ -249,14 +256,12 @@ function FounderCard({
         onClick={isDesktop ? onActivate : onToggle}
         onFocus={isDesktop ? onActivate : undefined}
       >
-        <span className="tr-team-title">
-          <span className="tr-team-name">{founder.name}</span>
-          <span className="tr-team-role">{founder.role}</span>
+        <span className="tr-team-tab">
+          <span className="tr-team-tab-label">
+            {indexLabel} {founder.role}
+          </span>
         </span>
-        <span className="tr-team-meta" aria-hidden="true">
-          <span className="tr-team-index">0{index + 1}</span>
-          <span className="tr-team-toggle" />
-        </span>
+        <span className="tr-team-name">{founder.name}</span>
       </button>
 
       <div
@@ -286,6 +291,11 @@ function FounderCard({
               />
             ))}
           </div>
+          <ul className="tr-team-tools" aria-label="Tools yang relevan">
+            {founder.tools.map((tool) => (
+              <li key={tool}>{tool}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </article>
@@ -298,8 +308,8 @@ export function Team() {
   const lastSwitchPoint = useRef<{ x: number; y: number } | null>(null)
   const lastPointerPoint = useRef<{ x: number; y: number } | null>(null)
 
-  // Mobile tetap accordion dengan satu card terbuka; desktop boleh kosong.
-  const current = isDesktop ? active : (active ?? 0)
+  // Mobile: tap membuka/menutup card; desktop: hover mengaktifkan card.
+  const current = active
 
   const activateOnHover = (index: number, point: { x: number; y: number }) => {
     if (!isDesktop || index === current) return
@@ -348,7 +358,7 @@ export function Team() {
   }
 
   const handleToggle = (index: number) => {
-    setActive(index)
+    setActive((previous) => (previous === index ? null : index))
   }
 
   return (

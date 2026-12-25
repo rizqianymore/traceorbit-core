@@ -9,11 +9,10 @@ import {
   Zap,
 } from "lucide-react"
 
+import { AudienceCarousel } from "~/components/landing/audience-carousel"
 import { AudienceGlobe } from "~/components/landing/audience-globe"
-import { Card } from "~/components/landing/card"
 import { Container, Section } from "~/components/landing/container"
 import { Logo } from "~/components/landing/logo"
-import { useMarqueeVisibility } from "~/components/landing/marquee"
 import { Reveal } from "~/components/landing/motion"
 import { Team } from "~/components/landing/team"
 
@@ -25,6 +24,7 @@ const audiences = [
     icon: Landmark,
     image: "/audience/government.webp",
     imageAlt: "Gedung pemerintah dengan kolom klasik",
+    imagePosition: "50% 42%",
   },
   {
     title: "Badan intelijen & pertahanan",
@@ -33,6 +33,7 @@ const audiences = [
     icon: Radar,
     image: "/audience/intelligence.webp",
     imageAlt: "Radar dan antena di atas kapal perang",
+    imagePosition: "50% 45%",
   },
   {
     title: "Kepolisian & penegak hukum",
@@ -41,6 +42,7 @@ const audiences = [
     icon: ShieldCheck,
     image: "/audience/police.webp",
     imageAlt: "Petugas kepolisian berjaga di keramaian",
+    imagePosition: "52% 42%",
   },
   {
     title: "Perbankan & jasa keuangan",
@@ -49,6 +51,7 @@ const audiences = [
     icon: Banknote,
     image: "/audience/finance.webp",
     imageAlt: "Layar grafik pasar keuangan",
+    imagePosition: "50% 50%",
   },
   {
     title: "Perusahaan swasta",
@@ -57,6 +60,7 @@ const audiences = [
     icon: Building2,
     image: "/audience/private.webp",
     imageAlt: "Rapat tim di kantor modern",
+    imagePosition: "52% 45%",
   },
   {
     title: "Infrastruktur kritis & energi",
@@ -65,6 +69,7 @@ const audiences = [
     icon: Zap,
     image: "/audience/infrastructure.webp",
     imageAlt: "Menara transmisi listrik saat senja",
+    imagePosition: "50% 45%",
   },
   {
     title: "Analis keamanan",
@@ -73,6 +78,7 @@ const audiences = [
     icon: MonitorCheck,
     image: "/audience/analyst.webp",
     imageAlt: "Petugas keamanan memantau layar di ruang kendali",
+    imagePosition: "42% 50%",
   },
   {
     title: "Tim tanggap insiden",
@@ -81,12 +87,11 @@ const audiences = [
     icon: Siren,
     image: "/audience/incident.webp",
     imageAlt: "Tim di ruang kendali dengan peta dunia di layar besar",
+    imagePosition: "50% 45%",
   },
 ]
 
 export function About() {
-  const { ref: marqueeRef, visible: marqueeVisible } = useMarqueeVisibility()
-
   return (
     <>
       <Section id="tentang">
@@ -151,58 +156,7 @@ export function About() {
         </Container>
 
         <Reveal delay={0.08} className="relative z-10 mt-10 sm:mt-14">
-          <div
-            ref={marqueeRef}
-            className={`marquee${marqueeVisible ? "" : " marquee-paused"}`}
-          >
-            <div className="marquee-track">
-              {[0, 1].map((copy) => (
-                <div
-                  key={copy}
-                  className="marquee-group"
-                  aria-hidden={copy === 1 ? true : undefined}
-                >
-                  {audiences.map((audience) => {
-                    const Icon = audience.icon
-
-                    return (
-                      <Card
-                        key={audience.title}
-                        className="flex w-[19rem] shrink-0 flex-col gap-5 bg-card p-4 sm:w-[22rem] sm:p-5"
-                      >
-                        <div className="flex flex-1 flex-col justify-between gap-4 px-1 pt-1 sm:px-2 sm:pt-2">
-                          <div className="flex items-center gap-3">
-                            <Icon
-                              className="size-7 shrink-0 text-muted-foreground sm:size-8"
-                              strokeWidth={1.5}
-                            />
-                            <h3 className="text-lg font-medium tracking-tight">
-                              {audience.title}
-                            </h3>
-                          </div>
-                          <p className="text-base leading-relaxed text-muted-foreground">
-                            {audience.description}
-                          </p>
-                        </div>
-
-                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-border/60 bg-muted">
-                          <img
-                            src={audience.image}
-                            alt={audience.imageAlt}
-                            className="absolute inset-0 h-full w-full object-cover"
-                            loading="lazy"
-                            decoding="async"
-                            draggable={false}
-                          />
-                          <div className="absolute inset-0 bg-background/20" />
-                        </div>
-                      </Card>
-                    )
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
+          <AudienceCarousel items={audiences} />
         </Reveal>
       </Section>
     </>
