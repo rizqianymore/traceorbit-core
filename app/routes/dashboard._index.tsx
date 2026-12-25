@@ -5,7 +5,7 @@ import { getLiveSnapshot } from "~/lib/live-data.server"
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Peta — TraceOrbit" },
+    { title: "Peta · TraceOrbit" },
     { name: "robots", content: "noindex" },
   ]
 }

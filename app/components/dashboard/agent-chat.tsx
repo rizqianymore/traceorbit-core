@@ -5,7 +5,6 @@ import {
   LoaderCircle,
   SendHorizontal,
   ShieldCheck,
-  Sparkles,
   ThumbsDown,
   ThumbsUp,
   TriangleAlert,
@@ -207,13 +206,13 @@ function EvidenceBox({ evidence }: { evidence: AgentEvidence }) {
           minute: "2-digit",
           second: "2-digit",
         }).format(new Date(iso)) + " WIB"
-      : "—"
+      : "-"
 
   return (
     <div className="border-b border-white/5 bg-white/[0.015] px-3 py-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <span
-          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-medium ${tone}`}
+          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[9px] font-medium ${tone}`}
         >
           <ShieldCheck className="size-2.5" />
           {evidence.confidence.label}
@@ -263,7 +262,7 @@ function EvidenceBox({ evidence }: { evidence: AgentEvidence }) {
               {evidence.topicClusters.map((cluster) => (
                 <span
                   key={cluster.topic}
-                  className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[9px] text-muted-foreground"
+                  className="rounded-md bg-muted/60 px-2 py-0.5 text-[9px] text-muted-foreground"
                 >
                   {cluster.label} · {cluster.mediaCount} media
                 </span>
@@ -445,13 +444,12 @@ export function ChatThread({
         <div className="flex flex-col gap-3.5 px-3.5 pt-3 pb-2">
           {messages.length === 0 ? (
             <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-400/20">
+              <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                 <Bot className="size-3.5" />
               </span>
               <div className="flex min-w-0 flex-col gap-2.5">
-                <div className="rounded-xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[12px] leading-relaxed text-muted-foreground">
-                  <p className="flex items-center gap-1.5 text-[11px] font-medium text-foreground/90">
-                    <Sparkles className="size-3 text-emerald-300" />
+                <div className="rounded-lg rounded-tl-sm border border-border bg-card px-3 py-2.5 text-[12px] leading-relaxed text-muted-foreground">
+                  <p className="text-[11px] font-medium text-foreground/90">
                     Trace AI siap menganalisis data live
                   </p>
                   <p className="mt-1">
@@ -466,7 +464,7 @@ export function ChatThread({
                       type="button"
                       disabled={isSending}
                       onClick={() => onQuickPrompt(prompt)}
-                      className="rounded-full border border-white/10 bg-white/[0.02] px-2.5 py-1 text-left text-[10px] text-muted-foreground transition-colors hover:border-white/20 hover:bg-white/[0.05] hover:text-foreground disabled:opacity-50"
+                      className="rounded-md border border-border bg-card px-2.5 py-1 text-left text-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
                     >
                       {prompt}
                     </button>
@@ -481,7 +479,7 @@ export function ChatThread({
             if (message.role === "human") {
               return (
                 <Message key={message.id} from={from}>
-                  <MessageContent className="max-w-[88%] rounded-2xl rounded-tr-sm border border-white/5 bg-white/[0.07] px-3 py-2 text-[12px] leading-relaxed">
+                  <MessageContent className="max-w-[88%] rounded-lg rounded-tr-sm border border-border bg-card px-3 py-2 text-[12px] leading-relaxed">
                     {message.text}
                   </MessageContent>
                 </Message>
@@ -491,10 +489,10 @@ export function ChatThread({
             return (
               <Message key={message.id} from={from} className="max-w-full">
                 <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-400/20">
+                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                     <Bot className="size-3.5" />
                   </span>
-                  <MessageContent className="min-w-0 flex-1 rounded-xl rounded-tl-sm border border-white/10 bg-white/[0.035] shadow-sm">
+                  <MessageContent className="min-w-0 flex-1 rounded-lg rounded-tl-sm border border-border bg-card">
                     <div className="flex w-full items-center justify-between gap-2 border-b border-white/5 px-3 py-1.5">
                       <span className="flex items-center gap-1.5 text-[10px] font-medium text-foreground/80">
                         Trace AI
@@ -601,7 +599,7 @@ export function ChatThread({
         </div>
       </ScrollArea>
 
-      <div className="mx-2.5 mb-2.5 rounded-xl border border-white/10 bg-[#171717] p-2 shadow-lg">
+      <div className="mx-2.5 mb-2.5 rounded-lg border border-border bg-card p-2">
         <form
           onSubmit={(event) => {
             event.preventDefault()

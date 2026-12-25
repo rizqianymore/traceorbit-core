@@ -5,6 +5,7 @@ import { distance } from "@turf/turf"
 
 import { MapClusterLayer } from "~/components/ui/map"
 import { Button } from "~/components/ui/button"
+import { useIsMobile } from "~/hooks/use-mobile"
 import type { MapRef } from "~/components/ui/map"
 import { AgentConsole } from "~/components/dashboard/agent-console"
 import type { CategoryFilter } from "~/components/dashboard/dashboard-types"
@@ -14,21 +15,10 @@ import { hasCoords } from "~/components/dashboard/marker-dot"
 import { SelectionPanels } from "~/components/dashboard/selection-panels"
 import {
   AnnotationLayer,
-  AzimuthFan,
   buildAutoOverlayPlan,
-  BearingVisualization,
   ConnectionLines,
-  CoordinateCircles,
   CoordinateGrid,
-  CoverageArea,
-  DirectionalSectorOverlay,
-  EllipseOverlay,
-  FieldOfViewCone,
   GeoFence,
-  GeospatialBufferZone,
-  PolygonFootprint,
-  RadarSweep,
-  VoronoiPolygon,
   LayerSidebar,
   MapView,
   MarkerLayer,
@@ -52,7 +42,6 @@ import {
   type LiveSnapshot,
 } from "~/lib/live-types"
 import { buildImpactZones, impactRadiusKm } from "~/lib/impact-zones"
-import { buildCirclePolygon } from "~/lib/news-geo"
 import type { RedZonePlanData } from "~/lib/red-zones"
 
 type AgentNewsState = {
@@ -62,16 +51,6 @@ type AgentNewsState = {
 
 type PointProps = { id: string; color?: string }
 
-function windBearing(signal: LiveSignal | null): number | null {
-  if (!signal) return null
-  if (typeof signal.bearing === "number" && Number.isFinite(signal.bearing)) {
-    return signal.bearing
-  }
-  const match = signal.detail.match(/(?:arah|dari)\s*(\d+(?:[.,]\d+)?)\s*°/i)
-  if (!match) return null
-  const value = Number.parseFloat(match[1].replace(",", "."))
-  return Number.isFinite(value) ? value : null
-}
 export function ThreatNetwork({
   initialSnapshot,
 }: {
@@ -80,6 +59,7 @@ export function ThreatNetwork({
   const mapRef = useRef<MapRef>(null)
   const markerClickAt = useRef(0)
   const newsLoadingRef = useRef(false)
+  const isMobile = useIsMobile()
   const revalidator = useRevalidator()
   const geo = useGeoLayerStore()
   const [snapshot, setSnapshot] = useState(initialSnapshot)
@@ -93,52 +73,12 @@ export function ThreatNetwork({
     useState<LiveConnection | null>(null)
   const [agentNews, setAgentNews] = useState<AgentNewsState | null>(null)
   const [redZones, setRedZones] = useState<RedZonePlanData | null>(null)
-  const [scenarioSnapshot, setScenarioSnapshot] = useState<LiveSnapshot | null>(
-    null
-  )
-  const [scenarioLoading, setScenarioLoading] = useState(false)
-  const [scenarioVersion, setScenarioVersion] = useState(0)
   const [autoRefresh, setAutoRefresh] = useState(true)
   const [intervalSeconds] = useState(60)
 
   useEffect(() => {
     setSnapshot(initialSnapshot)
   }, [initialSnapshot])
-
-  useEffect(() => {
-    return
-    let cancelled = false
-    setScenarioLoading(true)
-    fetch("/api/scenario/iran")
-      .then((response) => {
-        if (!response.ok) throw new Error("Gagal memuat skenario Iran")
-        return response.json() as Promise<{ snapshot?: LiveSnapshot }>
-      })
-      .then((data) => {
-        if (!cancelled && data.snapshot) setScenarioSnapshot(data.snapshot)
-      })
-      .catch(() => { })
-      .finally(() => {
-        if (!cancelled) setScenarioLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [geo.scenario, scenarioVersion])
-
-  useEffect(() => {
-    setSelectedId(null)
-    setSelectedConnection(null)
-    setAgentNews(null)
-    setRedZones(null)
-    setQuery("")
-    const center: [number, number] = [118, -2.5]
-    mapRef.current?.flyTo({
-      center,
-      zoom: 4.2,
-      duration: 900,
-    })
-  }, [geo.scenario])
 
   const ensureNews = useCallback(async () => {
     if (newsSnapshot || newsLoadingRef.current) return
@@ -157,66 +97,27 @@ export function ThreatNetwork({
   }, [newsSnapshot])
 
   useEffect(() => {
-    if (geo.scenario !== "indonesia") return
     if (!geo.showNews || newsSnapshot) return
     void ensureNews()
-  }, [geo.scenario, geo.showNews, newsSnapshot, ensureNews])
+  }, [geo.showNews, newsSnapshot, ensureNews])
 
-  const emptyIranSnapshot = useMemo<LiveSnapshot>(
-    () => ({
-      ...snapshot,
-      signals: [],
-      connections: [],
-      sources: [],
-      summary: {
-        ...snapshot.summary,
-        signals: 0,
-        critical: 0,
-        high: 0,
-        sourcesOnline: 0,
-        sourcesTotal: 0,
-        aircraft: 0,
-        earthquakes: 0,
-        headlines: 0,
-        lastSignalAt: null,
-      },
-    }),
-    [snapshot]
+  const displaySnapshot = useMemo(
+    () => mergeLiveSnapshots(snapshot, newsSnapshot),
+    [snapshot, newsSnapshot]
   )
-
-  const displaySnapshot = useMemo(() => {
-    if (geo.scenario === "__removed__") {
-      return scenarioSnapshot ?? emptyIranSnapshot
-    }
-    return mergeLiveSnapshots(snapshot, newsSnapshot)
-  }, [
-    geo.scenario,
-    scenarioSnapshot,
-    emptyIranSnapshot,
-    snapshot,
-    newsSnapshot,
-  ])
 
   useEffect(() => {
     if (!autoRefresh) return
     const timer = window.setInterval(() => {
       if (document.visibilityState !== "visible") return
-      if (geo.scenario === "__removed__") {
-        setScenarioVersion((value) => value + 1)
-        return
-      }
       if (revalidator.state === "idle") revalidator.revalidate()
     }, intervalSeconds * 1000)
     return () => window.clearInterval(timer)
-  }, [autoRefresh, intervalSeconds, revalidator, geo.scenario])
+  }, [autoRefresh, intervalSeconds, revalidator])
 
   const refreshing = revalidator.state !== "idle"
 
   const refresh = () => {
-    if (geo.scenario === "__removed__") {
-      setScenarioVersion((value) => value + 1)
-      return
-    }
     if (revalidator.state === "idle") revalidator.revalidate()
   }
 
@@ -225,13 +126,7 @@ export function ThreatNetwork({
   const filteredSignals = useMemo(() => {
     return displaySnapshot.signals.filter((signal) => {
       if (hiddenCategories.includes(signal.category)) return false
-      if (
-        signal.category === "berita" &&
-        !showNews &&
-        geo.scenario !== "__removed__"
-      ) {
-        return false
-      }
+      if (signal.category === "berita" && !showNews) return false
       if (filter !== "semua" && signal.category !== filter) return false
       if (
         criticalOnly &&
@@ -248,7 +143,6 @@ export function ThreatNetwork({
     criticalOnly,
     showNews,
     hiddenCategories,
-    geo.scenario,
   ])
 
   const mapSignals = useMemo(
@@ -343,9 +237,6 @@ export function ThreatNetwork({
   )
 
   const arcs = useMemo(() => {
-    if (geo.scenario === "__removed__") {
-      return displaySnapshot.connections.slice(0, 6)
-    }
     const visible = displaySnapshot.connections.filter((connection) =>
       visibleConnectionIds.has(connection.id.replace(/^(hub|city)-/, ""))
     )
@@ -367,7 +258,6 @@ export function ThreatNetwork({
   }, [
     displaySnapshot.connections,
     visibleConnectionIds,
-    geo.scenario,
     selectedConnection,
     selectedId,
   ])
@@ -390,8 +280,7 @@ export function ThreatNetwork({
       : null
 
   const selectedRadiusKm = selectedSignal
-    ? (impactRadiusKm(selectedSignal) ??
-      (geo.scenario === "__removed__" ? 80 : 25))
+    ? (impactRadiusKm(selectedSignal) ?? 25)
     : null
   const selectedHasRadius = selectedSignal
     ? impactRadiusKm(selectedSignal) !== null
@@ -560,146 +449,46 @@ export function ThreatNetwork({
   const nearestCoords =
     nearestRelated && hasCoords(nearestRelated) ? nearestRelated : null
 
-  const directionalAnchor = useMemo<{
-    center: [number, number]
-    radiusKm: number
-    bearing: number
-    label: string
-  } | null>(() => {
-    if (redZones) {
-      return {
-        center: redZones.center,
-        radiusKm: redZones.maxRadiusKm,
-        bearing: 45,
-        label: redZones.area,
-      }
-    }
-    if (selectedCoords && selectedRadiusKm !== null) {
-      return {
-        center: [selectedCoords.longitude, selectedCoords.latitude],
-        radiusKm: selectedRadiusKm,
-        bearing: windBearing(selectedCoords) ?? 45,
-        label: selectedCoords.title,
-      }
-    }
-    if (geo.scenario === "__removed__") {
-      return {
-        center: [51.389, 35.689],
-        radiusKm: 180,
-        bearing: 45,
-        label: "Tehran",
-      }
-    }
-    const fallback =
-      mapSignals.find((signal) => impactRadiusKm(signal) !== null) ??
-      mapSignals[0]
-    if (!fallback || !hasCoords(fallback)) return null
-    return {
-      center: [fallback.longitude, fallback.latitude],
-      radiusKm: impactRadiusKm(fallback) ?? 25,
-      bearing: windBearing(fallback) ?? 45,
-      label: fallback.title,
-    }
-  }, [redZones, selectedCoords, selectedRadiusKm, mapSignals, geo.scenario])
-
-  const coverageZones = useMemo(() => {
-    if (redZones) {
-      return redZones.zones.map((zone) => ({
-        name: zone.label,
-        center: redZones.center,
-        radiusKm: zone.radiusKm,
-      }))
-    }
-    return mapSignals
-      .filter((signal) => impactRadiusKm(signal) !== null)
-      .slice(0, 4)
-      .map((signal) => ({
-        name: signal.title,
-        center: [signal.longitude, signal.latitude] as [number, number],
-        radiusKm: Math.min(impactRadiusKm(signal) ?? 20, 40),
-      }))
-  }, [redZones, mapSignals])
-
-  const overlayRadiusKm = directionalAnchor
-    ? Math.min(
-      directionalAnchor.radiusKm,
-      geo.scenario === "__removed__" ? 100 : 50
-    )
-    : 0
-
-  const voronoiPoints = useMemo<Array<[number, number]>>(() => {
-    const coords = mapSignals
-      .slice(0, 140)
-      .map(
-        (signal) =>
-          [signal.longitude as number, signal.latitude as number] as [
-            number,
-            number,
-          ]
-      )
-    if (!directionalAnchor || coords.length <= 24) return coords
-    const [cx, cy] = directionalAnchor.center
-    return [...coords]
-      .sort((a, b) => {
-        const da = (a[0] - cx) ** 2 + (a[1] - cy) ** 2
-        const db = (b[0] - cx) ** 2 + (b[1] - cy) ** 2
-        return da - db
-      })
-      .slice(0, 24)
-  }, [mapSignals, directionalAnchor])
-
-  const footprintData = useMemo<GeoJSON.FeatureCollection>(() => {
-    if (redZones) return redZones.features
-    if (!selectedCoords || selectedRadiusKm === null) return zoneData
-    return {
-      type: "FeatureCollection",
-      features: [
-        {
-          type: "Feature",
-          properties: {
-            id: selectedCoords.id,
-            category: selectedCoords.category,
-            color: "#fb923c",
-            radiusKm: selectedRadiusKm,
-          },
-          geometry: buildCirclePolygon(
-            selectedCoords.longitude,
-            selectedCoords.latitude,
-            selectedRadiusKm
-          ),
-        },
-      ],
-    }
-  }, [redZones, selectedCoords, selectedRadiusKm, zoneData])
-
   const autoPlan = useMemo(
     () =>
       buildAutoOverlayPlan({
         selected: selectedSignal,
         hasRedZone: Boolean(redZones),
         filter,
-        scenario: geo.scenario,
       }),
-    [selectedSignal, redZones, filter, geo.scenario]
+    [selectedSignal, redZones, filter]
   )
 
   const applyOverlayPlan = geo.applyOverlayPlan
   const autoLayers = geo.autoLayers
+  const setLayerSidebarOpen = geo.setLayerSidebarOpen
   useEffect(() => {
     if (!autoLayers) return
     applyOverlayPlan(autoPlan)
   }, [autoLayers, applyOverlayPlan, autoPlan])
 
+  useEffect(() => {
+    if (isMobile) setLayerSidebarOpen(false)
+  }, [isMobile, setLayerSidebarOpen])
+
   return (
-    <div className="flex h-svh w-full">
+    <div className="relative flex h-full w-full overflow-hidden">
       {geo.layerSidebarOpen ? (
-        <LayerSidebar
-          snapshot={displaySnapshot}
-          newsLoading={newsLoading}
-          onToggleNews={toggleNewsLayer}
-          redZones={redZones}
-          zoneCount={zoneData.features.length}
-        />
+        <>
+          <button
+            type="button"
+            aria-label="Tutup panel layer"
+            onClick={() => setLayerSidebarOpen(false)}
+            className="absolute inset-0 z-40 bg-black/50 md:hidden"
+          />
+          <LayerSidebar
+            snapshot={displaySnapshot}
+            newsLoading={newsLoading}
+            onToggleNews={toggleNewsLayer}
+            redZones={redZones}
+            zoneCount={zoneData.features.length}
+          />
+        </>
       ) : null}
 
       <div className="relative h-full min-w-0 flex-1">
@@ -827,129 +616,6 @@ export function ThreatNetwork({
             />
           ) : null}
 
-          {directionalAnchor && geo.showSector ? (
-            <DirectionalSectorOverlay
-              center={directionalAnchor.center}
-              radiusKm={overlayRadiusKm}
-              azimuth={directionalAnchor.bearing}
-              widthDeg={90}
-              color="#38bdf8"
-              fillOpacity={0.12}
-              lineOpacity={0.7}
-            />
-          ) : null}
-
-          {directionalAnchor && geo.showFov ? (
-            <FieldOfViewCone
-              center={directionalAnchor.center}
-              radiusKm={overlayRadiusKm * 1.05}
-              bearing={directionalAnchor.bearing}
-              angle={60}
-              color="#c4b5fd"
-              fillOpacity={0.14}
-              lineOpacity={0.65}
-            />
-          ) : null}
-
-          {directionalAnchor && geo.showAzimuth ? (
-            <AzimuthFan
-              center={directionalAnchor.center}
-              radiusKm={overlayRadiusKm * 1.1}
-              azimuth={directionalAnchor.bearing}
-              spread={120}
-              color="#a78bfa"
-              fillOpacity={0.05}
-              lineOpacity={0.35}
-            />
-          ) : null}
-
-          {directionalAnchor && geo.showBuffer ? (
-            <GeospatialBufferZone
-              center={directionalAnchor.center}
-              radiusKm={overlayRadiusKm * 0.9}
-              color="#22d3ee"
-              fillOpacity={0.07}
-              lineOpacity={0.55}
-            />
-          ) : null}
-
-          {directionalAnchor && geo.showEllipse ? (
-            <EllipseOverlay
-              center={directionalAnchor.center}
-              semiMajorKm={overlayRadiusKm}
-              semiMinorKm={overlayRadiusKm * 0.6}
-              rotationDeg={directionalAnchor.bearing}
-              color="#f472b6"
-              fillOpacity={0.1}
-              lineOpacity={0.6}
-            />
-          ) : null}
-
-          {geo.showFootprint && footprintData.features.length > 0 ? (
-            <PolygonFootprint
-              id="polygon-footprint"
-              data={footprintData}
-              color="#fb923c"
-              fillOpacity={0.05}
-              lineOpacity={0.5}
-              lineWidth={1}
-            />
-          ) : null}
-
-          {geo.showCoverage ? (
-            <CoverageArea
-              zones={coverageZones}
-              color="#fb923c"
-              fillOpacity={0.055}
-              lineOpacity={0.45}
-              steps={32}
-            />
-          ) : null}
-
-          {directionalAnchor && geo.showBearing ? (
-            <BearingVisualization
-              origin={directionalAnchor.center}
-              bearingDeg={directionalAnchor.bearing}
-              lengthKm={overlayRadiusKm}
-              color="#e9d5ff"
-              label={`${Math.round(directionalAnchor.bearing)}°`}
-            />
-          ) : null}
-
-          {directionalAnchor && geo.showRadar ? (
-            <RadarSweep
-              center={directionalAnchor.center}
-              radiusKm={overlayRadiusKm}
-              color="#38bdf8"
-              speedMs={80}
-            />
-          ) : null}
-
-          {geo.showVoronoi ? (
-            <VoronoiPolygon
-              points={voronoiPoints}
-              color="#38bdf8"
-              fillOpacity={0.025}
-              lineColor="#94a3b8"
-              lineOpacity={0.2}
-              lineWidth={0.6}
-            />
-          ) : null}
-
-          {directionalAnchor && geo.showCoordCircles ? (
-            <CoordinateCircles
-              center={directionalAnchor.center}
-              radiiKm={[
-                overlayRadiusKm * 0.4,
-                overlayRadiusKm * 0.8,
-                overlayRadiusKm * 1.15,
-              ]}
-              color="#94a3b8"
-              lineOpacity={0.35}
-              lineWidth={0.8}
-            />
-          ) : null}
-
           {clusteredPoints.features.length > 0 ? (
             <MapClusterLayer<PointProps>
               data={clusteredPoints}
@@ -992,9 +658,9 @@ export function ThreatNetwork({
         </MapView>
 
         {agentNews || (redZones && showRedZones) ? (
-          <div className="pointer-events-none absolute top-12 left-1/2 z-20 flex max-w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 flex-col items-center gap-1.5">
+          <div className="pointer-events-none absolute top-12 left-1/2 z-20 flex max-w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 flex-col items-center gap-1.5 max-md:top-28 max-md:right-12 max-md:left-3 max-md:max-w-none max-md:translate-x-0 max-md:items-stretch">
             {redZones && showRedZones ? (
-              <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-destructive/50 bg-destructive/15 py-1 pr-1 pl-3 text-xs text-foreground shadow-md backdrop-blur">
+              <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-md border border-destructive/50 bg-background py-1 pr-1 pl-3 text-xs text-foreground">
                 <span className="truncate">
                   Zona merah AI · {redZones.hazard} · {redZones.area} ·{" "}
                   {redZones.zones.length} lapis (estimasi)
@@ -1005,14 +671,14 @@ export function ThreatNetwork({
                   size="icon-xs"
                   onClick={() => setRedZones(null)}
                   aria-label="Hapus zona merah"
-                  className="shrink-0 rounded-full"
+                  className="shrink-0 rounded-md"
                 >
                   <X className="size-3" />
                 </Button>
               </div>
             ) : null}
             {agentNews ? (
-              <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border bg-background/95 py-1 pr-1 pl-3 text-xs text-foreground shadow-md backdrop-blur">
+              <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-md border border-border bg-background py-1 pr-1 pl-3 text-xs text-foreground">
                 <span className="truncate">
                   Hasil AI · “{agentNews.query}” ·{" "}
                   {agentNews.items.filter(hasCoords).length}/
@@ -1027,7 +693,7 @@ export function ThreatNetwork({
                     setSelectedId(null)
                   }}
                   aria-label="Hapus hasil pencarian berita"
-                  className="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+                  className="shrink-0 rounded-md text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-3" />
                 </Button>
@@ -1039,9 +705,7 @@ export function ThreatNetwork({
         <MapControls
           mapRef={mapRef}
           layerSidebarOpen={geo.layerSidebarOpen}
-          onToggleLayerSidebar={() =>
-            geo.setLayerSidebarOpen(!geo.layerSidebarOpen)
-          }
+          onToggleLayerSidebar={() => setLayerSidebarOpen(!geo.layerSidebarOpen)}
           showLinks={showLinks}
           showNews={showNews}
           newsLoading={newsLoading}

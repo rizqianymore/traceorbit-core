@@ -17,7 +17,7 @@ import { formatWib } from "~/lib/live-types"
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Evaluasi AI — TraceOrbit" },
+    { title: "Evaluasi AI · TraceOrbit" },
     { name: "robots", content: "noindex" },
   ]
 }
@@ -58,7 +58,7 @@ function StatsRow({ stats }: { stats: FeedbackStats }) {
       <StatCard
         label="Dinilai akurat"
         value={
-          stats.accuracyPercent === null ? "—" : `${stats.accuracyPercent}%`
+          stats.accuracyPercent === null ? "-" : `${stats.accuracyPercent}%`
         }
         hint={`${stats.up} akurat · ${stats.down} perlu koreksi`}
       />
@@ -84,8 +84,8 @@ export default function EvalPage({ loaderData }: Route.ComponentProps) {
   const { entries, stats } = loaderData
 
   return (
-    <div className="h-svh overflow-y-auto bg-[#121212]">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 py-10 sm:px-8">
+    <div className="h-full overflow-y-auto bg-[#121212]">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8 sm:py-10">
         <header className="flex flex-col gap-2">
           <div className="flex items-center gap-2 text-muted-foreground">
             <ClipboardCheck className="size-4" />
@@ -129,7 +129,7 @@ export default function EvalPage({ loaderData }: Route.ComponentProps) {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] ${
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] ${
                         up
                           ? "bg-emerald-500/15 text-emerald-300"
                           : "bg-amber-500/15 text-amber-300"

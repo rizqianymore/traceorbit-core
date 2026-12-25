@@ -18,7 +18,7 @@ export function MapSearch({
   const trimmed = query.trim()
 
   return (
-    <div className="absolute top-2 right-12 z-20 w-48 sm:w-60">
+    <div className="absolute top-2 right-12 z-20 w-48 sm:w-60 max-md:top-16 max-md:right-12 max-md:left-3 max-md:w-auto">
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
         <input
@@ -63,7 +63,7 @@ export function MapSearch({
                       : ""}
                   </span>
                 </span>
-                <span className="shrink-0 rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[9px] text-muted-foreground">
+                <span className="shrink-0 rounded-md bg-muted/60 px-1.5 py-0.5 text-[9px] text-muted-foreground">
                   {categoryLabel[signal.category]}
                 </span>
               </button>

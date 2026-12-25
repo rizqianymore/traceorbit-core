@@ -10,7 +10,7 @@ import { formatWib } from "~/lib/live-types"
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Pengaturan — TraceOrbit" },
+    { title: "Pengaturan · TraceOrbit" },
     { name: "robots", content: "noindex" },
   ]
 }
@@ -40,8 +40,8 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
   const { config, snapshot, economy, ai } = loaderData
 
   return (
-    <div className="h-svh overflow-y-auto bg-[#121212]">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 py-10 sm:px-8">
+    <div className="h-full overflow-y-auto bg-[#121212]">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8 sm:px-8 sm:py-10">
         <header className="flex flex-col gap-2">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Settings className="size-4" />
@@ -79,7 +79,7 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
                 label: "Latensi median",
                 value:
                   snapshot.summary.medianLatencyMs === null
-                    ? "—"
+                    ? "-"
                     : `${snapshot.summary.medianLatencyMs} ms`,
               },
               {
@@ -137,7 +137,7 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
                     </a>
                     <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                       {source.ok
-                        ? `${source.itemCount} item · ${source.latencyMs ?? "—"} ms`
+                        ? `${source.itemCount} item · ${source.latencyMs ?? "-"} ms`
                         : "gagal"}
                     </span>
                   </div>

@@ -7,7 +7,7 @@ import { formatWib } from "~/lib/live-types"
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Jejak audit — TraceOrbit" },
+    { title: "Jejak audit · TraceOrbit" },
     { name: "robots", content: "noindex" },
   ]
 }
@@ -20,8 +20,8 @@ export default function AuditPage({ loaderData }: Route.ComponentProps) {
   const { entries } = loaderData
 
   return (
-    <div className="h-svh overflow-y-auto bg-[#121212]">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 py-10 sm:px-8">
+    <div className="h-full overflow-y-auto bg-[#121212]">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8 sm:px-8 sm:py-10">
         <header className="flex flex-col gap-2">
           <div className="flex items-center gap-2 text-muted-foreground">
             <FileCheck2 className="size-4" />

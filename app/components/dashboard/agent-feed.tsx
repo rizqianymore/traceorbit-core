@@ -33,10 +33,10 @@ export function AgentFilters({
             type="button"
             onClick={() => onFilter(item)}
             aria-pressed={active}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+            className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
               active
-                ? "bg-white/90 text-black"
-                : "bg-white/[0.06] text-muted-foreground hover:text-foreground"
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted/60 text-muted-foreground hover:text-foreground"
             }`}
           >
             {item === "semua" ? "Semua" : categoryLabel[item]}
@@ -78,7 +78,7 @@ export function SignalFeed({
   }
 
   return (
-    <div className="mx-4 mt-3 flex min-h-0 flex-[0_0_38%] flex-col overflow-hidden rounded-xl bg-white/[0.03]">
+    <div className="mx-4 mt-3 flex min-h-0 flex-[0_0_38%] flex-col overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex items-center justify-between border-b border-white/5 px-3 py-2">
         <span className="text-xs font-medium text-muted-foreground">
           Sinyal live
@@ -151,7 +151,7 @@ export function SignalFeed({
       <div className="flex items-center justify-between gap-2 border-t border-white/5 px-3 py-1.5">
         <span className="text-[10px] text-muted-foreground">
           {snapshot.summary.signals} sinyal ·{" "}
-          {snapshot.summary.medianLatencyMs ?? "—"} ms median
+          {snapshot.summary.medianLatencyMs ?? "-"} ms median
         </span>
         <button
           type="button"

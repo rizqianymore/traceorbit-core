@@ -64,7 +64,6 @@ export {
   useGeoLayerStore,
   ALL_CATEGORIES,
   type BasemapMode,
-  type MapScenario,
 } from "~/components/geospatial/store"
 
 export {

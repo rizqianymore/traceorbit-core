@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Bot, ChevronLeft } from "lucide-react"
 
 import { AgentFilters, SignalFeed } from "~/components/dashboard/agent-feed"
 import { ChatThread } from "~/components/dashboard/agent-chat"
+import { useIsMobile } from "~/hooks/use-mobile"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { Button } from "~/components/ui/button"
 import type { ConnectionMapData } from "~/components/dashboard/connection-map"
@@ -47,12 +48,17 @@ export function AgentConsole({
   refreshing: boolean
 }) {
   const [collapsed, setCollapsed] = useState(false)
+  const isMobile = useIsMobile()
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState("")
   const [isSending, setIsSending] = useState(false)
   const [review, setReview] = useState<"idle" | "saving" | "saved" | "error">(
     "idle"
   )
+
+  useEffect(() => {
+    if (isMobile) setCollapsed(true)
+  }, [isMobile])
 
   const counts = useMemo(() => {
     const result: Record<CategoryFilter, number> = {
@@ -311,11 +317,10 @@ export function AgentConsole({
         aria-label="Buka panel agent"
         aria-expanded={false}
         title="Buka Trace AI"
-        className="absolute top-3 left-3 z-20 flex h-auto items-center gap-2.5 rounded-full bg-background/95 py-2 pr-3.5 pl-2 shadow-lg backdrop-blur hover:bg-accent"
+        className="absolute top-3 left-3 z-20 flex h-auto items-center gap-2 rounded-md border-border bg-background px-2.5 py-2 shadow-sm hover:bg-accent"
       >
-        <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
           <Bot className="size-3.5" />
-          <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-background" />
         </span>
         <span className="flex flex-col items-start">
           <span className="text-[13px] leading-tight font-medium">
@@ -334,13 +339,12 @@ export function AgentConsole({
     <aside
       role="dialog"
       aria-label="Trace AI"
-      className="absolute inset-y-0 left-0 z-20 flex h-full w-[min(26rem,100vw)] flex-col overflow-hidden border-r border-border bg-background/95 backdrop-blur-md max-sm:w-full"
+      className="absolute inset-y-0 left-0 z-20 flex h-full w-[min(26rem,100vw)] flex-col overflow-hidden border-r border-border bg-background max-md:fixed max-md:inset-0 max-md:z-40 max-md:h-dvh max-md:w-full max-md:border-r-0"
     >
       <header className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
         <div className="flex items-center gap-3">
-          <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
             <Bot className="size-[18px]" />
-            <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-background" />
           </span>
           <div className="flex flex-col">
             <p className="text-base leading-none font-medium">Trace AI</p>

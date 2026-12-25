@@ -3,30 +3,21 @@ import {
   Activity,
   ChevronDown,
   ChevronRight,
-  Circle,
-  CircleDot,
   CloudSun,
-  Compass,
-  Crosshair,
   Eye,
   EyeOff,
-  Fan,
   Grid3x3,
-  Hexagon,
   Layers,
   Link2,
   LoaderCircle,
-  Navigation,
   Newspaper,
   PanelLeftClose,
   Plane,
   Radar,
   RotateCcw,
   Search,
-  Shapes,
   ShieldAlert,
   Tags,
-  Wind,
   TrendingUp,
   TriangleAlert,
 } from "lucide-react"
@@ -98,7 +89,6 @@ export type LayerDefinition = {
   checked: boolean
   disabled?: boolean
   loading?: boolean
-  auto?: boolean
   onToggle: () => void
 }
 
@@ -111,16 +101,12 @@ export function LayerToggle({
   checked,
   disabled,
   loading,
-  auto,
   onToggle,
 }: LayerDefinition) {
   return (
     <div
-      title={
-        auto ? "Diatur otomatis oleh sistem sesuai konteks peta" : undefined
-      }
       className={`flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors ${
-        disabled ? "opacity-50" : "hover:bg-white/[0.04]"
+        disabled ? "opacity-50" : "hover:bg-muted/40"
       }`}
     >
       <span
@@ -147,23 +133,14 @@ export function LayerToggle({
       {loading ? (
         <LoaderCircle className="size-3 shrink-0 animate-spin text-muted-foreground" />
       ) : count !== undefined ? (
-        <span className="shrink-0 rounded-full bg-white/[0.05] px-1.5 py-0.5 text-[9px] tabular-nums text-muted-foreground">
+        <span className="shrink-0 rounded-md bg-muted/60 px-1.5 py-0.5 text-[9px] tabular-nums text-muted-foreground">
           {count}
         </span>
-      ) : null}
-      {auto ? (
-        <span
-          className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8px] leading-none ${
-            checked
-              ? "bg-muted text-foreground"
-              : "bg-white/[0.04] text-muted-foreground"
-          }`}
-        ></span>
       ) : null}
       <Switch
         size="sm"
         checked={checked}
-        disabled={disabled || loading || auto}
+        disabled={disabled || loading}
         aria-label={`Tampilkan layer ${label}`}
         onCheckedChange={onToggle}
         className="shrink-0"
@@ -440,112 +417,6 @@ export function LayerSidebar({
       ],
     },
     {
-      id: "directional",
-      label: "Overlay tambahan",
-      icon: <Compass className="size-3" />,
-      layers: [
-        {
-          id: "sector",
-          label: "Sector overlay",
-          description: "Bidang arah pandang sektor",
-          icon: <Compass className="size-3" />,
-          color: "#38bdf8",
-          checked: store.showSector,
-          onToggle: store.toggleSector,
-        },
-        {
-          id: "fov",
-          label: "FOV cone",
-          description: "Kerucut field of view",
-          icon: <Eye className="size-3" />,
-          color: "#c4b5fd",
-          checked: store.showFov,
-          onToggle: store.toggleFov,
-        },
-        {
-          id: "azimuth",
-          label: "Azimuth fan",
-          description: "Kipas azimuth dari titik fokus",
-          icon: <Fan className="size-3" />,
-          color: "#a78bfa",
-          checked: store.showAzimuth,
-          onToggle: store.toggleAzimuth,
-        },
-        {
-          id: "buffer",
-          label: "Buffer zone",
-          description: "Zona penyangga geospasial",
-          icon: <CircleDot className="size-3" />,
-          color: "#22d3ee",
-          checked: store.showBuffer,
-          onToggle: store.toggleBuffer,
-        },
-        {
-          id: "ellipse",
-          label: "Ellipse overlay",
-          description: "Elips jangkauan berotasi",
-          icon: <Shapes className="size-3" />,
-          color: "#f472b6",
-          checked: store.showEllipse,
-          onToggle: store.toggleEllipse,
-        },
-        {
-          id: "footprint",
-          label: "Polygon footprint",
-          description: "Jejak poligon wilayah terdampak",
-          icon: <Hexagon className="size-3" />,
-          color: "#f97316",
-          checked: store.showFootprint,
-          onToggle: store.toggleFootprint,
-        },
-        {
-          id: "coverage",
-          label: "Coverage area",
-          description: "Gabungan cakupan zona aktif",
-          icon: <Radar className="size-3" />,
-          color: "#fb923c",
-          checked: store.showCoverage,
-          onToggle: store.toggleCoverage,
-        },
-        {
-          id: "bearing",
-          label: "Bearing visualization",
-          description: "Garis arah dan sudut azimuth",
-          icon: <Navigation className="size-3" />,
-          color: "#e9d5ff",
-          checked: store.showBearing,
-          onToggle: store.toggleBearing,
-        },
-        {
-          id: "radar",
-          label: "Radar sweep",
-          description: "Sapuan radar berputar",
-          icon: <Wind className="size-3" />,
-          color: "#38bdf8",
-          checked: store.showRadar,
-          onToggle: store.toggleRadar,
-        },
-        {
-          id: "voronoi",
-          label: "Voronoi polygon",
-          description: "Sel terdekat antar sinyal",
-          icon: <Shapes className="size-3" />,
-          color: "#94a3b8",
-          checked: store.showVoronoi,
-          onToggle: store.toggleVoronoi,
-        },
-        {
-          id: "coord-circles",
-          label: "Lingkaran koordinat",
-          description: "Cincin jarak konsentris",
-          icon: <Circle className="size-3" />,
-          color: "#94a3b8",
-          checked: store.showCoordCircles,
-          onToggle: store.toggleCoordCircles,
-        },
-      ],
-    },
-    {
       id: "risk",
       label: "Filter risiko",
       icon: <TriangleAlert className="size-3" />,
@@ -563,20 +434,10 @@ export function LayerSidebar({
     },
   ]
 
-  const managedGroups = groups.map((group) =>
-    store.autoLayers && (group.id === "overlays" || group.id === "directional")
-      ? {
-          ...group,
-          onToggleVisibility: undefined,
-          layers: group.layers.map((layer) => ({ ...layer, auto: true })),
-        }
-      : group
-  )
-
   return (
     <aside
       aria-label="Manajemen layer peta"
-      className="absolute inset-y-0 left-0 z-30 flex w-72 max-w-[85vw] flex-col border-r border-white/10 bg-[#121212]/95 shadow-2xl backdrop-blur-md md:relative md:z-auto md:w-64 md:max-w-none md:shadow-none"
+      className="absolute inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-border bg-background md:relative md:z-auto md:w-64 md:max-w-none"
     >
       <div className="flex items-center gap-2 px-3 py-3">
         <span className="flex size-7 items-center justify-center rounded-lg bg-muted text-muted-foreground">
@@ -588,7 +449,6 @@ export function LayerSidebar({
             {snapshot.summary.sourcesOnline}/{snapshot.summary.sourcesTotal}{" "}
             sumber live · {snapshot.summary.signals} sinyal
           </p>
-          {store.autoLayers ? null : null}
         </div>
         <button
           type="button"
@@ -602,7 +462,7 @@ export function LayerSidebar({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2.5">
-        <LayerTree groups={managedGroups} query={store.layerQuery} />
+        <LayerTree groups={groups} query={store.layerQuery} />
       </div>
 
       <div className="flex items-center justify-between px-3 py-2.5">
