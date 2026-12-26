@@ -1,0 +1,175 @@
+import {
+  clientAddress,
+  rateLimit,
+  type RateLimitResult,
+} from "~/lib/rate-limit.server"
+
+export function isSameOrigin(request: Request) {
+  const expected = new URL(request.url).origin
+  const origin = request.headers.get("origin")
+  if (origin) {
+    try {
+      return new URL(origin).origin === expected
+    } catch {
+      return false
+    }
+  }
+  const referer = request.headers.get("referer")
+  if (!referer) return true
+  try {
+    return new URL(referer).origin === expected
+  } catch {
+    return false
+  }
+}
+
+export function rejectCrossOrigin(request: Request): Response | null {
+  if (isSameOrigin(request)) return null
+  return Response.json(
+    { error: "Permintaan lintas origin ditolak." },
+    { status: 403, headers: { "Cache-Control": "no-store" } }
+  )
+}
+
+export type JsonBodyResult<T> =
+  { data: T; error: null } | { data: null; error: Response }
+
+export type FormDataResult =
+  { data: FormData; error: null } | { data: null; error: Response }
+
+function bodyError(message: string, status: number) {
+  return Response.json(
+    { error: message },
+    { status, headers: { "Cache-Control": "no-store" } }
+  )
+}
+
+async function readBoundedBytes(
+  request: Request,
+  maxBytes: number
+): Promise<
+  { bytes: Uint8Array; error: null } | { bytes: null; error: Response }
+> {
+  const declaredHeader = request.headers.get("content-length")
+  if (declaredHeader) {
+    const declared = Number(declaredHeader)
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      return {
+        bytes: null,
+        error: bodyError("Body permintaan terlalu besar.", 413),
+      }
+    }
+  }
+
+  if (!request.body) {
+    return { bytes: new Uint8Array(0), error: null }
+  }
+
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value || value.byteLength === 0) continue
+      total += value.byteLength
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {})
+        return {
+          bytes: null,
+          error: bodyError("Body permintaan terlalu besar.", 413),
+        }
+      }
+      chunks.push(value)
+    }
+  } catch {
+    return {
+      bytes: null,
+      error: bodyError("Body permintaan tidak dapat dibaca.", 400),
+    }
+  }
+
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return { bytes, error: null }
+}
+
+export async function readJsonBody<T>(
+  request: Request,
+  maxBytes = 32_768
+): Promise<JsonBodyResult<T>> {
+  const result = await readBoundedBytes(request, maxBytes)
+  if (result.error) return { data: null, error: result.error }
+
+  const text = new TextDecoder().decode(result.bytes)
+  if (!text.trim()) return { data: {} as T, error: null }
+
+  try {
+    return { data: JSON.parse(text) as T, error: null }
+  } catch {
+    return {
+      data: null,
+      error: bodyError("Format JSON tidak valid.", 400),
+    }
+  }
+}
+
+export async function readFormData(
+  request: Request,
+  maxBytes = 32_768
+): Promise<FormDataResult> {
+  const result = await readBoundedBytes(request, maxBytes)
+  if (result.error) return { data: null, error: result.error }
+
+  const contentType =
+    request.headers.get("content-type") ?? "application/x-www-form-urlencoded"
+  try {
+    const body = result.bytes.buffer.slice(
+      result.bytes.byteOffset,
+      result.bytes.byteOffset + result.bytes.byteLength
+    ) as ArrayBuffer
+    const form = await new Response(body, {
+      headers: { "content-type": contentType },
+    }).formData()
+    return { data: form, error: null }
+  } catch {
+    return {
+      data: null,
+      error: bodyError("Format form tidak valid.", 400),
+    }
+  }
+}
+
+export function checkRateLimit(
+  request: Request,
+  userId: string | null,
+  scope: string,
+  limit: number,
+  windowMs: number
+): RateLimitResult {
+  const key = userId
+    ? `${scope}:user:${userId}`
+    : `${scope}:ip:${clientAddress(request)}`
+  return rateLimit(key, limit, windowMs)
+}
+
+export function rateLimitResponse(result: RateLimitResult): Response {
+  return Response.json(
+    {
+      error: `Terlalu banyak permintaan. Coba lagi dalam ${result.retryAfterSeconds} detik.`,
+    },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(result.retryAfterSeconds),
+        "Cache-Control": "no-store",
+      },
+    }
+  )
+}

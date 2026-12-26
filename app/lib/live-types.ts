@@ -25,12 +25,7 @@ export type LiveSignal = {
   locationPrecision?: "city" | "area" | "country" | "query" | "unknown"
 
   locationSource?:
-    | "title"
-    | "description"
-    | "geocode"
-    | "query"
-    | "gdacs"
-    | "fallback"
+    "title" | "description" | "geocode" | "query" | "gdacs" | "fallback"
 }
 
 export type LiveSource = {

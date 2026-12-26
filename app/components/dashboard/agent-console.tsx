@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { useNavigate } from "react-router"
 import { Bot, ChevronLeft } from "lucide-react"
 
 import { AgentFilters, SignalFeed } from "~/components/dashboard/agent-feed"
@@ -49,6 +50,7 @@ export function AgentConsole({
 }) {
   const [collapsed, setCollapsed] = useState(false)
   const isMobile = useIsMobile()
+  const navigate = useNavigate()
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState("")
   const [isSending, setIsSending] = useState(false)
@@ -82,6 +84,10 @@ export function AgentConsole({
     return list.slice(0, 40)
   }, [snapshot.signals, filter])
 
+  const handleAuthLoss = (status: number) => {
+    if (status === 401) navigate("/login")
+  }
+
   const sendMessage = async (override?: string) => {
     const text = (override ?? input).trim()
     if (!text || isSending) return
@@ -105,6 +111,7 @@ export function AgentConsole({
           },
         }),
       })
+      handleAuthLoss(response.status)
       const data = (await response.json()) as {
         reply?: string
         error?: string
@@ -223,6 +230,7 @@ export function AgentConsole({
           actor: "Analis",
         }),
       })
+      handleAuthLoss(response.status)
       setMessages((previous) =>
         previous.map((message) =>
           message.id === messageId
@@ -270,7 +278,7 @@ export function AgentConsole({
     )
     if (!target) return
     try {
-      await fetch("/api/audit", {
+      const response = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -283,6 +291,7 @@ export function AgentConsole({
           detail: target,
         }),
       })
+      handleAuthLoss(response.status)
     } catch {}
   }
 
@@ -302,6 +311,7 @@ export function AgentConsole({
             `snapshot ${snapshot.generatedAt}.`,
         }),
       })
+      handleAuthLoss(response.status)
       setReview(response.ok ? "saved" : "error")
     } catch {
       setReview("error")

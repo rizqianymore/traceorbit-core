@@ -302,8 +302,6 @@ async function runSource<T>(
   return promise
 }
 
-/* ------------------------------ TradingView ------------------------------ */
-
 type TvSymbol = {
   symbol: string
   group: MarketGroup
@@ -311,7 +309,6 @@ type TvSymbol = {
 }
 
 const TV_SYMBOLS: TvSymbol[] = [
-  // Indeks acuan
   { symbol: "IDX:COMPOSITE", group: "indeks", fallbackName: "IHSG" },
   { symbol: "IDX:IDX30", group: "indeks", fallbackName: "IDX30" },
   { symbol: "SP:SPX", group: "indeks", fallbackName: "S&P 500" },
@@ -324,7 +321,6 @@ const TV_SYMBOLS: TvSymbol[] = [
   { symbol: "BSE:SENSEX", group: "indeks", fallbackName: "BSE Sensex" },
   { symbol: "TVC:STI", group: "indeks", fallbackName: "Straits Times" },
   { symbol: "TVC:DXY", group: "indeks", fallbackName: "Dolar Index (DXY)" },
-  // Saham IDX likuid
   { symbol: "IDX:BBCA", group: "saham", fallbackName: "Bank Central Asia" },
   { symbol: "IDX:BBRI", group: "saham", fallbackName: "Bank Rakyat Indonesia" },
   { symbol: "IDX:BMRI", group: "saham", fallbackName: "Bank Mandiri" },
@@ -361,7 +357,6 @@ const TV_SYMBOLS: TvSymbol[] = [
   { symbol: "IDX:ESSA", group: "saham", fallbackName: "Essa Industries" },
   { symbol: "IDX:EXCL", group: "saham", fallbackName: "XL Axiata" },
   { symbol: "IDX:ISAT", group: "saham", fallbackName: "Indosat Ooredoo" },
-  // Valas
   { symbol: "FX_IDC:USDIDR", group: "valas", fallbackName: "USD/IDR" },
   { symbol: "FX_IDC:EURIDR", group: "valas", fallbackName: "EUR/IDR" },
   { symbol: "FX_IDC:SGDIDR", group: "valas", fallbackName: "SGD/IDR" },
@@ -375,7 +370,6 @@ const TV_SYMBOLS: TvSymbol[] = [
   { symbol: "FX_IDC:THBIDR", group: "valas", fallbackName: "THB/IDR" },
   { symbol: "FX_IDC:CHFIDR", group: "valas", fallbackName: "CHF/IDR" },
   { symbol: "FX_IDC:CADIDR", group: "valas", fallbackName: "CAD/IDR" },
-  // Obligasi acuan
   { symbol: "TVC:US10Y", group: "obligasi", fallbackName: "US Treasury 10Y" },
   { symbol: "TVC:US02Y", group: "obligasi", fallbackName: "US Treasury 2Y" },
   { symbol: "TVC:US30Y", group: "obligasi", fallbackName: "US Treasury 30Y" },
@@ -383,7 +377,6 @@ const TV_SYMBOLS: TvSymbol[] = [
   { symbol: "TVC:JP10Y", group: "obligasi", fallbackName: "JGB Jepang 10Y" },
   { symbol: "TVC:DE10Y", group: "obligasi", fallbackName: "Bund Jerman 10Y" },
   { symbol: "TVC:GB10Y", group: "obligasi", fallbackName: "Gilt Inggris 10Y" },
-  // Komoditas
   { symbol: "COMEX:GC1!", group: "komoditas", fallbackName: "Emas (futures)" },
   { symbol: "COMEX:SI1!", group: "komoditas", fallbackName: "Perak (futures)" },
   {
@@ -422,7 +415,6 @@ const TV_SYMBOLS: TvSymbol[] = [
   { symbol: "ICEUS:SB1!", group: "komoditas", fallbackName: "Gula" },
   { symbol: "ICEUS:CC1!", group: "komoditas", fallbackName: "Kakao" },
   { symbol: "ICEUS:CT1!", group: "komoditas", fallbackName: "Kapas" },
-  // Kripto
   { symbol: "BINANCE:BTCUSDT", group: "kripto", fallbackName: "Bitcoin" },
   { symbol: "BINANCE:ETHUSDT", group: "kripto", fallbackName: "Ethereum" },
   { symbol: "BINANCE:BNBUSDT", group: "kripto", fallbackName: "BNB" },
@@ -521,8 +513,6 @@ async function loadMarkets(): Promise<MarketQuote[]> {
   return quotes
 }
 
-/* ------------------------------ Frankfurter ------------------------------ */
-
 const FX_NAMES: Record<string, string> = {
   USD: "Dolar AS",
   EUR: "Euro",
@@ -575,8 +565,6 @@ async function loadFx(): Promise<{ rates: FxRate[]; date: string | null }> {
 
   return { rates, date: data.date ?? null }
 }
-
-/* ------------------------------- World Bank ------------------------------ */
 
 const MACRO_DEFS = [
   {
@@ -740,8 +728,6 @@ async function loadMacro(): Promise<MacroIndicator[]> {
   return indicators
 }
 
-/* ------------------------------- CoinGecko ------------------------------- */
-
 type CoinPrice = {
   usd?: number
   idr?: number
@@ -827,8 +813,6 @@ async function loadCrypto(): Promise<{
   }
 }
 
-/* ----------------------------- Alternative.me ---------------------------- */
-
 async function loadFearGreed(): Promise<{
   value: number
   label: string
@@ -855,8 +839,6 @@ async function loadFearGreed(): Promise<{
         : null,
   }
 }
-
-/* --------------------------- World Bank peers ---------------------------- */
 
 const PEER_COUNTRIES = [
   { code: "IDN", name: "Indonesia" },
@@ -897,8 +879,6 @@ async function loadPeers(): Promise<PeerEconomy[]> {
   }
   return rows
 }
-
-/* ---------------------------- Berita ekonomi ----------------------------- */
 
 const TOPIC_RULES: Array<{ topic: EconomyNewsTopic; pattern: RegExp }> = [
   {
@@ -1019,13 +999,11 @@ function mergeEconomyNews(
   return merged.slice(0, 60)
 }
 
-/* ------------------------------- Snapshot -------------------------------- */
-
 let snapshotCache: { at: number; snapshot: EconomySnapshot } | null = null
 let snapshotInflight: Promise<EconomySnapshot> | null = null
 
 export async function getEconomySnapshot(): Promise<EconomySnapshot> {
-  if (snapshotCache && Date.now() - snapshotCache.at < 10_000) {
+  if (snapshotCache && Date.now() - snapshotCache.at < 30_000) {
     return snapshotCache.snapshot
   }
   if (snapshotInflight) return snapshotInflight

@@ -56,7 +56,7 @@ function prepareLand(rings: Ring[]): PreparedLand {
       cosLat[offset + i] = Math.cos(latRad)
       lon[offset + i] = (lng - CENTER_LON) * DEG
     }
-    // Orientasi spherical menentukan arah busur horizon saat clipping.
+
     let solid = 0
     if (ring.length >= 3) {
       const ax = cosLat[offset] * Math.sin(lon[offset])
@@ -156,7 +156,6 @@ function drawGlobe(
     return [x0 * cr - y1 * sr, x0 * sr + y1 * cr, z1] as const
   }
 
-  // Graticule: faint, keeps the spin readable without competing with coastlines.
   ctx.strokeStyle = "rgba(244, 244, 239, 0.045)"
   ctx.lineWidth = Math.max(0.7, dpr * 0.9)
   ctx.beginPath()
@@ -258,8 +257,6 @@ function drawGlobe(
         continue
       }
 
-      // Mulai dari titik masuk hemisphere agar run yang melintasi akhir array
-      // tidak terpecah menjadi dua subpath.
       let entryIdx = -1
       for (let i = 0; i < length; i++) {
         const prev = (i - 1 + length) % length
@@ -270,7 +267,6 @@ function drawGlobe(
       }
       if (entryIdx < 0) continue
 
-      // Kumpulkan run yang terlihat beserta titik masuk/keluar horizon.
       const runs: ClippedRun[] = []
       let prev = (entryIdx - 1 + length) % length
       const [entryX, entryY] = horizonPoint(
@@ -331,9 +327,6 @@ function drawGlobe(
         prev = curr
       }
 
-      // Sambungkan tiap exit ke entry terdekat searah orientasi ring di
-      // sepanjang lingkaran horizon. Ini memasangkan run yang benar walau
-      // ring memotong horizon lebih dari dua kali.
       for (let i = 0; i < runs.length; i++) {
         const currentRun = runs[i]
         let best = i
@@ -405,12 +398,7 @@ function drawGlobe(
       }
     }
 
-    const landFill = ctx.createLinearGradient(
-      cx - r,
-      cy - r,
-      cx + r,
-      cy + r
-    )
+    const landFill = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r)
     landFill.addColorStop(0, "#5b605a")
     landFill.addColorStop(0.55, "#3d423e")
     landFill.addColorStop(1, "#262a28")

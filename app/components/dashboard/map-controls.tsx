@@ -26,10 +26,10 @@ const BASEMAPS: Array<{
   label: string
   icon: React.ReactNode
 }> = [
-    { id: "dark", label: "Gelap", icon: <MoonStar className="size-3" /> },
-    { id: "light", label: "Terang", icon: <Sun className="size-3" /> },
-    { id: "satellite", label: "Satelit", icon: <Satellite className="size-3" /> },
-  ]
+  { id: "dark", label: "Gelap", icon: <MoonStar className="size-3" /> },
+  { id: "light", label: "Terang", icon: <Sun className="size-3" /> },
+  { id: "satellite", label: "Satelit", icon: <Satellite className="size-3" /> },
+]
 
 export function MapControls({
   mapRef,
@@ -96,10 +96,11 @@ export function MapControls({
                     type="button"
                     aria-pressed={active}
                     onClick={() => store.setBasemap(basemap.id)}
-                    className={`flex items-center justify-center gap-1 rounded-md px-1 py-1 text-[10px] font-medium transition-colors ${active
+                    className={`flex items-center justify-center gap-1 rounded-md px-1 py-1 text-[10px] font-medium transition-colors ${
+                      active
                         ? "bg-white/10 text-foreground"
                         : "text-muted-foreground hover:text-foreground"
-                      }`}
+                    }`}
                   >
                     {basemap.icon}
                     {basemap.label}
@@ -137,8 +138,9 @@ export function MapControls({
           }
           aria-pressed={panelOpen}
           onClick={() => setPanelOpen(!panelOpen)}
-          className={`${buttonClass} ${panelOpen ? "bg-accent text-foreground" : "text-muted-foreground"
-            }`}
+          className={`${buttonClass} ${
+            panelOpen ? "bg-accent text-foreground" : "text-muted-foreground"
+          }`}
         >
           <SlidersHorizontal className="size-4" />
         </button>
@@ -156,10 +158,11 @@ export function MapControls({
           }
           aria-pressed={layerSidebarOpen}
           onClick={onToggleLayerSidebar}
-          className={`${buttonClass} ${layerSidebarOpen
+          className={`${buttonClass} ${
+            layerSidebarOpen
               ? "bg-accent text-foreground"
               : "text-muted-foreground"
-            }`}
+          }`}
         >
           <Layers className="size-4" />
         </button>
@@ -218,8 +221,9 @@ export function MapControls({
           aria-label={showLinks ? "Sembunyikan koneksi" : "Tampilkan koneksi"}
           aria-pressed={showLinks}
           onClick={onToggleLinks}
-          className={`${buttonClass} ${showLinks ? "bg-accent text-foreground" : "text-muted-foreground"
-            }`}
+          className={`${buttonClass} ${
+            showLinks ? "bg-accent text-foreground" : "text-muted-foreground"
+          }`}
         >
           <Radio className="size-4" />
         </button>
@@ -229,8 +233,9 @@ export function MapControls({
           aria-label={showNews ? "Sembunyikan berita" : "Tampilkan berita"}
           aria-pressed={showNews}
           onClick={onToggleNews}
-          className={`${buttonClass} ${showNews ? "bg-accent text-foreground" : "text-muted-foreground"
-            }`}
+          className={`${buttonClass} ${
+            showNews ? "bg-accent text-foreground" : "text-muted-foreground"
+          }`}
         >
           {newsLoading ? (
             <LoaderCircle className="size-4 animate-spin" />
@@ -252,8 +257,9 @@ export function MapControls({
           }
           aria-pressed={showZones}
           onClick={onToggleZones}
-          className={`${buttonClass} ${showZones ? "bg-accent text-foreground" : "text-muted-foreground"
-            }`}
+          className={`${buttonClass} ${
+            showZones ? "bg-accent text-foreground" : "text-muted-foreground"
+          }`}
         >
           <Radar className="size-4" />
         </button>
@@ -265,10 +271,11 @@ export function MapControls({
           }
           aria-pressed={showAllLabels}
           onClick={onToggleLabels}
-          className={`${buttonClass} ${showAllLabels
+          className={`${buttonClass} ${
+            showAllLabels
               ? "bg-accent text-foreground"
               : "text-muted-foreground"
-            }`}
+          }`}
         >
           <Tags className="size-4" />
         </button>
@@ -282,8 +289,9 @@ export function MapControls({
           }
           aria-pressed={criticalOnly}
           onClick={onToggleCritical}
-          className={`${buttonClass} ${criticalOnly ? "bg-accent text-foreground" : "text-muted-foreground"
-            }`}
+          className={`${buttonClass} ${
+            criticalOnly ? "bg-accent text-foreground" : "text-muted-foreground"
+          }`}
         >
           <TriangleAlert className="size-4" />
         </button>

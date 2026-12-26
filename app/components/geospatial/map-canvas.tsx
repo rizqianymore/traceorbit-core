@@ -76,9 +76,7 @@ export function OsmTileLayer({ visible }: { visible: boolean }) {
       } else if (map.getLayer(OSM_LAYER)) {
         map.setLayoutProperty(OSM_LAYER, "visibility", "none")
       }
-    } catch {
-      // Abaikan jika style belum siap
-    }
+    } catch {}
   }, [map, isLoaded, visible])
 
   return null

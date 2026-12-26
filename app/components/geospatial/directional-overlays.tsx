@@ -147,8 +147,6 @@ export function DirectionalSectorOverlay({
   )
 }
 
-/* ------------------------- Field of View (FOV) cone --------------------- */
-
 export function FieldOfViewCone({
   center,
   radiusKm,
@@ -182,8 +180,6 @@ export function FieldOfViewCone({
   )
 }
 
-/* ------------------------------ Azimuth fan ----------------------------- */
-
 export function AzimuthFan({
   center,
   radiusKm,
@@ -216,8 +212,6 @@ export function AzimuthFan({
     />
   )
 }
-
-/* --------------------------- Geospatial buffer -------------------------- */
 
 export function GeospatialBufferZone({
   center,
@@ -272,8 +266,6 @@ export function GeospatialBufferZone({
   )
 }
 
-/* ----------------------------- Ellipse overlay -------------------------- */
-
 export function EllipseOverlay({
   center,
   semiMajorKm,
@@ -324,8 +316,6 @@ export function EllipseOverlay({
     />
   )
 }
-
-/* ---------------------------- Polygon footprint ------------------------- */
 
 export function PolygonFootprint({
   id,
@@ -388,8 +378,6 @@ export function PolygonFootprint({
     />
   )
 }
-
-/* ----------------------------- Coverage area ---------------------------- */
 
 export function CoverageArea({
   zones,
@@ -458,8 +446,6 @@ export function CoverageArea({
     />
   )
 }
-
-/* --------------------------- Bearing visualization ---------------------- */
 
 export function BearingVisualization({
   origin,
@@ -539,8 +525,6 @@ export function BearingVisualization({
   )
 }
 
-/* -------------------------------- Radar sweep --------------------------- */
-
 export function RadarSweep({
   center,
   radiusKm,
@@ -608,8 +592,6 @@ export function RadarSweep({
     </>
   )
 }
-
-/* ------------------------------ Voronoi polygon ------------------------- */
 
 export function VoronoiPolygon({
   points,
@@ -693,8 +675,6 @@ export function VoronoiPolygon({
     />
   )
 }
-
-/* --------------------------- Coordinate circles ------------------------- */
 
 export function CoordinateCircles({
   center,

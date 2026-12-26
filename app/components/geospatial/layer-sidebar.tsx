@@ -251,8 +251,6 @@ export function LayerTree({
   )
 }
 
-/* ------------------------------- Sidebar -------------------------------- */
-
 const CATEGORY_ICONS: Record<LiveCategory, ReactNode> = {
   gempa: <Activity className="size-3" />,
   cuaca: <CloudSun className="size-3" />,

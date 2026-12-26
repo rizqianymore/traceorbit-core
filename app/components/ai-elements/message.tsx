@@ -8,12 +8,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "~/components/ui/tooltip"
-import { clsx, type ClassValue } from "clsx"
-const cn = (...inputs: ClassValue[]) => clsx(inputs)
-import { cjk } from "@streamdown/cjk"
+import { cn } from "cn"
 import { code } from "@streamdown/code"
-import { math } from "@streamdown/math"
-import { mermaid } from "@streamdown/mermaid"
 import type { UIMessage } from "ai"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import type { ComponentProps, HTMLAttributes, ReactElement } from "react"
@@ -317,7 +313,7 @@ export const MessageBranchPage = ({
 
 export type MessageResponseProps = ComponentProps<typeof Streamdown>
 
-const streamdownPlugins = { cjk, code, math, mermaid }
+const streamdownPlugins = { code }
 
 export const MessageResponse = memo(
   ({ className, ...props }: MessageResponseProps) => (

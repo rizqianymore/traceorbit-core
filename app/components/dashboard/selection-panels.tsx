@@ -48,7 +48,8 @@ export function SelectionPanels({
                 className="size-2 rounded-full"
                 style={{ backgroundColor: categoryColor[signal.category] }}
               />
-              {categoryLabel[signal.category]} · {severityLabel[signal.severity]}
+              {categoryLabel[signal.category]} ·{" "}
+              {severityLabel[signal.severity]}
             </span>
             <h3 className="text-sm leading-snug font-semibold text-foreground">
               {signal.title}
@@ -121,7 +122,8 @@ export function SelectionPanels({
             {connection.label}
           </p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Dihitung secara presisi dari koordinat sinyal live, bukan asumsi rute.
+            Dihitung secara presisi dari koordinat sinyal live, bukan asumsi
+            rute.
           </p>
         </div>
       ) : null}

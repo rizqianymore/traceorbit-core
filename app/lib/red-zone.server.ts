@@ -138,10 +138,6 @@ function matchVenue(text: string): Venue | undefined {
   )
 }
 
-/**
- * Deteksi permintaan membuat zona merah ala Palantir di peta untuk wilayah
- * dan ancaman tertentu (mis. "buat zona merah banjir di DPR").
- */
 export function planRedZone(message: string): RedZoneRequest {
   const text = message.trim()
   const empty: RedZoneRequest = {
@@ -186,7 +182,6 @@ export function planRedZone(message: string): RedZoneRequest {
     longitude = region.longitude
     latitude = region.latitude
   } else {
-    // Default demo: pusat Jakarta.
     area = "Jakarta (default demo)"
     areaShort = "Jakarta"
     searchArea = "Jakarta"
@@ -221,10 +216,6 @@ function hazardPattern(hazard: string) {
   return HAZARD_DEFS.find((def) => def.hazard === hazard)?.pattern ?? null
 }
 
-/**
- * Bangun 3 lapis poligon zona merah (inti, tekanan, perimeter) sebagai
- * estimasi visual radius risiko. Tidak menghapus sinyal atau zona lain.
- */
 export function buildRedZonePlan(
   request: RedZoneRequest,
   signals: LiveSignal[],

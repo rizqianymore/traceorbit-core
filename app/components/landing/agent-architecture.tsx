@@ -154,10 +154,7 @@ export function AgentArchitecture() {
 
             <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
               {controls.map((control) => (
-                <div
-                  key={control.title}
-                  className="flex flex-col gap-1 pt-4"
-                >
+                <div key={control.title} className="flex flex-col gap-1 pt-4">
                   <p className="text-sm font-medium">{control.title}</p>
                   <p className="text-sm leading-relaxed text-muted-foreground">
                     {control.description}

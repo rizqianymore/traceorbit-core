@@ -1,7 +1,7 @@
 import type { Route } from "./+types/api.agent"
 import { appendAudit } from "~/lib/audit-store.server"
 import { loadServerEnv } from "~/lib/env.server"
-import { fetchJson } from "~/lib/http-client.server"
+import { fetchJson, TtlCache } from "~/lib/http-client.server"
 import { getEconomySnapshot } from "~/lib/economy-data.server"
 import type { EconomySnapshot } from "~/lib/economy-types"
 import { getLiveSnapshot } from "~/lib/live-data.server"
@@ -11,7 +11,22 @@ import {
   planNewsSearch,
   searchNews,
 } from "~/lib/news-search.server"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  readJsonBody,
+  rejectCrossOrigin,
+} from "~/lib/request-guard.server"
 import { buildRedZonePlan, planRedZone } from "~/lib/red-zone.server"
+import {
+  requireApiUser,
+  resolveUser,
+  storeContext,
+  withAuthHeaders,
+} from "~/lib/supabase.server"
+
+const AGENT_RATE_LIMIT = 12
+const AGENT_RATE_WINDOW_MS = 60_000
 
 interface AgentRequestBody {
   message?: string
@@ -65,53 +80,60 @@ Balas HANYA dalam JSON valid kompak (tanpa markdown fence, tanpa komentar):
 - "connectionMap": wajib diisi jika meminta hubungan/dampak/peta koneksi dengan format {"title":"Judul","nodes":[{"id":"n1","label":"Singkat","type":"Kategori","description":"Ringkas"}],"edges":[{"from":"n1","to":"n2","label":"relasi"}]}.
 - Jangan pernah membahas nama field internal JSON di dalam "reply".`
 
+type DynamicCityWeather = {
+  name: string
+  region: string
+  latitude: number
+  longitude: number
+  source: string
+  current: Record<string, unknown> | null
+}
+
+const cityWeatherCache = new TtlCache<DynamicCityWeather | null>(10 * 60_000)
+
 async function fetchDynamicCityWeather(message: string) {
   const match = message.match(
     /(?:analis[aei]|cek|pantau|kondisi|cuaca)\s+(?:kota\s+)?([a-zA-Z\s]{3,24})/i
   )
-  const cityQuery = match?.[1]?.trim()
+  const cityQuery = match?.[1]?.trim().toLowerCase()
   if (!cityQuery) return null
 
-  try {
-    const geoData = await fetchJson<{
-      results?: Array<{
-        name: string
-        admin1?: string
-        country?: string
-        latitude: number
-        longitude: number
-      }>
-    }>(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityQuery)}&count=1&language=id`,
-      { timeoutMs: 8_000, attempts: 2 }
-    )
-    const place = geoData.results?.[0]
-    if (!place) return null
+  return cityWeatherCache.get(cityQuery, async () => {
+    try {
+      const geoData = await fetchJson<{
+        results?: Array<{
+          name: string
+          admin1?: string
+          country?: string
+          latitude: number
+          longitude: number
+        }>
+      }>(
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityQuery)}&count=1&language=id`,
+        { timeoutMs: 8_000, attempts: 2 }
+      )
+      const place = geoData.results?.[0]
+      if (!place) return null
 
-    const weatherData = await fetchJson<{
-      current?: {
-        time?: string
-        temperature_2m?: number
-        relative_humidity_2m?: number
-        wind_speed_10m?: number
-        precipitation?: number
+      const weatherData = await fetchJson<{
+        current?: Record<string, unknown>
+      }>(
+        `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation`,
+        { timeoutMs: 8_000, attempts: 2 }
+      ).catch(() => null)
+
+      return {
+        name: place.name,
+        region: place.admin1 ?? place.country ?? "",
+        latitude: place.latitude,
+        longitude: place.longitude,
+        source: "Open-Meteo Live Geocoding",
+        current: weatherData?.current ?? null,
       }
-    }>(
-      `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation`,
-      { timeoutMs: 8_000, attempts: 2 }
-    ).catch(() => null)
-
-    return {
-      name: place.name,
-      region: place.admin1 ?? place.country ?? "",
-      latitude: place.latitude,
-      longitude: place.longitude,
-      source: "Open-Meteo Live Geocoding",
-      current: weatherData?.current ?? null,
+    } catch {
+      return null
     }
-  } catch {
-    return null
-  }
+  })
 }
 
 function signalAge(occurredAt: string | null, referenceAt: string) {
@@ -151,7 +173,7 @@ function compactSignal(
     waktu: formatWib(signal.occurredAt),
     tingkat: signal.severity,
     ...signalAge(signal.occurredAt, referenceAt),
-    detail: signal.detail.slice(0, 320),
+    detail: signal.detail.slice(0, 240),
   }
 }
 
@@ -222,7 +244,7 @@ function compactEconomy(economy: EconomySnapshot) {
           })),
         }
       : null,
-    beritaEkonomi: economy.news.slice(0, 15).map((item) => ({
+    beritaEkonomi: economy.news.slice(0, 10).map((item) => ({
       judul: item.title,
       sumber: item.source,
       topik: item.topicLabel,
@@ -244,27 +266,80 @@ export async function action({ request }: Route.ActionArgs) {
   loadServerEnv()
 
   if (request.method !== "POST") {
-    return Response.json({ error: "Method not allowed" }, { status: 405 })
+    return Response.json(
+      { error: "Method not allowed" },
+      { status: 405, headers: { "Cache-Control": "no-store" } }
+    )
   }
 
-  const body = (await request.json().catch(() => ({}))) as AgentRequestBody
-  const message = body.message?.trim()
+  const resolved = await resolveUser(request)
+  const unauthorized = requireApiUser(resolved)
+  if (unauthorized) return unauthorized
 
+  const crossOrigin = rejectCrossOrigin(request)
+  if (crossOrigin) return withAuthHeaders(crossOrigin, resolved.headers)
+
+  const rate = checkRateLimit(
+    request,
+    resolved.user?.id ?? null,
+    "agent",
+    AGENT_RATE_LIMIT,
+    AGENT_RATE_WINDOW_MS
+  )
+  if (!rate.allowed) {
+    return withAuthHeaders(rateLimitResponse(rate), resolved.headers)
+  }
+
+  const parsedBody = await readJsonBody<AgentRequestBody>(request, 16_384)
+  if (parsedBody.error) {
+    return withAuthHeaders(parsedBody.error, resolved.headers)
+  }
+  const body = parsedBody.data
+
+  const message = typeof body.message === "string" ? body.message.trim() : ""
   if (!message) {
-    return Response.json({ error: "Pesan tidak boleh kosong" }, { status: 400 })
+    return withAuthHeaders(
+      Response.json(
+        { error: "Pesan tidak boleh kosong" },
+        { status: 400, headers: { "Cache-Control": "no-store" } }
+      ),
+      resolved.headers
+    )
   }
   if (message.length > 2000) {
-    return Response.json({ error: "Pesan terlalu panjang" }, { status: 400 })
+    return withAuthHeaders(
+      Response.json(
+        { error: "Pesan terlalu panjang" },
+        { status: 400, headers: { "Cache-Control": "no-store" } }
+      ),
+      resolved.headers
+    )
   }
+
+  const store = storeContext(resolved)
+  const activeFilter =
+    typeof body.context?.filter === "string" && body.context.filter.trim()
+      ? body.context.filter.trim().slice(0, 80)
+      : "semua"
 
   const apiKey = process.env.AI_API_KEY
   const apiUrl = process.env.AI_API_URL ?? "https://api.aivokey.dev/v1"
   const model = process.env.AI_MODEL ?? "deepseek-v4.1-flash"
+  const configuredMaxTokens = Number.parseInt(
+    process.env.AI_MAX_TOKENS ?? "3000",
+    10
+  )
+  const maxTokens = Number.isFinite(configuredMaxTokens)
+    ? Math.min(Math.max(configuredMaxTokens, 500), 6000)
+    : 3000
 
   if (!apiKey) {
-    return Response.json(
-      { error: "AI_API_KEY belum dikonfigurasi di .env" },
-      { status: 500 }
+    return withAuthHeaders(
+      Response.json(
+        { error: "AI_API_KEY belum dikonfigurasi di .env" },
+        { status: 500, headers: { "Cache-Control": "no-store" } }
+      ),
+      resolved.headers
     )
   }
 
@@ -296,10 +371,10 @@ export async function action({ request }: Route.ActionArgs) {
 
   const generatedAt = snapshot.generatedAt
   const categoryCaps: Record<string, number> = {
-    gempa: 8,
-    cuaca: 8,
-    siber: 8,
-    berita: 6,
+    gempa: 5,
+    cuaca: 4,
+    siber: 4,
+    berita: 4,
     pasar: 3,
   }
   const grouped = new Map<string, LiveSignal[]>()
@@ -330,6 +405,7 @@ export async function action({ request }: Route.ActionArgs) {
         new Date(generatedAt).getTime() - new Date(signal.occurredAt).getTime()
       return ageMs >= 0 && ageMs <= 24 * 3_600_000
     })
+    .slice(0, 30)
     .map((signal) => compactSignal(signal, generatedAt))
   const latestNews = snapshot.signals
     .filter((signal) => signal.category === "berita")
@@ -339,7 +415,7 @@ export async function action({ request }: Route.ActionArgs) {
         new Date(b.occurredAt ?? 0).getTime() -
         new Date(a.occurredAt ?? 0).getTime()
     )
-    .slice(0, 10)
+    .slice(0, 6)
     .map((signal) => ({
       ...compactSignal(signal, generatedAt),
       tautan: signal.url,
@@ -348,7 +424,7 @@ export async function action({ request }: Route.ActionArgs) {
   const context = {
     snapshotDibuat: formatWib(snapshot.generatedAt, { second: "2-digit" }),
     snapshotIso: snapshot.generatedAt,
-    filterAktif: body.context?.filter ?? "semua",
+    filterAktif: activeFilter,
     ringkasan: {
       ...snapshot.summary,
       hitunganKategori: categoryCounts,
@@ -445,7 +521,7 @@ export async function action({ request }: Route.ActionArgs) {
       body: JSON.stringify({
         model,
         temperature: 0.1,
-        max_tokens: 6000,
+        max_tokens: maxTokens,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPromptParts.join("\n\n") },
@@ -454,20 +530,31 @@ export async function action({ request }: Route.ActionArgs) {
       signal: AbortSignal.timeout(60_000),
     })
   } catch (error) {
-    return Response.json(
-      {
-        error: "Provider AI tidak merespons atau waktu habis",
-        detail: error instanceof Error ? error.message : String(error),
-      },
-      { status: 504 }
+    console.error(
+      "[agent] provider AI gagal:",
+      error instanceof Error ? error.message : String(error)
+    )
+    return withAuthHeaders(
+      Response.json(
+        { error: "Provider AI tidak merespons atau waktu habis" },
+        { status: 504, headers: { "Cache-Control": "no-store" } }
+      ),
+      resolved.headers
     )
   }
 
   if (!response.ok) {
     const detail = await response.text().catch(() => "")
-    return Response.json(
-      { error: "Gagal menghubungi provider AI", detail },
-      { status: 502 }
+    console.error(
+      `[agent] provider AI HTTP ${response.status}:`,
+      detail.slice(0, 500)
+    )
+    return withAuthHeaders(
+      Response.json(
+        { error: "Gagal menghubungi provider AI" },
+        { status: 502, headers: { "Cache-Control": "no-store" } }
+      ),
+      resolved.headers
     )
   }
 
@@ -642,35 +729,63 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    await appendAudit({
-      actor: "Trace AI",
-      kind: "agent",
-      action: "Menjawab pertanyaan analis",
-      detail: (
-        `Pertanyaan: ${message}\n` +
-        (newsPlan.search
-          ? `Pencarian berita: ${newsPlan.query} (${searchNewsItems.length} item)\n`
-          : "") +
-        (recommendations.length > 0
-          ? `Rekomendasi: ${recommendations.join(" | ")}\n`
-          : "") +
-        `Jawaban: ${reply}`
-      ).slice(0, 1200),
-    })
-  } catch {
-    // Audit tidak boleh menggagalkan jawaban
+    await appendAudit(
+      {
+        actor: "Trace AI",
+        kind: "agent",
+        action: "Menjawab pertanyaan analis",
+        detail: (
+          `Pertanyaan: ${message}\n` +
+          (newsPlan.search
+            ? `Pencarian berita: ${newsPlan.query} (${searchNewsItems.length} item)\n`
+            : "") +
+          (recommendations.length > 0
+            ? `Rekomendasi: ${recommendations.join(" | ")}\n`
+            : "") +
+          `Jawaban: ${reply}`
+        ).slice(0, 1200),
+      },
+      store
+    )
+  } catch (error) {
+    console.error("[agent] gagal menulis audit:", error)
   }
 
-  return Response.json({
-    configured: true,
-    reply,
-    focusId,
-    recommendations,
-    connectionMap,
-    overlays,
-    redZones: redZonePlan,
-    news: searchNewsItems,
-    newsQuery: newsPlan.search ? newsPlan.query : null,
-    newsProviders: newsSearch?.providers ?? [],
-  })
+  if (store.supabase && store.userId) {
+    try {
+      const { error } = await store.supabase.from("analysis_history").insert({
+        user_id: store.userId,
+        prompt: message.slice(0, 2000),
+        reply: reply.slice(0, 12_000),
+        focus_id: focusId,
+        overlays: Array.isArray(overlays) ? overlays : [],
+        connection_map: connectionMap ?? null,
+        recommendations,
+      })
+      if (error) {
+        console.error("[agent] gagal menyimpan riwayat:", error.message)
+      }
+    } catch (error) {
+      console.error("[agent] gagal menyimpan riwayat:", error)
+    }
+  }
+
+  return withAuthHeaders(
+    Response.json(
+      {
+        configured: true,
+        reply,
+        focusId,
+        recommendations,
+        connectionMap,
+        overlays,
+        redZones: redZonePlan,
+        news: searchNewsItems,
+        newsQuery: newsPlan.search ? newsPlan.query : null,
+        newsProviders: newsSearch?.providers ?? [],
+      },
+      { headers: { "Cache-Control": "private, no-store" } }
+    ),
+    resolved.headers
+  )
 }

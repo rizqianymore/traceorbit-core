@@ -3,6 +3,11 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes"
 export default [
   index("routes/home.tsx"),
   route("login", "routes/login.tsx"),
+  route("logout", "routes/logout.ts"),
+  route("reset-password", "routes/reset-password.tsx"),
+  route("auth/callback", "routes/auth.callback.ts"),
+  route("api/health", "routes/api.health.ts"),
+  route("api/history", "routes/api.history.ts"),
   route("api/agent", "routes/api.agent.ts"),
   route("api/live", "routes/api.live.ts"),
   route("api/audit", "routes/api.audit.ts"),

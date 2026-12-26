@@ -1,5 +1,6 @@
 import type { Route } from "./+types/dashboard.eval"
 
+import { data, redirect } from "react-router"
 import {
   ClipboardCheck,
   History,
@@ -14,6 +15,12 @@ import {
   type FeedbackStats,
 } from "~/lib/feedback-store.server"
 import { formatWib } from "~/lib/live-types"
+import {
+  hasTable,
+  isProductionMode,
+  resolveUser,
+  storeContext,
+} from "~/lib/supabase.server"
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -22,9 +29,28 @@ export function meta({}: Route.MetaArgs) {
   ]
 }
 
-export async function loader() {
-  const entries = await readFeedback(100)
-  return { entries, stats: summarizeFeedback(entries) }
+export async function loader({ request }: Route.LoaderArgs) {
+  const resolved = await resolveUser(request)
+  if (!resolved.configured && isProductionMode()) {
+    throw redirect("/login?error=supabase_not_configured", {
+      headers: resolved.headers,
+    })
+  }
+  if (resolved.configured && !resolved.user) {
+    throw redirect("/login", { headers: resolved.headers })
+  }
+  const entries = await readFeedback(60, storeContext(resolved))
+  return data(
+    {
+      entries,
+      stats: summarizeFeedback(entries),
+      storage:
+        resolved.user && (await hasTable(resolved, "agent_feedback"))
+          ? "supabase"
+          : "lokal",
+    },
+    { headers: resolved.headers }
+  )
 }
 
 function StatCard({
@@ -81,7 +107,7 @@ function StatsRow({ stats }: { stats: FeedbackStats }) {
 }
 
 export default function EvalPage({ loaderData }: Route.ComponentProps) {
-  const { entries, stats } = loaderData
+  const { entries, stats, storage } = loaderData
 
   return (
     <div className="h-full overflow-y-auto bg-[#121212]">
@@ -97,7 +123,8 @@ export default function EvalPage({ loaderData }: Route.ComponentProps) {
           <p className="text-sm leading-relaxed text-muted-foreground">
             Setiap jawaban Trace AI di peta bisa dinilai akurat atau perlu
             koreksi. Penilaian dan koreksi tersimpan di server sebagai data
-            evaluasi, bukan angka contoh.
+            evaluasi, bukan angka contoh. Data yang lebih dari 24 jam
+            dibersihkan otomatis.
           </p>
         </header>
 
@@ -169,8 +196,10 @@ export default function EvalPage({ loaderData }: Route.ComponentProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-muted-foreground">
           <span>
-            {entries.length} penilaian terbaru · tersimpan di
-            data/feedback-log.jsonl
+            {entries.length} penilaian terbaru ·{" "}
+            {storage === "supabase"
+              ? "tersimpan di Supabase"
+              : "tersimpan lokal di data/feedback-log.jsonl"}
           </span>
           <span className="flex gap-3">
             <a

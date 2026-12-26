@@ -1,9 +1,16 @@
 import type { Route } from "./+types/dashboard.audit"
 
+import { data, redirect } from "react-router"
 import { Bot, FileCheck2, History, UserCheck } from "lucide-react"
 
 import { readAudit } from "~/lib/audit-store.server"
 import { formatWib } from "~/lib/live-types"
+import {
+  hasTable,
+  isProductionMode,
+  resolveUser,
+  storeContext,
+} from "~/lib/supabase.server"
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -12,12 +19,31 @@ export function meta({}: Route.MetaArgs) {
   ]
 }
 
-export async function loader() {
-  return { entries: await readAudit(100) }
+export async function loader({ request }: Route.LoaderArgs) {
+  const resolved = await resolveUser(request)
+  if (!resolved.configured && isProductionMode()) {
+    throw redirect("/login?error=supabase_not_configured", {
+      headers: resolved.headers,
+    })
+  }
+  if (resolved.configured && !resolved.user) {
+    throw redirect("/login", { headers: resolved.headers })
+  }
+  const entries = await readAudit(60, storeContext(resolved))
+  return data(
+    {
+      entries,
+      storage:
+        resolved.user && (await hasTable(resolved, "audit_logs"))
+          ? "supabase"
+          : "lokal",
+    },
+    { headers: resolved.headers }
+  )
 }
 
 export default function AuditPage({ loaderData }: Route.ComponentProps) {
-  const { entries } = loaderData
+  const { entries, storage } = loaderData
 
   return (
     <div className="h-full overflow-y-auto bg-[#121212]">
@@ -33,7 +59,7 @@ export default function AuditPage({ loaderData }: Route.ComponentProps) {
           <p className="text-sm leading-relaxed text-muted-foreground">
             Catatan ditulis ke penyimpanan server saat agent menjawab atau saat
             analis menandai snapshot live sudah ditinjau. Tidak ada entri
-            contoh.
+            contoh. Data yang lebih dari 24 jam dibersihkan otomatis.
           </p>
         </header>
 
@@ -97,8 +123,10 @@ export default function AuditPage({ loaderData }: Route.ComponentProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-muted-foreground">
           <span>
-            {entries.length} catatan terbaru · maksimal 500 entri ditampilkan
-            dari data/audit-log.jsonl
+            {entries.length} catatan terbaru ·{" "}
+            {storage === "supabase"
+              ? "tersimpan di Supabase"
+              : "tersimpan lokal di data/audit-log.jsonl"}
           </span>
           <a
             href="/dashboard"

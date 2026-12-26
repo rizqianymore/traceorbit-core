@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useState } from "react"
 import {
   Bot,
   Check,
@@ -12,182 +12,31 @@ import {
   X,
 } from "lucide-react"
 
-import { Message, MessageContent } from "~/components/ai-elements/message"
-import { Button } from "~/components/ui/button"
-import { ScrollArea } from "~/components/ui/scroll-area"
+import {
+  Message,
+  MessageAction,
+  MessageActions,
+  MessageContent,
+  MessageResponse,
+} from "~/components/ai-elements/message"
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from "~/components/ai-elements/conversation"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupText,
+  InputGroupTextarea,
+} from "~/components/ui/input-group"
 import { ConnectionMap } from "~/components/dashboard/connection-map"
 import type {
   ChatMessage,
   RecommendationDecision,
 } from "~/components/dashboard/dashboard-types"
 import type { AgentEvidence } from "~/lib/evidence-types"
-
-function renderInline(text: string, keyPrefix: string): ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
-  return parts.filter(Boolean).map((part, index) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong
-          key={`${keyPrefix}-${index}`}
-          className="font-medium text-foreground"
-        >
-          {part.slice(2, -2)}
-        </strong>
-      )
-    }
-    if (part.startsWith("`") && part.endsWith("`")) {
-      return (
-        <code
-          key={`${keyPrefix}-${index}`}
-          className="rounded bg-white/[0.08] px-1 py-0.5 text-[11px] text-foreground/90"
-        >
-          {part.slice(1, -1)}
-        </code>
-      )
-    }
-    return <span key={`${keyPrefix}-${index}`}>{part}</span>
-  })
-}
-
-type AnswerBlock =
-  | { type: "heading"; text: string }
-  | { type: "paragraph"; lines: string[] }
-  | {
-      type: "items"
-      items: Array<{ marker: string; lines: string[] }>
-    }
-
-function parseAnswer(text: string): AnswerBlock[] {
-  const lines = text.replace(/\r\n/g, "\n").split("\n")
-  const blocks: AnswerBlock[] = []
-  let paragraph: string[] = []
-  let items: Array<{ marker: string; lines: string[] }> = []
-
-  const flushParagraph = () => {
-    if (paragraph.length > 0) {
-      blocks.push({ type: "paragraph", lines: paragraph })
-      paragraph = []
-    }
-  }
-  const flushItems = () => {
-    if (items.length > 0) {
-      blocks.push({ type: "items", items })
-      items = []
-    }
-  }
-
-  for (const raw of lines) {
-    const line = raw.trim()
-    if (!line) {
-      flushParagraph()
-      flushItems()
-      continue
-    }
-
-    const heading = line.match(/^#{1,4}\s+(.+)$/)
-    if (heading) {
-      flushParagraph()
-      flushItems()
-      blocks.push({ type: "heading", text: heading[1] })
-      continue
-    }
-
-    const numbered =
-      line.match(/^(\d+)[).]\s+(.+)$/) ?? line.match(/^\((\d+)\)\s+(.+)$/)
-    if (numbered) {
-      flushParagraph()
-      items.push({ marker: `${numbered[1]}.`, lines: [numbered[2]] })
-      continue
-    }
-
-    const bullet = line.match(/^[-*•]\s+(.+)$/)
-    if (bullet) {
-      flushParagraph()
-      items.push({ marker: "•", lines: [bullet[1]] })
-      continue
-    }
-
-    if (items.length > 0) {
-      items[items.length - 1].lines.push(raw.trim())
-      continue
-    }
-    paragraph.push(raw.trim())
-  }
-
-  flushParagraph()
-  flushItems()
-  return blocks
-}
-
-function AnswerContent({ text }: { text: string }) {
-  const blocks = parseAnswer(text)
-
-  return (
-    <div className="flex flex-col gap-2.5">
-      {blocks.map((block, blockIndex) => {
-        if (block.type === "heading") {
-          return (
-            <h3
-              key={`heading-${blockIndex}`}
-              className="text-[12px] font-medium text-foreground"
-            >
-              {renderInline(block.text, `h-${blockIndex}`)}
-            </h3>
-          )
-        }
-        if (block.type === "paragraph") {
-          return (
-            <p
-              key={`p-${blockIndex}`}
-              className="text-[12px] leading-relaxed text-foreground/85"
-            >
-              {renderInline(block.lines.join("\n"), `p-${blockIndex}`)}
-            </p>
-          )
-        }
-        return (
-          <ol key={`items-${blockIndex}`} className="flex flex-col gap-2">
-            {block.items.map((item, itemIndex) => {
-              const isNumbered = item.marker !== "•"
-              return (
-                <li
-                  key={`item-${blockIndex}-${itemIndex}`}
-                  className="flex items-start gap-2"
-                >
-                  {isNumbered ? (
-                    <span className="mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[9px] font-medium text-emerald-300 tabular-nums">
-                      {item.marker.replace(".", "")}
-                    </span>
-                  ) : (
-                    <span
-                      className="mt-[7px] size-1 shrink-0 rounded-full bg-muted-foreground"
-                      aria-hidden
-                    />
-                  )}
-                  <div className="min-w-0 flex-1 text-[12px] leading-relaxed text-foreground/85">
-                    {item.lines.map((line, lineIndex) => (
-                      <p
-                        key={`line-${blockIndex}-${itemIndex}-${lineIndex}`}
-                        className="whitespace-pre-line"
-                      >
-                        {renderInline(
-                          line,
-                          `l-${blockIndex}-${itemIndex}-${lineIndex}`
-                        )}
-                      </p>
-                    ))}
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-        )
-      })}
-    </div>
-  )
-}
-
-/* --------------------------- Dasar analisis -------------------------- */
 
 function EvidenceBox({ evidence }: { evidence: AgentEvidence }) {
   const [open, setOpen] = useState(false)
@@ -209,7 +58,7 @@ function EvidenceBox({ evidence }: { evidence: AgentEvidence }) {
       : "-"
 
   return (
-    <div className="border-b border-white/5 bg-white/[0.015] px-3 py-2">
+    <div className="border-b border-border/60 bg-muted/20 px-3 py-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <span
           className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[9px] font-medium ${tone}`}
@@ -235,7 +84,7 @@ function EvidenceBox({ evidence }: { evidence: AgentEvidence }) {
       </div>
 
       {open ? (
-        <div className="mt-2 flex flex-col gap-2 rounded-lg border border-white/10 bg-black/20 p-2.5">
+        <div className="mt-2 flex flex-col gap-2 rounded-md border border-border/60 bg-muted/30 p-2.5">
           <p className="text-[10px] leading-relaxed text-muted-foreground">
             {evidence.confidence.summary}
           </p>
@@ -243,7 +92,7 @@ function EvidenceBox({ evidence }: { evidence: AgentEvidence }) {
             {evidence.facts.map((fact) => (
               <div
                 key={fact.label}
-                className="flex flex-col gap-0.5 rounded-md bg-white/[0.03] px-2 py-1.5"
+                className="flex flex-col gap-0.5 rounded-md bg-background/60 px-2 py-1.5"
               >
                 <dt className="text-[9px] text-muted-foreground">
                   {fact.label}
@@ -262,7 +111,7 @@ function EvidenceBox({ evidence }: { evidence: AgentEvidence }) {
               {evidence.topicClusters.map((cluster) => (
                 <span
                   key={cluster.topic}
-                  className="rounded-md bg-muted/60 px-2 py-0.5 text-[9px] text-muted-foreground"
+                  className="rounded-md bg-muted px-2 py-0.5 text-[9px] text-muted-foreground"
                 >
                   {cluster.label} · {cluster.mediaCount} media
                 </span>
@@ -293,8 +142,6 @@ function EvidenceBox({ evidence }: { evidence: AgentEvidence }) {
   )
 }
 
-/* ----------------------------- Feedback ----------------------------- */
-
 function FeedbackControls({
   message,
   onFeedback,
@@ -313,36 +160,38 @@ function FeedbackControls({
   const sending = feedback?.state === "sending"
 
   return (
-    <div className="mt-2 flex flex-col gap-1.5 border-t border-white/5 pt-1.5">
+    <div className="mt-2 flex flex-col gap-1.5 border-t border-border/60 pt-1.5">
       <div className="flex items-center gap-1">
-        <button
-          type="button"
-          disabled={sending || saved}
-          onClick={() => onFeedback(message.id, "up", "")}
-          title="Jawaban akurat"
-          aria-label="Nilai jawaban akurat"
-          className={`flex size-6 items-center justify-center rounded-md transition-colors disabled:opacity-60 ${
-            feedback?.verdict === "up"
-              ? "bg-emerald-500/15 text-emerald-300"
-              : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
-          }`}
-        >
-          <ThumbsUp className="size-3" />
-        </button>
-        <button
-          type="button"
-          disabled={sending || saved}
-          onClick={() => setOpen((value) => !value)}
-          title="Jawaban perlu koreksi"
-          aria-label="Nilai jawaban perlu koreksi"
-          className={`flex size-6 items-center justify-center rounded-md transition-colors disabled:opacity-60 ${
-            feedback?.verdict === "down"
-              ? "bg-amber-500/15 text-amber-300"
-              : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
-          }`}
-        >
-          <ThumbsDown className="size-3" />
-        </button>
+        <MessageActions>
+          <MessageAction
+            title="Jawaban akurat"
+            label="Nilai jawaban akurat"
+            size="icon-xs"
+            disabled={sending || saved}
+            onClick={() => onFeedback(message.id, "up", "")}
+            className={
+              feedback?.verdict === "up"
+                ? "bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/20"
+                : "text-muted-foreground hover:text-foreground"
+            }
+          >
+            <ThumbsUp className="size-3" />
+          </MessageAction>
+          <MessageAction
+            title="Jawaban perlu koreksi"
+            label="Nilai jawaban perlu koreksi"
+            size="icon-xs"
+            disabled={sending || saved}
+            onClick={() => setOpen((value) => !value)}
+            className={
+              feedback?.verdict === "down"
+                ? "bg-amber-500/15 text-amber-300 hover:bg-amber-500/20"
+                : "text-muted-foreground hover:text-foreground"
+            }
+          >
+            <ThumbsDown className="size-3" />
+          </MessageAction>
+        </MessageActions>
         {saved ? (
           <span className="ml-1 text-[10px] text-muted-foreground">
             {feedback?.verdict === "up"
@@ -350,7 +199,7 @@ function FeedbackControls({
               : "Koreksi tersimpan"}
           </span>
         ) : feedback?.state === "error" ? (
-          <span className="ml-1 text-[10px] text-red-300">
+          <span className="ml-1 text-[10px] text-destructive">
             Gagal menyimpan penilaian
           </span>
         ) : null}
@@ -363,7 +212,7 @@ function FeedbackControls({
             onFeedback(message.id, "down", correction.trim())
             setOpen(false)
           }}
-          className="flex flex-col gap-1.5 rounded-lg border border-white/10 bg-white/[0.02] p-2"
+          className="flex flex-col gap-1.5 rounded-md border border-border/60 bg-muted/30 p-2"
         >
           <textarea
             value={correction}
@@ -384,7 +233,7 @@ function FeedbackControls({
             <button
               type="submit"
               disabled={!correction.trim() || sending}
-              className="rounded-md bg-white/10 px-2 py-1 text-[10px] transition-colors hover:bg-white/15 disabled:opacity-50"
+              className="rounded-md bg-primary px-2 py-1 text-[10px] font-medium text-primary-foreground transition-colors hover:bg-primary/80 disabled:opacity-50"
             >
               Kirim koreksi
             </button>
@@ -395,14 +244,78 @@ function FeedbackControls({
   )
 }
 
+function Recommendations({
+  message,
+  onDecide,
+}: {
+  message: ChatMessage
+  onDecide: (
+    messageId: number,
+    index: number,
+    decision: RecommendationDecision
+  ) => void
+}) {
+  if (!message.recommendations || message.recommendations.length === 0) {
+    return null
+  }
+
+  return (
+    <div className="mt-3 flex flex-col gap-1.5 rounded-md border border-border bg-muted/30 p-2.5">
+      <p className="text-[10px] text-muted-foreground">
+        Rekomendasi agent · menunggu keputusan manusia
+      </p>
+      {message.recommendations.map((item, index) => (
+        <div
+          key={`${message.id}-${index}`}
+          className="flex items-start gap-2 text-[11px]"
+        >
+          <span className="mt-0.5 min-w-0 flex-1 leading-snug">
+            {item.text}
+          </span>
+          {item.decision === "pending" ? (
+            <MessageActions className="shrink-0">
+              <MessageAction
+                title="Setujui rekomendasi"
+                label="Setujui rekomendasi"
+                size="icon-xs"
+                onClick={() => onDecide(message.id, index, "approved")}
+                className="bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/20"
+              >
+                <Check className="size-3" />
+              </MessageAction>
+              <MessageAction
+                title="Tolak rekomendasi"
+                label="Tolak rekomendasi"
+                size="icon-xs"
+                onClick={() => onDecide(message.id, index, "rejected")}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-3" />
+              </MessageAction>
+            </MessageActions>
+          ) : (
+            <span
+              className={`shrink-0 text-[10px] ${
+                item.decision === "approved"
+                  ? "text-emerald-300"
+                  : "text-muted-foreground"
+              }`}
+            >
+              {item.decision === "approved" ? "Disetujui" : "Ditolak"}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 const QUICK_PROMPTS = [
   "Analisis IHSG dan kurs USD/IDR hari ini",
   "Apa berita ekonomi terbaru hari ini?",
   "Ringkas risiko banjir di Indonesia",
   "Buat peta koneksi dampak banjir ke ekonomi",
 ]
-
-/* ------------------------------ Chat ------------------------------- */
 
 export function ChatThread({
   messages,
@@ -432,16 +345,10 @@ export function ChatThread({
     correction: string
   ) => void
 }) {
-  const chatEndRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ block: "end" })
-  }, [messages])
-
   return (
     <>
-      <ScrollArea className="min-h-0 flex-1">
-        <div className="flex flex-col gap-3.5 px-3.5 pt-3 pb-2">
+      <Conversation className="min-h-0 flex-1">
+        <ConversationContent className="gap-3.5 px-3.5 py-3">
           {messages.length === 0 ? (
             <div className="flex items-start gap-2.5">
               <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
@@ -476,11 +383,16 @@ export function ChatThread({
 
           {messages.map((message) => {
             const from = message.role === "human" ? "user" : "assistant"
+
             if (message.role === "human") {
               return (
                 <Message key={message.id} from={from}>
-                  <MessageContent className="max-w-[88%] rounded-lg rounded-tr-sm border border-border bg-card px-3 py-2 text-[12px] leading-relaxed">
-                    {message.text}
+                  <MessageContent className="max-w-[88%] px-3 py-2 text-[12px] leading-relaxed">
+                    <span className="flex items-center gap-1.5">
+                      <UserRound className="size-3 text-muted-foreground" />
+                      Anda
+                    </span>
+                    <p className="whitespace-pre-line">{message.text}</p>
                   </MessageContent>
                 </Message>
               )
@@ -492,9 +404,9 @@ export function ChatThread({
                   <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                     <Bot className="size-3.5" />
                   </span>
-                  <MessageContent className="min-w-0 flex-1 rounded-lg rounded-tl-sm border border-border bg-card">
-                    <div className="flex w-full items-center justify-between gap-2 border-b border-white/5 px-3 py-1.5">
-                      <span className="flex items-center gap-1.5 text-[10px] font-medium text-foreground/80">
+                  <MessageContent className="w-full min-w-0 flex-1 overflow-hidden rounded-lg rounded-tl-sm border border-border bg-card">
+                    <div className="flex w-full items-center justify-between gap-2 border-b border-border/60 px-3 py-1.5">
+                      <span className="text-[10px] font-medium text-foreground/80">
                         Trace AI
                       </span>
                       <span className="text-[9px] text-muted-foreground">
@@ -505,7 +417,9 @@ export function ChatThread({
                       <EvidenceBox evidence={message.evidence} />
                     ) : null}
                     <div className="w-full px-3 py-2.5">
-                      <AnswerContent text={message.text} />
+                      <MessageResponse className="text-[12px] leading-relaxed">
+                        {message.text}
+                      </MessageResponse>
                       {message.connectionMap ? (
                         <ConnectionMap
                           title={message.connectionMap.title}
@@ -513,70 +427,10 @@ export function ChatThread({
                           edges={message.connectionMap.edges}
                         />
                       ) : null}
-                      {message.recommendations &&
-                      message.recommendations.length > 0 ? (
-                        <div className="mt-2.5 flex flex-col gap-1.5 rounded-lg border border-white/10 bg-white/[0.02] p-2.5">
-                          <p className="text-[10px] text-muted-foreground">
-                            Rekomendasi agent · menunggu keputusan manusia
-                          </p>
-                          {message.recommendations.map((item, index) => (
-                            <div
-                              key={`${message.id}-${index}`}
-                              className="flex items-start gap-2 text-[11px]"
-                            >
-                              <span className="mt-0.5 min-w-0 flex-1 leading-snug">
-                                {item.text}
-                              </span>
-                              {item.decision === "pending" ? (
-                                <span className="flex shrink-0 items-center gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      onDecideRecommendation(
-                                        message.id,
-                                        index,
-                                        "approved"
-                                      )
-                                    }
-                                    title="Setujui rekomendasi"
-                                    aria-label="Setujui rekomendasi"
-                                    className="flex size-5 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300 transition-colors hover:bg-emerald-500/25"
-                                  >
-                                    <Check className="size-3" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      onDecideRecommendation(
-                                        message.id,
-                                        index,
-                                        "rejected"
-                                      )
-                                    }
-                                    title="Tolak rekomendasi"
-                                    aria-label="Tolak rekomendasi"
-                                    className="flex size-5 items-center justify-center rounded-full bg-white/[0.06] text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
-                                  >
-                                    <X className="size-3" />
-                                  </button>
-                                </span>
-                              ) : (
-                                <span
-                                  className={`shrink-0 text-[10px] ${
-                                    item.decision === "approved"
-                                      ? "text-emerald-300"
-                                      : "text-muted-foreground"
-                                  }`}
-                                >
-                                  {item.decision === "approved"
-                                    ? "Disetujui"
-                                    : "Ditolak"}
-                                </span>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      ) : null}
+                      <Recommendations
+                        message={message}
+                        onDecide={onDecideRecommendation}
+                      />
                       {message.question ? (
                         <FeedbackControls
                           message={message}
@@ -589,47 +443,59 @@ export function ChatThread({
               </Message>
             )
           })}
+
           {isSending ? (
             <div className="flex items-center gap-2 pl-9 text-[11px] text-muted-foreground">
               <LoaderCircle className="size-3 animate-spin" />
               Trace AI membaca data live…
             </div>
           ) : null}
-          <div ref={chatEndRef} />
-        </div>
-      </ScrollArea>
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
 
-      <div className="mx-2.5 mb-2.5 rounded-lg border border-border bg-card p-2">
+      <div className="mx-2.5 mb-2.5">
         <form
           onSubmit={(event) => {
             event.preventDefault()
             onSubmit()
           }}
-          className="flex items-end gap-1.5"
         >
-          <textarea
-            value={input}
-            onChange={(event) => onInputChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault()
-                onSubmit()
-              }
-            }}
-            rows={1}
-            placeholder="Tanya Trace AI tentang ekonomi, berita, atau wilayah…"
-            aria-label="Pesan untuk agent"
-            className="max-h-24 min-h-8 min-w-0 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-[12px] leading-relaxed outline-none placeholder:text-muted-foreground"
-          />
-          <Button
-            type="submit"
-            size="icon-sm"
-            aria-label="Kirim pesan"
-            disabled={!input.trim() || isSending}
-            className="shrink-0 rounded-lg"
-          >
-            <SendHorizontal />
-          </Button>
+          <InputGroup className="h-auto rounded-lg border-border bg-card">
+            <InputGroupTextarea
+              value={input}
+              onChange={(event) => onInputChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault()
+                  onSubmit()
+                }
+              }}
+              rows={1}
+              placeholder="Tanya Trace AI tentang ekonomi, berita, atau wilayah…"
+              aria-label="Pesan untuk agent"
+              className="max-h-32 min-h-9 py-2 text-[12px] leading-relaxed"
+            />
+            <InputGroupAddon align="inline-end">
+              <InputGroupText className="text-[10px] tabular-nums">
+                <span className="hidden sm:inline">Enter kirim</span>
+              </InputGroupText>
+              <InputGroupButton
+                type="submit"
+                size="icon-sm"
+                variant="default"
+                aria-label="Kirim pesan"
+                title="Kirim pesan"
+                disabled={!input.trim() || isSending}
+              >
+                {isSending ? (
+                  <LoaderCircle className="size-3.5 animate-spin" />
+                ) : (
+                  <SendHorizontal className="size-3.5" />
+                )}
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
         </form>
       </div>
     </>

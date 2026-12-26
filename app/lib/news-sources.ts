@@ -379,7 +379,7 @@ export function parseNewsFeed(xml: string, limit = 8): ParsedNewsItem[] {
       if (target) {
         try {
           link = decodeURIComponent(target)
-        } catch { }
+        } catch {}
       }
     }
     if (link.startsWith("//")) link = `https:${link}`
@@ -403,7 +403,6 @@ export function parseNewsFeed(xml: string, limit = 8): ParsedNewsItem[] {
   return items
 }
 
-/** Pisahkan akhiran " - Nama Media" khas Google News. */
 export function splitOutletSuffix(
   title: string,
   outlet: string | null | undefined
@@ -418,7 +417,6 @@ export function splitOutletSuffix(
   }
   const match = title.match(/^(.*\S)\s+-\s+([^-]{2,40})$/)
   if (!match) return { title, outlet: null }
-  // Hanya percaya akhiran jika terlihat seperti nama media.
   const candidate = match[2].trim()
   if (!/[A-Za-z]/.test(candidate)) return { title, outlet: null }
   return { title: match[1].trim(), outlet: candidate }
@@ -434,12 +432,9 @@ export type NewsSignalInput = {
   fallbackRegionName?: string
 }
 
-/** Ubah item berita menjadi LiveSignal siap peta (kategori "berita"). */
 export function toNewsSignal(input: NewsSignalInput): LiveSignal {
   const { item } = input
   const { title, outlet } = splitOutletSuffix(item.title, item.outlet)
-  // Deteksi lokasi hanya dari judul agar sebutan tempat insidental di
-  // ringkasan (mis. "suku bunga China") tidak menarik berita ke kota lain.
   const SPORT_TITLE =
     /\b(liga|sepak ?bola|piala|skor|gol|arsenal|chelsea|manchester|liverpool|real madrid|barcelona|juventus|persija|persib|persebaya|timnas)\b/i
   let region = detectNewsRegion(title)
@@ -454,13 +449,10 @@ export function toNewsSignal(input: NewsSignalInput): LiveSignal {
     region = undefined
     locationSource = undefined
   }
-  // Jika judul belum menyebut lokasi, coba deteksi dari ringkasan berita.
   if (!region && item.description) {
     region = detectNewsRegion(item.description)
     if (region) locationSource = "description"
   }
-  // Terakhir, berita tetap diberi koordinat otomatis agar semua tampil di peta.
-  // Berita nasional diarahkan ke sekitar Jakarta dengan sebaran deterministik.
   const occurredAt = item.occurredAt ?? input.fallbackOccurredAt ?? null
   const severity = newsSeverity(`${title} ${item.description}`)
   const href = item.link.startsWith("http") ? item.link : input.sourceUrl

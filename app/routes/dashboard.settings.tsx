@@ -1,12 +1,26 @@
 import type { Route } from "./+types/dashboard.settings"
 
-import { CheckCircle2, Database, Settings, XCircle } from "lucide-react"
+import { data, Form, redirect } from "react-router"
+import {
+  CheckCircle2,
+  Database,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  XCircle,
+} from "lucide-react"
 
 import { Button } from "~/components/ui/button"
 import { loadServerEnv } from "~/lib/env.server"
 import { getEconomySnapshot } from "~/lib/economy-data.server"
 import { getLiveConfig, getLiveSnapshot } from "~/lib/live-data.server"
 import { formatWib } from "~/lib/live-types"
+import {
+  checkSchema,
+  isProductionMode,
+  resolveUser,
+  supabaseProjectUrl,
+} from "~/lib/supabase.server"
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -15,29 +29,60 @@ export function meta({}: Route.MetaArgs) {
   ]
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
   loadServerEnv()
 
-  const [snapshot, config, economy] = await Promise.all([
+  const resolved = await resolveUser(request)
+  if (!resolved.configured && isProductionMode()) {
+    throw redirect("/login?error=supabase_not_configured", {
+      headers: resolved.headers,
+    })
+  }
+  if (resolved.configured && !resolved.user) {
+    throw redirect("/login", { headers: resolved.headers })
+  }
+
+  const [snapshot, config, economy, schema] = await Promise.all([
     getLiveSnapshot({ includeNews: true }),
     Promise.resolve(getLiveConfig()),
     getEconomySnapshot(),
+    checkSchema(resolved),
   ])
 
-  return {
-    config,
-    snapshot,
-    economy,
-    ai: {
-      configured: Boolean(process.env.AI_API_KEY),
-      model: process.env.AI_MODEL ?? "deepseek-v4.1-flash",
-      baseUrl: process.env.AI_API_URL ?? "https://api.aivokey.dev/v1",
+  return data(
+    {
+      config,
+      snapshot,
+      economy,
+      ai: {
+        configured: Boolean(process.env.AI_API_KEY),
+        model: process.env.AI_MODEL ?? "deepseek-v4.1-flash",
+        baseUrl: process.env.AI_API_URL ?? "https://api.aivokey.dev/v1",
+      },
+      account: {
+        email: resolved.user?.email ?? null,
+        fullName:
+          (resolved.user?.user_metadata?.full_name as string | undefined) ?? "",
+        joinedAt: resolved.user?.created_at ?? null,
+        lastSignIn: resolved.user?.last_sign_in_at ?? null,
+      },
+      storage: {
+        supabaseReady: resolved.configured,
+        supabaseUrl: supabaseProjectUrl(),
+        active: !resolved.user
+          ? "Lokal (JSONL)"
+          : schema.checked && schema.missing.length > 0
+            ? "Lokal (skema Supabase belum siap)"
+            : "Supabase",
+        schema,
+      },
     },
-  }
+    { headers: resolved.headers }
+  )
 }
 
 export default function SettingsPage({ loaderData }: Route.ComponentProps) {
-  const { config, snapshot, economy, ai } = loaderData
+  const { config, snapshot, economy, ai, account, storage } = loaderData
 
   return (
     <div className="h-full overflow-y-auto bg-[#121212]">
@@ -55,6 +100,20 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
             saat halaman dimuat. Tidak ada opsi demo atau data contoh.
           </p>
         </header>
+
+        {storage.schema.checked && storage.schema.missing.length > 0 ? (
+          <div
+            role="status"
+            className="flex flex-col gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200"
+          >
+            <p className="font-medium">Skema Supabase belum lengkap</p>
+            <p className="text-xs leading-relaxed">
+              Tabel {storage.schema.missing.join(", ")} belum ada. Jalankan
+              supabase/schema.sql di SQL Editor, lalu muat ulang halaman ini.
+              Selama belum dibuat, audit dan umpan balik disimpan lokal.
+            </p>
+          </div>
+        ) : null}
 
         <section className="flex flex-col gap-3 rounded-lg bg-white/[0.03] p-4">
           <div className="flex flex-col gap-1">
@@ -247,15 +306,83 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
 
         <section className="flex flex-col gap-3 rounded-lg bg-white/[0.03] p-4">
           <div className="flex flex-col gap-1">
+            <h2 className="flex items-center gap-2 text-sm font-medium">
+              <ShieldCheck className="size-3.5" />
+              Akun
+            </h2>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Sesi dibaca dari cookie Supabase Auth di server. Tidak ada token
+              yang disimpan di localStorage.
+            </p>
+          </div>
+          <dl className="flex flex-col gap-2">
+            {[
+              { label: "Email", value: account.email ?? "Belum masuk" },
+              {
+                label: "Nama",
+                value: account.fullName || "-",
+              },
+              {
+                label: "Terdaftar",
+                value: account.joinedAt
+                  ? formatWib(account.joinedAt, { second: "2-digit" })
+                  : "-",
+              },
+              {
+                label: "Masuk terakhir",
+                value: account.lastSignIn
+                  ? formatWib(account.lastSignIn, { second: "2-digit" })
+                  : "-",
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="flex items-center justify-between gap-3 text-sm"
+              >
+                <dt className="text-muted-foreground">{item.label}</dt>
+                <dd className="max-w-[60%] truncate text-right font-medium">
+                  {item.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <Form method="post" action="/logout">
+            <Button type="submit" size="sm" variant="outline">
+              <LogOut className="size-3.5" />
+              Keluar dari akun
+            </Button>
+          </Form>
+        </section>
+
+        <section className="flex flex-col gap-3 rounded-lg bg-white/[0.03] p-4">
+          <div className="flex flex-col gap-1">
             <h2 className="text-sm font-medium">Penyimpanan</h2>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Audit disimpan sebagai JSONL di server. Snapshot live tidak
+              Audit dan umpan balik ditulis ke Supabase saat user login, dengan
+              fallback JSONL lokal bila Supabase belum siap. Snapshot live tidak
               disimpan permanen; cache hanya di memori proses.
             </p>
           </div>
           <dl className="flex flex-col gap-2">
             {[
-              { label: "Jejak audit", value: "data/audit-log.jsonl" },
+              {
+                label: "Penyimpanan aktif",
+                value: storage.active,
+              },
+              {
+                label: "Supabase",
+                value: storage.supabaseReady
+                  ? (storage.supabaseUrl ?? "terkonfigurasi")
+                  : "belum dikonfigurasi",
+              },
+              {
+                label: "Tabel",
+                value: !storage.schema.checked
+                  ? "belum diperiksa"
+                  : storage.schema.missing.length === 0
+                    ? "lengkap"
+                    : `belum dibuat: ${storage.schema.missing.join(", ")}`,
+              },
               { label: "Retensi", value: "500 entri terakhir dibaca" },
               { label: "Snapshot live", value: "Cache memori sesuai TTL" },
             ].map((item) => (
@@ -264,7 +391,9 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
                 className="flex items-center justify-between gap-3 text-sm"
               >
                 <dt className="text-muted-foreground">{item.label}</dt>
-                <dd className="text-right font-medium">{item.value}</dd>
+                <dd className="max-w-[60%] break-words text-right font-medium">
+                  {item.value}
+                </dd>
               </div>
             ))}
           </dl>

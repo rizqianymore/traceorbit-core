@@ -3,12 +3,11 @@
 @import "shadcn/tailwind.css";
 @import "./styles/overrides.css";
 @import "./styles/landing.css";
+@import "streamdown/styles.css";
 
-/*
- * Hanya subset Latin yang dibutuhkan halaman ini.
- * Tanpa ini, fontsource memuat 6 subset (Latin, Latin-ext, Cyrillic,
- * Cyrillic-ext, Greek, Vietnamese) yang tidak terpakai.
- */
+@source "../node_modules/streamdown/dist/*.js";
+@source "../node_modules/@streamdown/code/dist/*.js";
+
 @font-face {
   font-family: "IBM Plex Sans Variable";
   font-style: normal;

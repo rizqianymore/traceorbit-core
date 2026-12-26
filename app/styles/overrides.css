@@ -1,17 +1,7 @@
-/*
- * Component overrides.
- *
- * Komponen di app/components/ui sengaja dibiarkan sesuai versi asli (shadcn).
- * Semua penyesuaian visual tambahan diletakkan di sini agar source komponen
- * tetap bersih dan mudah di-update.
- */
-
-/* Font display untuk judul hero. */
 .font-michroma {
   font-family: "Michroma", "IBM Plex Sans Variable", sans-serif;
 }
 
-/* Wordmark: Michroma kapital, tebal, dengan gradasi biru tipis. */
 .logo-wordmark {
   display: inline-block;
   font-family: "Michroma", "IBM Plex Sans Variable", sans-serif;
@@ -20,7 +10,6 @@
   letter-spacing: 0.035em;
   line-height: 1;
   text-transform: uppercase;
-  /* imbangi ruang sisa di huruf terakhir agar rata kiri-kanan */
   margin-right: -0.035em;
   color: var(--foreground);
 }
@@ -40,7 +29,6 @@
   }
 }
 
-/* Navbar: transparan di atas hero, solid saat halaman di-scroll. */
 .site-header {
   position: fixed;
   top: 0;
@@ -60,7 +48,6 @@
   border-bottom-color: var(--border);
 }
 
-/* Tombol: sudut tipis dan ukuran yang nyaman digunakan. */
 [data-slot="button"] {
   border-radius: var(--radius);
   font-size: 0.9375rem;
@@ -110,19 +97,15 @@
   padding-inline: 0.875rem;
 }
 
-/* Accordion: tanpa garis pemisah. */
 [data-slot="accordion-item"] {
   border-bottom-width: 0;
 }
 
-/* Marquee "Untuk siapa": satu baris kartu yang berjalan otomatis. */
 .marquee {
   overflow: hidden;
-  /* Batasi area paint agar animasi tidak memicu kerja di luar strip. */
   contain: paint;
 }
 
-/* Ujung kiri-kanan dibuat memudar agar potongannya tidak terlihat kasar. */
 .marquee-fade {
   -webkit-mask-image: linear-gradient(
     to right,
@@ -154,7 +137,6 @@
   padding-right: 1.25rem;
 }
 
-/* Jarak lebih lega untuk strip logo. */
 .marquee-group-lg {
   gap: 2.5rem;
   padding-right: 2.5rem;
@@ -165,7 +147,6 @@
   animation-play-state: paused;
 }
 
-/* Saat marquee di luar layar, lepaskan hint kompositor agar hemat memori. */
 .marquee-paused .marquee-track {
   will-change: auto;
 }
@@ -190,7 +171,6 @@
   }
 }
 
-/* Target sentuh yang nyaman di perangkat layar sentuh. */
 @media (pointer: coarse) {
   [data-slot="button"].size-8 {
     width: 2.75rem;

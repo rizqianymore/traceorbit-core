@@ -83,12 +83,10 @@ export class HttpError extends Error {
 }
 
 export type HttpGetOptions = {
-  /** Nilai header Accept; default JSON/XML. */
   accept?: string
   headers?: Record<string, string>
   timeoutMs?: number
   attempts?: number
-  /** Timpa User-Agent default (jarang diperlukan). */
   userAgent?: string
 }
 
@@ -122,9 +120,6 @@ async function requestOnce(url: string, options: HttpGetOptions) {
   return response
 }
 
-/**
- * GET dengan retry bertahap. Melempar HttpError/Error jika semua percobaan gagal.
- */
 export async function httpGet(
   url: string,
   options: HttpGetOptions = {}
@@ -146,7 +141,6 @@ export async function httpGet(
           error.retryAfterMs ??
           Math.min(500 * 2 ** attempt + Math.random() * 250, MAX_RETRY_AFTER_MS)
         if (error.status === 429 && error.retryAfterMs === null) {
-          // Tanpa Retry-After, beri jeda lebih panjang sebelum mencoba lagi.
           delayMs = Math.min(1500 * 2 ** attempt, MAX_RETRY_AFTER_MS)
         }
       } else {
@@ -177,7 +171,6 @@ export async function fetchText(
   return await response.text()
 }
 
-/** Cache TTL sederhana dengan deduplikasi request yang sedang berjalan. */
 export class TtlCache<T> {
   private entries = new Map<string, { value: T; at: number }>()
   private inflight = new Map<string, Promise<T>>()

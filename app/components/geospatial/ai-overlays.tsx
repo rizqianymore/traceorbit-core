@@ -83,7 +83,11 @@ export type TacticalOverlay =
   | {
       type: "coverage"
       label: string
-      zones: Array<{ name?: string; center: [number, number]; radiusKm: number }>
+      zones: Array<{
+        name?: string
+        center: [number, number]
+        radiusKm: number
+      }>
       color?: string
     }
   | {
@@ -347,11 +351,8 @@ export function AiOverlays({ overlays }: { overlays: TacticalOverlay[] }) {
           const pts = (overlay.points ?? []).filter(isCoord)
           if (pts.length >= 2) {
             const color = overlay.color ?? "#f59e0b"
-            lineFeatures.push(
-              lineString(pts, { label: overlay.label, color })
-            )
+            lineFeatures.push(lineString(pts, { label: overlay.label, color }))
 
-            // Directional arrowhead on final segment
             const prev = pts[pts.length - 2]
             const tip = pts[pts.length - 1]
             const segKm = distance(prev, tip, { units: "kilometers" })

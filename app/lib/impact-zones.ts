@@ -36,7 +36,7 @@ function parseAqi(signal: LiveSignal): number | null {
 function newsRadiusKm(signal: LiveSignal): number {
   const text = `${signal.title} ${signal.detail}`.toLowerCase()
   const severity = signal.severity
-  // Radius berita dibuat lokal per kejadian, bukan memblok satu kota penuh.
+
   if (/tsunami|banjir bandang|longsor|letusan/.test(text)) {
     return severity === "critical"
       ? 22
@@ -82,14 +82,6 @@ function newsRadiusKm(signal: LiveSignal): number {
         : 4
 }
 
-/**
- * Perkiraan radius terdampak (km) yang dihitung otomatis dari data sinyal.
- * - Gempa: skala magnitudo (makin besar makin luas).
- * - Cuaca: AQI dan tingkat keparahan.
- * - Berita: kata kunci bencana/insiden + tingkat keparahan.
- * Mengembalikan null untuk sinyal yang tidak punya dimensi wilayah
- * (penerbangan, pasar).
- */
 export function impactRadiusKm(signal: LiveSignal): number | null {
   if (signal.category === "penerbangan" || signal.category === "pasar") {
     return null
@@ -99,7 +91,6 @@ export function impactRadiusKm(signal: LiveSignal): number | null {
     if (magnitude === null) {
       return signal.severity === "critical" ? 150 : 80
     }
-    // M4.5 ≈ 25 km, M5.5 ≈ 56 km, M6.5 ≈ 125 km, M7.5 ≈ 280 km
     return Math.round(clamp(25 * 10 ** (0.35 * (magnitude - 4.5)), 15, 350))
   }
   if (signal.category === "cuaca") {
@@ -122,10 +113,6 @@ export function impactRadiusKm(signal: LiveSignal): number | null {
   return newsRadiusKm(signal)
 }
 
-/**
- * Bangun zona terdampak dari sinyal yang tampil di peta. Zona dengan
- * kategori & koordinat sama digabung memakai radius terbesar.
- */
 export function buildImpactZones(
   signals: LiveSignal[],
   limit = 24

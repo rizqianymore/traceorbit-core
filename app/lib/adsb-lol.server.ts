@@ -63,7 +63,6 @@ export async function fetchAdsbLolAircraft(
     }
   }
 
-  // Satu putaran retry untuk titik yang kena rate limit sementara.
   for (const [latitude, longitude] of failed) {
     await new Promise((resolve) => setTimeout(resolve, 3_000))
     try {

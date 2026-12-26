@@ -64,8 +64,6 @@ export function GeoFence({
   )
 }
 
-/* ------------------------------ RadiusZone ------------------------------ */
-
 export function RadiusZone({
   center,
   radiusKm,
@@ -117,8 +115,6 @@ export function RadiusZone({
   )
 }
 
-/* ------------------------------- RoutePath ------------------------------ */
-
 export function RoutePath({
   coordinates,
   color = "#38bdf8",
@@ -144,8 +140,6 @@ export function RoutePath({
     />
   )
 }
-
-/* ---------------------------- ConnectionLines --------------------------- */
 
 const ARC_PAINT: MapArcLinePaint = {
   "line-color": ["get", "color"],
@@ -187,8 +181,6 @@ export function ConnectionLines<T extends LiveConnection & MapArcDatum>({
     />
   )
 }
-
-/* ----------------------------- CoordinateGrid --------------------------- */
 
 function gridStep(zoom: number) {
   if (zoom < 4) return 5
@@ -293,8 +285,6 @@ export function CoordinateGrid({ visible }: { visible: boolean }) {
     />
   )
 }
-
-/* ----------------------------- AnnotationLayer -------------------------- */
 
 export type MapAnnotation = {
   id: string

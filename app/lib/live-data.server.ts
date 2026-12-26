@@ -24,7 +24,6 @@ import {
 
 const TIMEZONE = "Asia/Jakarta"
 
-// API berkuota ketat: beri jarak antar-request per host.
 setHostMinInterval("opensky-network.org", 1_000)
 
 const SOURCE_DEFS = [
@@ -172,8 +171,6 @@ async function runSource(
   return promise
 }
 
-/* ---------------------------------- BMKG --------------------------------- */
-
 type BmkgQuake = {
   Tanggal?: string
   Jam?: string
@@ -269,8 +266,6 @@ async function loadQuakes(): Promise<LiveSignal[]> {
   return signals
 }
 
-/* ------------------------------- Open-Meteo ------------------------------ */
-
 const STATIONS = [
   { id: "monas", name: "Monas", longitude: 106.8272, latitude: -6.1754 },
   {
@@ -306,12 +301,32 @@ const STATIONS = [
   },
   { id: "jayapura", name: "Jayapura", longitude: 140.7181, latitude: -2.5337 },
   { id: "denpasar", name: "Denpasar", longitude: 115.2126, latitude: -8.6705 },
-  { id: "palembang", name: "Palembang", longitude: 104.7458, latitude: -2.9761 },
+  {
+    id: "palembang",
+    name: "Palembang",
+    longitude: 104.7458,
+    latitude: -2.9761,
+  },
   { id: "manado", name: "Manado", longitude: 124.8421, latitude: 1.4748 },
-  { id: "banjarmasin", name: "Banjarmasin", longitude: 114.5908, latitude: -3.3194 },
-  { id: "pontianak", name: "Pontianak", longitude: 109.3425, latitude: -0.0263 },
+  {
+    id: "banjarmasin",
+    name: "Banjarmasin",
+    longitude: 114.5908,
+    latitude: -3.3194,
+  },
+  {
+    id: "pontianak",
+    name: "Pontianak",
+    longitude: 109.3425,
+    latitude: -0.0263,
+  },
   { id: "ambon", name: "Ambon", longitude: 128.1814, latitude: -3.6954 },
-  { id: "lampung", name: "Bandar Lampung", longitude: 105.2666, latitude: -5.3971 },
+  {
+    id: "lampung",
+    name: "Bandar Lampung",
+    longitude: 105.2666,
+    latitude: -5.3971,
+  },
   { id: "pekanbaru", name: "Pekanbaru", longitude: 101.4478, latitude: 0.5071 },
 ] as const
 
@@ -444,8 +459,6 @@ async function loadStations(): Promise<LiveSignal[]> {
   })
 }
 
-/* ------------------------------ OpenSky ---------------------------------- */
-
 type OpenSkyState = [
   string,
   string | null,
@@ -510,7 +523,9 @@ async function loadFlights(): Promise<LiveSignal[]> {
         const altitudeFt = Math.round((altitude ?? 0) * 3.28084)
         const flight = callsign?.trim() || icao24
         const occurredAt =
-          lastContact !== null ? new Date(lastContact * 1000).toISOString() : null
+          lastContact !== null
+            ? new Date(lastContact * 1000).toISOString()
+            : null
 
         return {
           id: `flight-${icao24}`,
@@ -535,9 +550,7 @@ async function loadFlights(): Promise<LiveSignal[]> {
         } satisfies LiveSignal
       })
     if (parsed.length > 0) return parsed
-  } catch {
-    // Fallback otomatis ke ADSB.lol jika OpenSky gagal / rate-limit
-  }
+  } catch {}
 
   const { aircraft, now } = await fetchAdsbLolAircraft(
     [
@@ -569,7 +582,8 @@ async function loadFlights(): Promise<LiveSignal[]> {
     .map((ac) => {
       const hex = (ac.hex ?? "").toLowerCase()
       const label = (ac.flight ?? "").trim() || hex.toUpperCase() || "AC"
-      const altFt = typeof ac.alt_baro === "number" ? Math.round(ac.alt_baro) : 0
+      const altFt =
+        typeof ac.alt_baro === "number" ? Math.round(ac.alt_baro) : 0
       const fl = Math.max(0, Math.round(altFt / 100))
       const speedKmh = Math.round((ac.gs ?? 0) * 1.852)
       const heading = Math.round(ac.track ?? 0)
@@ -593,8 +607,6 @@ async function loadFlights(): Promise<LiveSignal[]> {
       } satisfies LiveSignal
     })
 }
-
-/* ------------------------------ Frankfurter ------------------------------ */
 
 function formatRate(value: number) {
   return new Intl.NumberFormat("id-ID", {
@@ -660,8 +672,6 @@ async function loadRates(): Promise<LiveSignal[]> {
   return signals
 }
 
-/* -------------------------------- CISA KEV ------------------------------- */
-
 type KevEntry = {
   cveID: string
   vendorProject: string
@@ -703,8 +713,6 @@ async function loadKev(): Promise<LiveSignal[]> {
   }))
 }
 
-/* --------------------------------- GDACS --------------------------------- */
-
 const GDACS_EVENT_LABEL: Record<string, string> = {
   EQ: "Gempa",
   FL: "Banjir",
@@ -728,19 +736,12 @@ function hashId(seed: string) {
   return Math.abs(hash).toString(36)
 }
 
-/**
- * Ambil peringatan bencana GDACS yang menyebut Indonesia dan punya koordinat
- * presisi dari feed (bukan hasil tebakan geocoding). Gempa dilewati karena
- * BMKG sudah menjadi sumber utama gempa Indonesia.
- */
 function parseGdacsIndonesia(xml: string, limit = 6): LiveSignal[] {
   const blocks = xml.match(/<item\b[^>]*>[\s\S]*?<\/item>/g) ?? []
   const signals: LiveSignal[] = []
   for (const block of blocks) {
     const title = gdacsTag(block, "title")
     if (!title || !/indonesia/i.test(title)) continue
-    // Pastikan kode negara memang Indonesia (mis. item "Ecuador, Indonesia"
-    // dengan iso3 ECU bukan kejadian Indonesia).
     const iso3 = gdacsTag(block, "gdacs:iso3").toUpperCase()
     if (iso3 && iso3 !== "IDN") continue
     const eventType = gdacsTag(block, "gdacs:eventtype")
@@ -807,8 +808,6 @@ async function loadGdacs(): Promise<LiveSignal[]> {
   return signals
 }
 
-/* ---------------------------------- RSS ---------------------------------- */
-
 async function loadNews(def: SourceDef): Promise<LiveSignal[]> {
   const response = await httpGet(def.url, {
     accept: "application/rss+xml, application/xml, text/xml, */*",
@@ -828,8 +827,6 @@ async function loadNews(def: SourceDef): Promise<LiveSignal[]> {
     })
   )
 }
-
-/* ------------------------------ Connections ------------------------------ */
 
 const AIRPORTS = [
   {
@@ -925,8 +922,6 @@ function buildConnections(signals: LiveSignal[]): LiveConnection[] {
   return connections.slice(0, 150)
 }
 
-/* ------------------------------- Snapshot -------------------------------- */
-
 async function loadSource(def: SourceDef) {
   if (def.id === "gdacs-id") return runSource(def, loadGdacs)
   return runSource(def, () => loadNews(def))
@@ -935,17 +930,13 @@ async function loadSource(def: SourceDef) {
 const snapshotCaches = new Map<string, { at: number; snapshot: LiveSnapshot }>()
 const snapshotInflight = new Map<string, Promise<LiveSnapshot>>()
 
-/**
- * Snapshot live. Berita bersifat opsional dan lazy: hanya feed berita
- * (RSS + GDACS) yang diambil/dirender saat layer berita dibuka.
- */
 export async function getLiveSnapshot(
   options: { includeNews?: boolean } = {}
 ): Promise<LiveSnapshot> {
   const includeNews = options.includeNews ?? false
   const cacheKey = includeNews ? "all" : "core"
   const cached = snapshotCaches.get(cacheKey)
-  if (cached && Date.now() - cached.at < 15_000) {
+  if (cached && Date.now() - cached.at < 30_000) {
     return cached.snapshot
   }
   const running = snapshotInflight.get(cacheKey)

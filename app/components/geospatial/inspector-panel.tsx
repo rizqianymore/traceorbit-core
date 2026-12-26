@@ -65,8 +65,6 @@ function locationPrecisionLabel(signal: LiveSignal) {
   return { precision, source }
 }
 
-/* ------------------------------ SelectionPanel -------------------------- */
-
 export function SelectionPanel({
   kind,
   color,
@@ -120,8 +118,6 @@ export function SelectionPanel({
   )
 }
 
-/* ------------------------------- PreviewPanel --------------------------- */
-
 export function PreviewPanel({ signal }: { signal: LiveSignal }) {
   const severityTone =
     signal.severity === "critical"
@@ -168,8 +164,6 @@ export function PreviewPanel({ signal }: { signal: LiveSignal }) {
   )
 }
 
-/* ------------------------------- ObjectDetails -------------------------- */
-
 export function ObjectDetails({ signal }: { signal: LiveSignal }) {
   const precision = locationPrecisionLabel(signal)
   const radius = impactRadiusKm(signal)
@@ -212,8 +206,6 @@ export function ObjectDetails({ signal }: { signal: LiveSignal }) {
   )
 }
 
-/* ------------------------------ PropertiesPanel ------------------------- */
-
 export type PropertyItem = {
   label: string
   value: ReactNode
@@ -255,8 +247,6 @@ export function PropertiesPanel({
     </section>
   )
 }
-
-/* ------------------------------- MetadataPanel -------------------------- */
 
 export function MetadataPanel({ signal }: { signal: LiveSignal }) {
   const [open, setOpen] = useState(false)
@@ -301,8 +291,6 @@ export function MetadataPanel({ signal }: { signal: LiveSignal }) {
     </section>
   )
 }
-
-/* ------------------------------ RelatedEntities ------------------------- */
 
 type RelatedItem = {
   signal: LiveSignal
@@ -410,8 +398,6 @@ export function RelatedEntities({
     </section>
   )
 }
-
-/* ---------------------------- Connection details ------------------------ */
 
 export function ConnectionDetails({
   connection,

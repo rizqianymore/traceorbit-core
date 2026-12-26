@@ -96,7 +96,7 @@ async function geocodePlace(place: string) {
       }>(url, { timeoutMs: 6_000, attempts: 1 })
       const hit = data.results?.[0]
       if (!hit) return null
-      // Utamakan hasil dalam Indonesia agar tidak salah tempat.
+
       if (hit.country_code && hit.country_code !== "ID") return null
       return {
         region: hit.admin1 ? `${hit.name}, ${hit.admin1}` : hit.name,
@@ -257,10 +257,6 @@ async function attachFallbackLocations(
   }
 }
 
-/**
- * Cari berita live dari beberapa penyedia (Google News RSS + Bing News RSS)
- * lalu tempatkan hasilnya di peta lewat deteksi wilayah / geocoding.
- */
 export async function searchNews(rawQuery: string): Promise<NewsSearchResult> {
   const query = rawQuery.trim().slice(0, 120) || "Indonesia"
   return searchCache.get(query.toLowerCase(), async () => {
@@ -316,9 +312,6 @@ export async function searchNews(rawQuery: string): Promise<NewsSearchResult> {
     const { items, pending } = buildSearchSignals(groups, queryRegion)
     await attachFallbackLocations(pending)
 
-    // Semua berita otomatis mendapat koordinat. Jika wilayah belum terdeteksi,
-    // pakai wilayah query; bila tetap tidak ada, sebar deterministik di sekitar
-    // Jakarta sebagai estimasi cakupan nasional (ditandai jelas di detail).
     let fallbackIndex = 0
     for (const signal of items) {
       if (signal.longitude === null || signal.latitude === null) {
@@ -368,7 +361,6 @@ export async function searchNews(rawQuery: string): Promise<NewsSearchResult> {
   })
 }
 
-/** Kata kunci berita yang sudah ada di snapshot (tanpa request tambahan). */
 export function filterSnapshotNews(
   signals: LiveSignal[],
   query: string

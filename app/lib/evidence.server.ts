@@ -32,7 +32,6 @@ function ageMinutes(iso: string | null | undefined, now = Date.now()) {
   return Math.max(0, Math.round((now - time) / 60_000))
 }
 
-/** Ambil angka kurs rupiah dari judul/ringkasan berita ekonomi. */
 function extractRupiahConsensus(
   news: EconomyNewsItem[]
 ): RupiahConsensus | null {
@@ -47,7 +46,6 @@ function extractRupiahConsensus(
     const matches = [...text.matchAll(/Rp\s?([\d][\d.,]{3,})/gi)]
     for (const match of matches) {
       const value = toNumber(match[1])
-      // Kurs USD/IDR berada di kisaran ribuan belasan hingga belasan ribu.
       if (!Number.isFinite(value) || value < 8_000 || value > 30_000) continue
       const current = bySource.get(item.sourceId) ?? {
         values: [],
@@ -69,7 +67,6 @@ function extractRupiahConsensus(
 
   if (bySource.size === 0) return null
   const entries = [...bySource.values()]
-  // Satu nilai representatif per media, utamakan yang paling baru disebut.
   const values = entries
     .map((entry) => entry.values[entry.values.length - 1])
     .filter((value) => Number.isFinite(value))

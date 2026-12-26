@@ -49,10 +49,7 @@ export function SiteFooter() {
               {footerGroups.map((group) => (
                 <div key={group.title} className="flex flex-col gap-4">
                   <p className="text-sm text-muted-foreground">{group.title}</p>
-                  <nav
-                    aria-label={group.title}
-                    className="flex flex-col gap-3"
-                  >
+                  <nav aria-label={group.title} className="flex flex-col gap-3">
                     {group.links.map((link) => (
                       <a
                         key={link.href}

@@ -1,4 +1,4 @@
-import { useLocation } from "react-router"
+import { useLocation, useSubmit } from "react-router"
 
 import {
   ChevronsUpDown,
@@ -69,8 +69,22 @@ const groups = [
   },
 ]
 
-export function AppSidebar() {
+export type SidebarUser = {
+  email: string
+  fullName: string
+} | null
+
+function initials(name: string, email: string) {
+  const source = name.trim() || email.trim()
+  if (!source) return "TO"
+  const parts = source.split(/[\s._@-]+/).filter(Boolean)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[1][0]).toUpperCase()
+}
+
+export function AppSidebar({ user }: { user: SidebarUser }) {
   const { pathname } = useLocation()
+  const submit = useSubmit()
   const active = pathname.endsWith("/audit")
     ? "audit"
     : pathname.endsWith("/eval")
@@ -78,6 +92,9 @@ export function AppSidebar() {
       : pathname.endsWith("/pengaturan")
         ? "pengaturan"
         : "peta"
+
+  const email = user?.email ?? "Belum masuk"
+  const name = user?.fullName || email.split("@")[0] || "Tamu"
 
   return (
     <Sidebar collapsible="icon">
@@ -138,12 +155,12 @@ export function AppSidebar() {
                 }
               >
                 <Avatar>
-                  <AvatarFallback>RR</AvatarFallback>
+                  <AvatarFallback>{initials(name, email)}</AvatarFallback>
                 </Avatar>
                 <span className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">Raka Rizqi</span>
+                  <span className="truncate font-medium">{name}</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    Web developer
+                    {email}
                   </span>
                 </span>
                 <ChevronsUpDown className="ml-auto" />
@@ -151,7 +168,7 @@ export function AppSidebar() {
               <DropdownMenuContent side="top" align="start" className="w-56">
                 <DropdownMenuGroup>
                   <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-                    Akun
+                    {email}
                   </div>
                   <DropdownMenuItem render={<a href="/dashboard/pengaturan" />}>
                     <Settings />
@@ -161,7 +178,9 @@ export function AppSidebar() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant="destructive"
-                  render={<a href="/login" />}
+                  onClick={() =>
+                    submit(null, { method: "post", action: "/logout" })
+                  }
                 >
                   <LogOut />
                   Keluar

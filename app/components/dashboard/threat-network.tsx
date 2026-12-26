@@ -89,8 +89,7 @@ export function ThreatNetwork({
       if (!response.ok) throw new Error("Gagal memuat berita")
       const data = (await response.json()) as { snapshot?: LiveSnapshot }
       if (data.snapshot) setNewsSnapshot(data.snapshot)
-    } catch {
-    } finally {
+    } catch {} finally {
       newsLoadingRef.current = false
       setNewsLoading(false)
     }
@@ -202,8 +201,11 @@ export function ThreatNetwork({
     const raw = (agentNews?.items ?? []).filter(
       (signal) => hasCoords(signal) && !snapshotIds.has(signal.id)
     )
-    // Satu marker perwakilan per kota/wilayah terdampak agar tidak menumpuk/dobel.
-    const byRegion = new globalThis.Map<string, LiveSignal & { longitude: number; latitude: number }>()
+
+    const byRegion = new globalThis.Map<
+      string,
+      LiveSignal & { longitude: number; latitude: number }
+    >()
     for (const signal of raw) {
       if (!hasCoords(signal)) continue
       const key = `${signal.longitude.toFixed(1)}:${signal.latitude.toFixed(1)}`
@@ -247,7 +249,6 @@ export function ThreatNetwork({
       )
       if (related.length > 0) return related.slice(0, 3)
     }
-    // Baseline bersih: hanya koneksi prioritas tinggi, maksimal 8.
     return visible
       .filter(
         (connection) =>
@@ -270,12 +271,11 @@ export function ThreatNetwork({
   const selectedSignal =
     allSignals.find((signal) => signal.id === selectedId) ?? null
 
-  // Tampilkan penanda khusus untuk sinyal terpilih dari layer terklaster.
   const selectedClusterSignal =
     selectedSignal &&
-      (selectedSignal.category === "penerbangan" ||
-        selectedSignal.category === "berita") &&
-      hasCoords(selectedSignal)
+    (selectedSignal.category === "penerbangan" ||
+      selectedSignal.category === "berita") &&
+    hasCoords(selectedSignal)
       ? selectedSignal
       : null
 
@@ -705,7 +705,9 @@ export function ThreatNetwork({
         <MapControls
           mapRef={mapRef}
           layerSidebarOpen={geo.layerSidebarOpen}
-          onToggleLayerSidebar={() => setLayerSidebarOpen(!geo.layerSidebarOpen)}
+          onToggleLayerSidebar={() =>
+            setLayerSidebarOpen(!geo.layerSidebarOpen)
+          }
           showLinks={showLinks}
           showNews={showNews}
           newsLoading={newsLoading}

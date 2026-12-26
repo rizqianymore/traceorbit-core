@@ -4,11 +4,33 @@ import {
   economyNewsTopicLabel,
   type EconomyNewsTopic,
 } from "~/lib/economy-types"
+import { checkRateLimit, rateLimitResponse } from "~/lib/request-guard.server"
+import {
+  requireApiUser,
+  resolveUser,
+  withAuthHeaders,
+} from "~/lib/supabase.server"
 
 export async function loader({ request }: Route.LoaderArgs) {
+  const resolved = await resolveUser(request)
+  const unauthorized = requireApiUser(resolved)
+  if (unauthorized) return unauthorized
+
+  const rate = checkRateLimit(
+    request,
+    resolved.user?.id ?? null,
+    "berita-ekonomi",
+    60,
+    60_000
+  )
+  if (!rate.allowed) {
+    return withAuthHeaders(rateLimitResponse(rate), resolved.headers)
+  }
+
   const url = new URL(request.url)
   const topicParam = url.searchParams.get("topic")?.toLowerCase() ?? ""
-  const query = url.searchParams.get("q")?.trim().toLowerCase() ?? ""
+  const query =
+    url.searchParams.get("q")?.trim().toLowerCase().slice(0, 80) ?? ""
   const limitParam = Number.parseInt(url.searchParams.get("limit") ?? "", 10)
   const limit = Number.isFinite(limitParam)
     ? Math.min(Math.max(limitParam, 1), 100)
@@ -31,23 +53,26 @@ export async function loader({ request }: Route.LoaderArgs) {
     )
     .slice(0, limit)
 
-  return Response.json(
-    {
-      generatedAt: snapshot.generatedAt,
-      timezone: snapshot.timezone,
-      summary: {
-        total: snapshot.news.length,
-        returned: news.length,
-        newestAt: snapshot.summary.newsNewestAt,
-        sourcesOnline: snapshot.summary.newsSourcesOnline,
-        sourcesTotal: snapshot.summary.newsSourcesTotal,
+  return withAuthHeaders(
+    Response.json(
+      {
+        generatedAt: snapshot.generatedAt,
+        timezone: snapshot.timezone,
+        summary: {
+          total: snapshot.news.length,
+          returned: news.length,
+          newestAt: snapshot.summary.newsNewestAt,
+          sourcesOnline: snapshot.summary.newsSourcesOnline,
+          sourcesTotal: snapshot.summary.newsSourcesTotal,
+        },
+        filter: { topic, q: query || null, limit },
+        sources: snapshot.sources.filter((source) =>
+          source.id.startsWith("news-")
+        ),
+        news,
       },
-      filter: { topic, q: query || null, limit },
-      sources: snapshot.sources.filter((source) =>
-        source.id.startsWith("news-")
-      ),
-      news,
-    },
-    { headers: { "Cache-Control": "no-store" } }
+      { headers: { "Cache-Control": "private, no-store" } }
+    ),
+    resolved.headers
   )
 }

@@ -1,8 +1,15 @@
-import { useState } from "react"
+import type { Route } from "./+types/login"
+
+import {
+  data,
+  Form,
+  redirect,
+  useActionData,
+  useNavigation,
+} from "react-router"
 
 import { Eye, EyeOff } from "lucide-react"
-
-import type { Route } from "./+types/login"
+import { useState } from "react"
 
 import { Button } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
@@ -12,10 +19,20 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "~/components/ui/input-group"
+import {
+  checkRateLimit,
+  readFormData,
+  rejectCrossOrigin,
+} from "~/lib/request-guard.server"
+import {
+  createSupabaseServer,
+  isSupabaseConfigured,
+  resolveUser,
+} from "~/lib/supabase.server"
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Masuk — TraceOrbit" },
+    { title: "Masuk · TraceOrbit" },
     {
       name: "description",
       content: "Masuk ke ruang kerja TraceOrbit.",
@@ -24,14 +41,232 @@ export function meta({}: Route.MetaArgs) {
   ]
 }
 
-type Mode = "masuk" | "daftar"
+type Mode = "masuk" | "daftar" | "lupa"
 
-export default function Login() {
+function isMode(value: FormDataEntryValue | null): value is Mode {
+  return value === "masuk" || value === "daftar" || value === "lupa"
+}
+
+function authMessage(message: string) {
+  const text = message.toLowerCase()
+  if (text.includes("invalid login credentials")) {
+    return "Email atau kata sandi salah."
+  }
+  if (text.includes("email not confirmed")) {
+    return "Email belum dikonfirmasi. Buka tautan konfirmasi di kotak masuk."
+  }
+  if (text.includes("user already registered")) {
+    return "Email ini sudah terdaftar. Coba masuk."
+  }
+  if (text.includes("password should be at least")) {
+    return "Kata sandi minimal 6 karakter."
+  }
+  if (text.includes("rate limit") || text.includes("too many")) {
+    return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."
+  }
+  if (text.includes("unable to validate email")) {
+    return "Format email tidak valid."
+  }
+  return "Permintaan autentikasi gagal. Coba lagi."
+}
+
+function loaderMessage(errorParam: string | null) {
+  if (!errorParam) return null
+  if (errorParam === "supabase_not_configured") {
+    return "Supabase belum dikonfigurasi di server. Isi SUPABASE_URL dan SUPABASE_ANON_KEY pada .env, lalu jalankan ulang server."
+  }
+  if (errorParam === "reset_session_missing") {
+    return "Sesi reset kata sandi tidak valid atau sudah kedaluwarsa. Minta tautan baru."
+  }
+  return "Tautan autentikasi tidak valid atau sudah kedaluwarsa."
+}
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const { user, headers, configured } = await resolveUser(request)
+
+  if (user) {
+    return redirect("/dashboard", { headers })
+  }
+
+  const url = new URL(request.url)
+  return data(
+    {
+      configured,
+      initialError: loaderMessage(url.searchParams.get("error")),
+    },
+    { headers }
+  )
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const crossOrigin = rejectCrossOrigin(request)
+  if (crossOrigin) {
+    return data(
+      { error: "Permintaan lintas origin ditolak.", notice: null },
+      { status: 403 }
+    )
+  }
+
+  const rate = checkRateLimit(request, null, "login", 15, 60_000)
+  if (!rate.allowed) {
+    return data(
+      {
+        error: `Terlalu banyak percobaan. Coba lagi dalam ${rate.retryAfterSeconds} detik.`,
+        notice: null,
+      },
+      { status: 429 }
+    )
+  }
+
+  const parsed = await readFormData(request, 16_384)
+  if (parsed.error) {
+    const message =
+      parsed.error.status === 413
+        ? "Body permintaan terlalu besar."
+        : "Body permintaan tidak dapat dibaca."
+    return data(
+      { error: message, notice: null },
+      { status: parsed.error.status }
+    )
+  }
+  const form = parsed.data
+  const mode: Mode = isMode(form.get("mode"))
+    ? (form.get("mode") as Mode)
+    : "masuk"
+  const email = String(form.get("email") ?? "")
+    .trim()
+    .toLowerCase()
+  const password = String(form.get("password") ?? "")
+  const fullName = String(form.get("name") ?? "")
+    .trim()
+    .slice(0, 120)
+
+  if (!isSupabaseConfigured()) {
+    return data(
+      {
+        error:
+          "Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di .env server.",
+        notice: null,
+      },
+      { status: 500 }
+    )
+  }
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return data(
+      { error: "Format email tidak valid.", notice: null },
+      { status: 400 }
+    )
+  }
+
+  const client = createSupabaseServer(request)
+  if (!client) {
+    return data(
+      { error: "Klien Supabase gagal dibuat.", notice: null },
+      { status: 500 }
+    )
+  }
+
+  if (mode === "lupa") {
+    const redirectTo = new URL(
+      "/auth/callback?next=/reset-password",
+      request.url
+    ).toString()
+    const { error } = await client.supabase.auth.resetPasswordForEmail(email, {
+      redirectTo,
+    })
+    if (error) {
+      const text = error.message.toLowerCase()
+      if (text.includes("rate limit") || text.includes("too many")) {
+        return data(
+          {
+            error: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
+            notice: null,
+          },
+          { status: 429, headers: client.headers }
+        )
+      }
+      console.error("[auth] gagal mengirim reset kata sandi:", error.message)
+    }
+    return data(
+      {
+        error: null,
+        notice:
+          "Jika email terdaftar, tautan reset kata sandi sudah dikirim. Periksa kotak masuk.",
+      },
+      { headers: client.headers }
+    )
+  }
+
+  if (!password) {
+    return data(
+      { error: "Email dan kata sandi wajib diisi.", notice: null },
+      { status: 400 }
+    )
+  }
+
+  if (mode === "daftar") {
+    if (password.length < 6) {
+      return data(
+        { error: "Kata sandi minimal 6 karakter.", notice: null },
+        { status: 400 }
+      )
+    }
+    const { data: result, error } = await client.supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName || null },
+        emailRedirectTo: new URL("/auth/callback", request.url).toString(),
+      },
+    })
+
+    if (error) {
+      return data(
+        { error: authMessage(error.message), notice: null },
+        { status: 400, headers: client.headers }
+      )
+    }
+
+    if (!result.session) {
+      return data(
+        {
+          error: null,
+          notice: `Akun dibuat. Cek ${email} untuk tautan konfirmasi sebelum masuk.`,
+        },
+        { headers: client.headers }
+      )
+    }
+
+    return redirect("/dashboard", { headers: client.headers })
+  }
+
+  const { error } = await client.supabase.auth.signInWithPassword({
+    email,
+    password,
+  })
+
+  if (error) {
+    return data(
+      { error: authMessage(error.message), notice: null },
+      { status: 400, headers: client.headers }
+    )
+  }
+
+  return redirect("/dashboard", { headers: client.headers })
+}
+
+export default function Login({ loaderData }: Route.ComponentProps) {
+  const { configured, initialError } = loaderData
+  const result = useActionData<typeof action>()
+  const navigation = useNavigation()
   const [mode, setMode] = useState<Mode>("masuk")
   const [showPassword, setShowPassword] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
 
   const isRegister = mode === "daftar"
+  const isForgot = mode === "lupa"
+  const busy = navigation.state === "submitting"
+  const errorMessage = result !== undefined ? result?.error : initialError
 
   return (
     <main
@@ -42,7 +277,7 @@ export default function Login() {
       <div className="flex w-full max-w-sm flex-col gap-8">
         <a
           href="/"
-          aria-label="TraceOrbit — beranda"
+          aria-label="TraceOrbit, beranda"
           className="text-xl font-medium tracking-tight text-foreground"
         >
           TraceOrbit
@@ -51,26 +286,31 @@ export default function Login() {
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1.5">
             <h1 className="text-2xl font-medium tracking-tight">
-              {isRegister ? "Buat akun" : "Masuk"}
+              {isForgot
+                ? "Reset kata sandi"
+                : isRegister
+                  ? "Buat akun"
+                  : "Masuk"}
             </h1>
             <p className="text-sm text-muted-foreground">
-              {isRegister
-                ? "Daftar untuk membuka ruang kerja TraceOrbit."
-                : "Gunakan akun tim Anda untuk membuka ruang kerja."}
+              {isForgot
+                ? "Masukkan email akun untuk menerima tautan reset."
+                : isRegister
+                  ? "Daftar untuk membuka ruang kerja TraceOrbit."
+                  : "Gunakan akun tim Anda untuk membuka ruang kerja."}
             </p>
           </div>
 
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              setNotice(
-                isRegister
-                  ? "Pendaftaran belum tersedia. Hubungi tim TraceOrbit untuk akses."
-                  : "Autentikasi belum terhubung ke server."
-              )
-            }}
-            className="flex flex-col gap-4"
-          >
+          {!configured ? (
+            <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">
+              Supabase belum dikonfigurasi di server. Isi SUPABASE_URL dan
+              SUPABASE_ANON_KEY pada .env, lalu jalankan ulang server.
+            </p>
+          ) : null}
+
+          <Form method="post" className="flex flex-col gap-4">
+            <input type="hidden" name="mode" value={mode} />
+
             {isRegister ? (
               <label className="flex flex-col gap-1.5 text-sm">
                 <span className="font-medium">Nama</span>
@@ -79,7 +319,6 @@ export default function Login() {
                   name="name"
                   placeholder="Nama lengkap"
                   autoComplete="name"
-                  required
                 />
               </label>
             ) : null}
@@ -89,86 +328,112 @@ export default function Login() {
               <Input
                 type="email"
                 name="email"
-                placeholder="nama@organisasi.id"
+                placeholder="nama@perusahaan.com"
                 autoComplete="email"
                 required
               />
             </label>
 
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium">Kata sandi</span>
-              <InputGroup>
-                <InputGroupInput
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  placeholder="Kata sandi"
-                  autoComplete={
-                    isRegister ? "new-password" : "current-password"
-                  }
-                  required
-                />
-                <InputGroupAddon align="inline-end">
-                  <InputGroupButton
-                    size="icon-xs"
-                    onClick={() => setShowPassword((value) => !value)}
-                    aria-label={
-                      showPassword
-                        ? "Sembunyikan kata sandi"
-                        : "Tampilkan kata sandi"
+            {!isForgot ? (
+              <label className="flex flex-col gap-1.5 text-sm">
+                <span className="font-medium">Kata sandi</span>
+                <InputGroup>
+                  <InputGroupInput
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="Kata sandi"
+                    autoComplete={
+                      isRegister ? "new-password" : "current-password"
                     }
-                    aria-pressed={showPassword}
-                  >
-                    {showPassword ? <EyeOff /> : <Eye />}
-                  </InputGroupButton>
-                </InputGroupAddon>
-              </InputGroup>
-            </label>
-
-            {notice ? (
-              <p className="text-sm text-muted-foreground">{notice}</p>
+                    minLength={6}
+                    required
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      size="icon-xs"
+                      onClick={() => setShowPassword((value) => !value)}
+                      aria-label={
+                        showPassword
+                          ? "Sembunyikan kata sandi"
+                          : "Tampilkan kata sandi"
+                      }
+                      aria-pressed={showPassword}
+                    >
+                      {showPassword ? <EyeOff /> : <Eye />}
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                </InputGroup>
+              </label>
             ) : null}
 
-            <Button type="submit" className="mt-1 w-full">
-              {isRegister ? "Daftar" : "Masuk"}
+            {errorMessage ? (
+              <p role="alert" className="text-sm text-destructive">
+                {errorMessage}
+              </p>
+            ) : null}
+            {result?.notice ? (
+              <p role="status" className="text-sm text-emerald-300">
+                {result.notice}
+              </p>
+            ) : null}
+
+            <Button type="submit" className="mt-1 w-full" disabled={busy}>
+              {busy
+                ? "Memproses…"
+                : isForgot
+                  ? "Kirim tautan reset"
+                  : isRegister
+                    ? "Daftar"
+                    : "Masuk"}
             </Button>
-          </form>
+          </Form>
 
           <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-            {isRegister ? (
+            {isForgot ? (
+              <p>
+                Ingat kata sandi?{" "}
+                <button
+                  type="button"
+                  onClick={() => setMode("masuk")}
+                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  Masuk
+                </button>
+              </p>
+            ) : isRegister ? (
               <p>
                 Sudah punya akun?{" "}
                 <button
                   type="button"
-                  onClick={() => {
-                    setMode("masuk")
-                    setNotice(null)
-                  }}
+                  onClick={() => setMode("masuk")}
                   className="font-medium text-foreground underline-offset-4 hover:underline"
                 >
                   Masuk
                 </button>
               </p>
             ) : (
-              <p>
-                Belum punya akun?{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("daftar")
-                    setNotice(null)
-                  }}
-                  className="font-medium text-foreground underline-offset-4 hover:underline"
-                >
-                  Daftar
-                </button>
-              </p>
+              <>
+                <p>
+                  Belum punya akun?{" "}
+                  <button
+                    type="button"
+                    onClick={() => setMode("daftar")}
+                    className="font-medium text-foreground underline-offset-4 hover:underline"
+                  >
+                    Daftar
+                  </button>
+                </p>
+                <p>
+                  <button
+                    type="button"
+                    onClick={() => setMode("lupa")}
+                    className="font-medium text-foreground underline-offset-4 hover:underline"
+                  >
+                    Lupa kata sandi?
+                  </button>
+                </p>
+              </>
             )}
-            <a
-              href="/dashboard"
-              className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              Buka dashboard demo
-            </a>
           </div>
         </div>
       </div>

@@ -749,12 +749,6 @@ const KIND_SPECIFICITY: Record<string, number> = {
   country: 2,
 }
 
-/**
- * Deteksi wilayah paling relevan: utamakan kota spesifik, lalu wilayah,
- * lalu negara; bila tingkatnya sama pilih yang muncul paling awal di teks.
- * Mengembalikan undefined bila tidak yakin agar berita tidak dipin ke lokasi
- * yang salah.
- */
 export function detectNewsRegion(text: string): NewsRegion | undefined {
   if (!text) return undefined
   let best:
@@ -776,7 +770,6 @@ export function detectNewsRegion(text: string): NewsRegion | undefined {
   return best?.region
 }
 
-/** Ekstrak kandidat nama tempat dari teks ("di Banjarmasin", "kota Malang"). */
 export function extractPlaceCandidates(text: string): string[] {
   const stopWords = new Set([
     "Indonesia",
