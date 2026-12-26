@@ -1,5 +1,6 @@
 import type { Route } from "./+types/api.agent"
 import { formatAgentReply } from "~/lib/agent-reply"
+import { sanitizeMapFocus } from "~/lib/map-focus"
 import { appendAudit } from "~/lib/audit-store.server"
 import { loadServerEnv } from "~/lib/env.server"
 import { fetchJson, TtlCache } from "~/lib/http-client.server"
@@ -75,8 +76,11 @@ Auto-deteksi niat & overlay taktis multi-layer:
   - Jangan pernah berkata "saya tidak bisa menggambar di peta".
 
 Human-in-the-loop: Anda menganalisis & mengusulkan, manusia yang memutuskan.
+Auto-fokus peta:
+- Jika jawaban menyebut lokasi kejadian/ancaman utama yang spesifik, WAJIB isi "mapFocus" dengan koordinat pusat [longitude, latitude] lokasi kejadian utama (bukan seluruh negara), zoom yang pas (kota/kejadian 8-11, kabupaten 7-9, provinsi 6-7), dan "label" singkat. Jika tidak ada lokasi spesifik, isi null.
+- Jika ada beberapa wilayah terdampak, pilih satu lokasi kejadian paling material sebagai "mapFocus"; wilayah lain tetap ditampilkan lewat "overlays".
 Balas HANYA dalam JSON valid kompak (tanpa markdown fence, tanpa komentar):
-{"reply":"analisis Anda","focusId":"id sinyal dari konteks atau null","overlays":[],"connectionMap":null,"rekomendasi":[]}
+{"reply":"analisis Anda","focusId":"id sinyal dari konteks atau null","mapFocus":{"center":[longitude,latitude],"zoom":8,"label":"Lokasi kejadian"},"overlays":[],"connectionMap":null,"rekomendasi":[]}
 - "rekomendasi": maks 3 tindakan konkret yang menunggu persetujuan manusia.
 - "connectionMap": wajib diisi jika meminta hubungan/dampak/peta koneksi dengan format {"title":"Judul","nodes":[{"id":"n1","label":"Singkat","type":"Kategori","description":"Ringkas"}],"edges":[{"from":"n1","to":"n2","label":"relasi"}]}.
 - Jangan pernah membahas nama field internal JSON di dalam "reply".`
@@ -568,6 +572,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   let reply = raw
   let focusId: string | null = null
+  let mapFocus: ReturnType<typeof sanitizeMapFocus> = null
   let recommendations: string[] = []
   let overlays: unknown[] | null = null
   let connectionMap: {
@@ -641,6 +646,12 @@ export async function action({ request }: Route.ActionArgs) {
       ])
       focusId = knownIds.has(candidate) ? candidate : null
     }
+    const mapFocusMatch = text.match(/"mapFocus"\s*:\s*(\{[^{}]*\})/)
+    if (mapFocusMatch) {
+      try {
+        mapFocus = sanitizeMapFocus(JSON.parse(mapFocusMatch[1]))
+      } catch {}
+    }
     const overlaysKey = text.indexOf('"overlays"')
     if (overlaysKey >= 0) {
       const bracket = text.indexOf("[", overlaysKey)
@@ -696,12 +707,14 @@ export async function action({ request }: Route.ActionArgs) {
     const parsed = JSON.parse(jsonText) as {
       reply?: string
       focusId?: string | null
+      mapFocus?: unknown
       rekomendasi?: unknown
       connectionMap?: unknown
       overlays?: unknown
     }
     reply = parsed.reply ?? raw
     const candidate = parsed.focusId ?? null
+    mapFocus = sanitizeMapFocus(parsed.mapFocus)
     const knownIds = new Set([
       ...snapshot.signals.map((signal) => signal.id),
       ...searchNewsItems.map((signal) => signal.id),
@@ -826,6 +839,7 @@ export async function action({ request }: Route.ActionArgs) {
         configured: true,
         reply,
         focusId,
+        mapFocus,
         recommendations,
         connectionMap,
         overlays,

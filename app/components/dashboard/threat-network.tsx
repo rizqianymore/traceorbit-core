@@ -7,6 +7,7 @@ import { MapClusterLayer } from "~/components/ui/map"
 import { Button } from "~/components/ui/button"
 import { useIsMobile } from "~/hooks/use-mobile"
 import type { MapRef } from "~/components/ui/map"
+import type { AgentMapFocus } from "~/lib/map-focus"
 import { AgentConsole } from "~/components/dashboard/agent-console"
 import type { CategoryFilter } from "~/components/dashboard/dashboard-types"
 import { MapControls } from "~/components/dashboard/map-controls"
@@ -89,7 +90,8 @@ export function ThreatNetwork({
       if (!response.ok) throw new Error("Gagal memuat berita")
       const data = (await response.json()) as { snapshot?: LiveSnapshot }
       if (data.snapshot) setNewsSnapshot(data.snapshot)
-    } catch {} finally {
+    } catch {
+    } finally {
       newsLoadingRef.current = false
       setNewsLoading(false)
     }
@@ -357,6 +359,14 @@ export function ThreatNetwork({
       ],
       { padding: 80, maxZoom: 12.5, duration: 900 }
     )
+  }, [])
+
+  const handleMapFocus = useCallback((focus: AgentMapFocus) => {
+    mapRef.current?.flyTo({
+      center: focus.center,
+      zoom: Math.min(Math.max(focus.zoom, 3), 12),
+      duration: 950,
+    })
   }, [])
 
   const handleAgentNews = (payload: {
@@ -759,6 +769,7 @@ export function ThreatNetwork({
               })
             }
           }}
+          onMapFocus={handleMapFocus}
           onRefresh={refresh}
           refreshing={refreshing}
         />

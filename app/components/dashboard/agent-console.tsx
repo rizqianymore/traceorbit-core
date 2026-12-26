@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { Button } from "~/components/ui/button"
 import type { ConnectionMapData } from "~/components/dashboard/connection-map"
 import type { AgentEvidence } from "~/lib/evidence-types"
+import type { AgentMapFocus } from "~/lib/map-focus"
 import type { RedZonePlanData } from "~/lib/red-zones"
 import type {
   AgentRecommendation,
@@ -33,6 +34,7 @@ export function AgentConsole({
   onNewsResults,
   onRedZones,
   onOverlays,
+  onMapFocus,
   onRefresh,
   refreshing,
 }: {
@@ -47,6 +49,7 @@ export function AgentConsole({
   }) => void
   onRedZones: (plan: RedZonePlanData) => void
   onOverlays?: (overlays: Array<any>) => void
+  onMapFocus?: (focus: AgentMapFocus) => void
   onRefresh: () => void
   refreshing: boolean
 }) {
@@ -118,6 +121,7 @@ export function AgentConsole({
         reply?: string
         error?: string
         focusId?: string | null
+        mapFocus?: AgentMapFocus | null
         recommendations?: string[]
         connectionMap?: ConnectionMapData | null
         redZones?: RedZonePlanData | null
@@ -155,6 +159,14 @@ export function AgentConsole({
       }
       if (response.ok && Array.isArray((data as any).overlays) && onOverlays) {
         onOverlays((data as any).overlays)
+      }
+      if (
+        response.ok &&
+        data.mapFocus &&
+        Array.isArray(data.mapFocus.center) &&
+        onMapFocus
+      ) {
+        onMapFocus(data.mapFocus)
       }
       if (response.ok && data.focusId) {
         const target = snapshot.signals.find(
