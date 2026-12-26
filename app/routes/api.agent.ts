@@ -326,12 +326,12 @@ export async function action({ request }: Route.ActionArgs) {
   const apiUrl = process.env.AI_API_URL ?? "https://api.aivokey.dev/v1"
   const model = process.env.AI_MODEL ?? "deepseek-v4.1-flash"
   const configuredMaxTokens = Number.parseInt(
-    process.env.AI_MAX_TOKENS ?? "3000",
+    process.env.AI_MAX_TOKENS ?? "6000",
     10
   )
   const maxTokens = Number.isFinite(configuredMaxTokens)
     ? Math.min(Math.max(configuredMaxTokens, 500), 6000)
-    : 3000
+    : 6000
 
   if (!apiKey) {
     return withAuthHeaders(
@@ -587,6 +587,49 @@ export async function action({ request }: Route.ActionArgs) {
       } catch {
         reply = replyMatch[1].replace(/\\n/g, "\n").replace(/\\"/g, '"')
       }
+    } else {
+      const openMatch = text.match(/"reply"\s*:\s*"/)
+      if (openMatch && openMatch.index !== undefined) {
+        let index = openMatch.index + openMatch[0].length
+        let recovered = ""
+        let closed = false
+        while (index < text.length) {
+          const ch = text[index]
+          if (ch === '"') {
+            closed = true
+            break
+          }
+          if (ch === "\\" && index + 1 < text.length) {
+            const next = text[index + 1]
+            const simple: Record<string, string> = {
+              n: "\n",
+              r: "\r",
+              t: "\t",
+              b: "\b",
+              f: "\f",
+              '"': '"',
+              "\\": "\\",
+              "/": "/",
+            }
+            if (next === "u" && index + 6 <= text.length) {
+              const hex = text.slice(index + 2, index + 6)
+              if (/^[0-9a-fA-F]{4}$/.test(hex)) {
+                recovered += String.fromCharCode(Number.parseInt(hex, 16))
+                index += 6
+                continue
+              }
+            }
+            recovered += simple[next] ?? next
+            index += 2
+            continue
+          }
+          recovered += ch
+          index += 1
+        }
+        if (recovered.trim()) {
+          reply = closed ? recovered : `${recovered.trimEnd()}…`
+        }
+      }
     }
     const focusMatch = text.match(/"focusId"\s*:\s*"([^"]+)"/)
     if (focusMatch) {
@@ -726,6 +769,11 @@ export async function action({ request }: Route.ActionArgs) {
     }
   } catch {
     recoverPartial(raw)
+  }
+
+  if (!reply.trim() || /^\s*\{\s*"reply"\s*:/.test(reply)) {
+    reply =
+      "Maaf, jawaban AI tidak dapat diproses karena format respons terpotong. Coba ulangi pertanyaan atau persingkat permintaan."
   }
 
   try {
