@@ -334,29 +334,31 @@ export function AgentConsole({
 
   if (collapsed) {
     return (
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => setCollapsed(false)}
-        aria-label="Buka panel agent"
-        aria-expanded={false}
-        title="Buka Trace AI"
-        className="absolute top-3 left-3 z-20 flex h-auto items-center gap-2 rounded-md border-border bg-background px-2.5 py-2 shadow-sm hover:bg-accent"
-      >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-          <Bot className="size-3.5" />
-        </span>
-        <span className="flex flex-col items-start gap-0.5">
-          <span className="text-xs leading-none font-medium">Trace AI</span>
-          <Badge
-            variant="secondary"
-            className="h-4 px-1.5 text-[10px] text-muted-foreground"
-          >
-            Live · {snapshot.summary.sourcesOnline}/
-            {snapshot.summary.sourcesTotal} sumber
-          </Badge>
-        </span>
-      </Button>
+      <div className="absolute top-3 left-3 z-20 md:relative md:top-auto md:left-auto md:z-10 md:flex md:h-full md:w-14 md:shrink-0 md:flex-col md:items-center md:border-r md:border-border md:bg-background md:p-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setCollapsed(false)}
+          aria-label="Buka panel agent"
+          aria-expanded={false}
+          title="Buka Trace AI"
+          className="flex h-auto items-center gap-2 rounded-md border-border bg-background px-2.5 py-2 shadow-sm hover:bg-accent md:size-10 md:justify-center md:p-0"
+        >
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+            <Bot className="size-3.5" />
+          </span>
+          <span className="flex flex-col items-start gap-0.5 md:hidden">
+            <span className="text-xs leading-none font-medium">Trace AI</span>
+            <Badge
+              variant="secondary"
+              className="h-4 px-1.5 text-[10px] text-muted-foreground"
+            >
+              Live · {snapshot.summary.sourcesOnline}/
+              {snapshot.summary.sourcesTotal} sumber
+            </Badge>
+          </span>
+        </Button>
+      </div>
     )
   }
 
@@ -364,7 +366,7 @@ export function AgentConsole({
     <aside
       role="dialog"
       aria-label="Trace AI"
-      className="absolute inset-y-0 left-0 z-20 flex h-full w-[min(26rem,100vw)] flex-col overflow-hidden border-r border-border bg-background max-md:fixed max-md:inset-0 max-md:z-40 max-md:h-dvh max-md:w-full max-md:border-r-0"
+      className="relative z-10 flex h-full w-[clamp(18rem,30vw,26rem)] shrink-0 flex-col overflow-hidden border-r border-border bg-background max-md:fixed max-md:inset-0 max-md:z-50 max-md:h-dvh max-md:w-full max-md:border-r-0"
     >
       <header className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
         <div className="flex items-center gap-3">

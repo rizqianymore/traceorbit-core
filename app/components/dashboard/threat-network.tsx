@@ -501,6 +501,42 @@ export function ThreatNetwork({
         </>
       ) : null}
 
+      <AgentConsole
+        snapshot={displaySnapshot}
+        filter={filter}
+        onFilter={handleFilter}
+        onFocus={focusSignal}
+        onNewsResults={handleAgentNews}
+        onRedZones={handleRedZones}
+        onOverlays={(overlays) => {
+          setAiOverlays(overlays)
+          if (overlays.length === 0) return
+          const bounds = getOverlayBounds(overlays)
+          if (bounds) {
+            const [[minLon, minLat], [maxLon, maxLat]] = bounds
+            if (maxLon - minLon > 0.02 || maxLat - minLat > 0.02) {
+              mapRef.current?.fitBounds(bounds, {
+                padding: 90,
+                maxZoom: 8.5,
+                duration: 950,
+              })
+              return
+            }
+          }
+          const center = getOverlayCenter(overlays[0])
+          if (center) {
+            mapRef.current?.flyTo({
+              center,
+              zoom: 6.2,
+              duration: 900,
+            })
+          }
+        }}
+        onMapFocus={handleMapFocus}
+        onRefresh={refresh}
+        refreshing={refreshing}
+      />
+
       <div className="relative h-full min-w-0 flex-1">
         <MapView
           ref={mapRef}
@@ -736,42 +772,6 @@ export function ThreatNetwork({
           results={searchResults}
           onQueryChange={setQuery}
           onSelect={focusSignal}
-        />
-
-        <AgentConsole
-          snapshot={displaySnapshot}
-          filter={filter}
-          onFilter={handleFilter}
-          onFocus={focusSignal}
-          onNewsResults={handleAgentNews}
-          onRedZones={handleRedZones}
-          onOverlays={(overlays) => {
-            setAiOverlays(overlays)
-            if (overlays.length === 0) return
-            const bounds = getOverlayBounds(overlays)
-            if (bounds) {
-              const [[minLon, minLat], [maxLon, maxLat]] = bounds
-              if (maxLon - minLon > 0.02 || maxLat - minLat > 0.02) {
-                mapRef.current?.fitBounds(bounds, {
-                  padding: 90,
-                  maxZoom: 8.5,
-                  duration: 950,
-                })
-                return
-              }
-            }
-            const center = getOverlayCenter(overlays[0])
-            if (center) {
-              mapRef.current?.flyTo({
-                center,
-                zoom: 6.2,
-                duration: 900,
-              })
-            }
-          }}
-          onMapFocus={handleMapFocus}
-          onRefresh={refresh}
-          refreshing={refreshing}
         />
       </div>
 
