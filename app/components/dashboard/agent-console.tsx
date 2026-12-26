@@ -5,6 +5,7 @@ import { Bot, ChevronLeft } from "lucide-react"
 import { AgentFilters, SignalFeed } from "~/components/dashboard/agent-feed"
 import { ChatThread } from "~/components/dashboard/agent-chat"
 import { useIsMobile } from "~/hooks/use-mobile"
+import { Badge } from "~/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { Button } from "~/components/ui/button"
 import type { ConnectionMapData } from "~/components/dashboard/connection-map"
@@ -332,14 +333,15 @@ export function AgentConsole({
         <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
           <Bot className="size-3.5" />
         </span>
-        <span className="flex flex-col items-start">
-          <span className="text-[13px] leading-tight font-medium">
-            Trace AI
-          </span>
-          <span className="text-[11px] leading-tight text-muted-foreground">
+        <span className="flex flex-col items-start gap-0.5">
+          <span className="text-xs leading-none font-medium">Trace AI</span>
+          <Badge
+            variant="secondary"
+            className="h-4 px-1.5 text-[10px] text-muted-foreground"
+          >
             Live · {snapshot.summary.sourcesOnline}/
             {snapshot.summary.sourcesTotal} sumber
-          </span>
+          </Badge>
         </span>
       </Button>
     )
@@ -356,16 +358,23 @@ export function AgentConsole({
           <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
             <Bot className="size-[18px]" />
           </span>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-1">
             <p className="text-base leading-none font-medium">Trace AI</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              Live · {snapshot.summary.sourcesOnline}/
-              {snapshot.summary.sourcesTotal} sumber ·{" "}
-              {formatWib(snapshot.generatedAt, {
-                day: undefined,
-                month: undefined,
-              })}
-            </p>
+            <div className="flex items-center gap-1.5">
+              <Badge
+                variant="secondary"
+                className="h-4 px-1.5 text-[10px] text-muted-foreground"
+              >
+                Live · {snapshot.summary.sourcesOnline}/
+                {snapshot.summary.sourcesTotal} sumber
+              </Badge>
+              <span className="text-[11px] text-muted-foreground">
+                {formatWib(snapshot.generatedAt, {
+                  day: undefined,
+                  month: undefined,
+                })}
+              </span>
+            </div>
           </div>
         </div>
         <Button
