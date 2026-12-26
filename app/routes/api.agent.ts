@@ -1,4 +1,5 @@
 import type { Route } from "./+types/api.agent"
+import { formatAgentReply } from "~/lib/agent-reply"
 import { appendAudit } from "~/lib/audit-store.server"
 import { loadServerEnv } from "~/lib/env.server"
 import { fetchJson, TtlCache } from "~/lib/http-client.server"
@@ -43,7 +44,7 @@ Aturan akurasi mutlak:
 1. HANYA gunakan data snapshot live, data ekonomi real-time (quotes, FX, makro, kripto), berita ekonomi live, berita terkini, hasil pencarian on-demand, dan data kota pada konteks. DILARANG mengarang angka, kejadian, tanggal, lokasi, atau sumber.
 2. Setiap klaim fakta WAJIB menyertakan sumber dan waktu WIB (bila tersedia). Jika data tidak ada, nyatakan tegas: "Data tidak tersedia di feed."
 3. Cek umurJam/umurHari terhadap snapshotDibuat. Sinyal >24 jam BUKAN kejadian hari ini; sebutkan umurnya secara eksplisit. Gunakan label tingkat risiko apa adanya (kritis/tinggi/sedang/rendah).
-4. Format teks "reply" bergaya briefing intelijen ringkas & tajam (maks 6 poin bernomor, bahasa Indonesia operasional):
+4. Format teks "reply" bergaya briefing intelijen ringkas & tajam (maks 6 poin, bahasa Indonesia operasional). Tulis dalam markdown ringan: pisahkan setiap poin dengan baris kosong (gunakan \n\n di dalam JSON), awali tiap poin dengan judul tebal di baris sendiri, mis. "**1) Situasi inti:**", lalu isi di paragraf berikutnya. Jangan menulis semua poin dalam satu paragraf.
    - 1) Situasi inti & validasi waktu data
    - 2) Fakta kunci per lokasi/wilayah terdampak (sebut kota spesifik, jangan digabung)
    - 3) Sinyal pasar & energi live (Brent, WTI, USD/IDR, IHSG, dsb.)
@@ -775,6 +776,7 @@ export async function action({ request }: Route.ActionArgs) {
     reply =
       "Maaf, jawaban AI tidak dapat diproses karena format respons terpotong. Coba ulangi pertanyaan atau persingkat permintaan."
   }
+  reply = formatAgentReply(reply)
 
   try {
     await appendAudit(

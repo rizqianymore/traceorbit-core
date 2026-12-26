@@ -4,6 +4,7 @@ import { Bot, ChevronLeft } from "lucide-react"
 
 import { AgentFilters, SignalFeed } from "~/components/dashboard/agent-feed"
 import { ChatThread } from "~/components/dashboard/agent-chat"
+import { formatAgentReply } from "~/lib/agent-reply"
 import { useIsMobile } from "~/hooks/use-mobile"
 import { Badge } from "~/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
@@ -174,7 +175,7 @@ export function AgentConsole({
           id: stamp + 1,
           role: "agent",
           text: response.ok
-            ? (data.reply ?? "Tidak ada respons dari AI.")
+            ? formatAgentReply(data.reply ?? "")
             : (data.error ?? "Gagal menghubungi AI."),
           question: text,
           evidence:

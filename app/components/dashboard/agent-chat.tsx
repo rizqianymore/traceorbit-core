@@ -44,6 +44,7 @@ import {
 } from "~/components/ui/input-group"
 import { Separator } from "~/components/ui/separator"
 import { Textarea } from "~/components/ui/textarea"
+import { formatAgentReply } from "~/lib/agent-reply"
 import { ConnectionMap } from "~/components/dashboard/connection-map"
 import type {
   ChatMessage,
@@ -430,7 +431,7 @@ export function ChatThread({
                       ) : null}
                       <CardContent className="px-3.5 py-3">
                         <MessageResponse className="text-[13px] leading-relaxed [&_ol]:my-1.5 [&_ul]:my-1.5 [&_p]:my-1.5 [&_li]:my-1">
-                          {message.text}
+                          {formatAgentReply(message.text)}
                         </MessageResponse>
                         {message.connectionMap ? (
                           <ConnectionMap
