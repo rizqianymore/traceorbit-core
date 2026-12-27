@@ -1466,3 +1466,327 @@
     transition-duration: 120ms;
   }
 }
+
+/* Agent architecture: 3D stack left, accordion right. */
+.tr-agents-section {
+  padding-block: 3.5rem;
+}
+
+.tr-agents-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "header"
+    "visual"
+    "accordion";
+  row-gap: 1.75rem;
+}
+
+.tr-agents-visual {
+  grid-area: visual;
+  min-width: 0;
+}
+
+.tr-agents-header {
+  grid-area: header;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tr-agents-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  color: #b4b4aa;
+}
+
+.tr-agents-eyebrow-line {
+  display: block;
+  width: 2rem;
+  height: 1px;
+  flex-shrink: 0;
+  background: #7dd3fc;
+}
+
+.tr-agents-heading {
+  margin: 0;
+  font-size: clamp(2.35rem, 8.5vw, 2.9rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #f7f6f1;
+  text-wrap: balance;
+}
+
+.tr-agent-visual {
+  position: relative;
+  width: 100%;
+  height: clamp(18rem, 78vw, 23rem);
+  touch-action: pan-y;
+}
+
+.tr-agent-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tr-agent-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+}
+
+.tr-agent-fallback-layer {
+  width: 54%;
+  aspect-ratio: 1.5;
+  border: 1px solid rgba(244, 244, 239, 0.14);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #22262c, #0c0e11);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+  transform: rotateX(55deg) rotateZ(-45deg) scale(0.9);
+}
+
+.tr-agent-fallback-layer.is-active {
+  border-color: #a5e4ff;
+  background: linear-gradient(145deg, #7dd3fc, #2f6784);
+  box-shadow: 0 0 26px rgba(125, 211, 252, 0.35);
+}
+
+.tr-agents-accordion {
+  grid-area: accordion;
+  border-top: 1px solid rgba(244, 244, 239, 0.14);
+}
+
+.tr-agent-row {
+  position: relative;
+  border-bottom: 1px solid rgba(244, 244, 239, 0.14);
+  padding-left: 1rem;
+  transition: border-color 220ms ease;
+}
+
+.tr-agent-row::before {
+  content: "";
+  position: absolute;
+  top: 0.9rem;
+  bottom: 0.9rem;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: #7dd3fc;
+  opacity: 0;
+  transform: scaleY(0.35);
+  transform-origin: center;
+  transition:
+    opacity 220ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tr-agent-row.is-active {
+  border-bottom-color: rgba(244, 244, 239, 0.24);
+}
+
+.tr-agent-row.is-active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.tr-agent-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tr-agent-trigger:focus-visible {
+  outline-offset: 2px;
+}
+
+.tr-agent-icon {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: #8f9088;
+  transition: color 220ms ease;
+}
+
+.tr-agent-icon svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.tr-agent-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.tr-agent-name {
+  font-size: clamp(1.375rem, 1.8vw, 1.625rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: #f4f4ef;
+  transition: color 220ms ease;
+}
+
+.tr-agent-role {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: #9d9d94;
+  transition: color 220ms ease;
+}
+
+.tr-agent-toggle {
+  position: relative;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  color: #9d9d94;
+  transition: color 220ms ease;
+}
+
+.tr-agent-toggle span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.9rem;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+.tr-agent-toggle span:last-child {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.tr-agent-row.is-active .tr-agent-icon,
+.tr-agent-row.is-active .tr-agent-name,
+.tr-agent-row.is-active .tr-agent-toggle {
+  color: #7dd3fc;
+}
+
+.tr-agent-row.is-active .tr-agent-role {
+  color: #b9c9d4;
+}
+
+.tr-agent-row.is-active .tr-agent-toggle span:last-child {
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(0deg) scaleX(0);
+}
+
+.tr-agent-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tr-agent-row.is-active .tr-agent-panel {
+  grid-template-rows: 1fr;
+}
+
+.tr-agent-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tr-agent-description {
+  max-width: 34rem;
+  min-height: var(--tr-agent-panel-h, 0px);
+  margin: 0;
+  padding: 0 0 1.5rem 3.25rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #a6a69d;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 220ms ease,
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tr-agent-row.is-active .tr-agent-description {
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 900px) {
+  .tr-agents-layout {
+    grid-template-columns: minmax(0, 0.48fr) minmax(0, 0.52fr);
+    grid-template-areas:
+      "visual header"
+      "visual accordion";
+    column-gap: clamp(3rem, 5vw, 5rem);
+    row-gap: 1.75rem;
+    align-content: center;
+  }
+
+  .tr-agents-visual {
+    align-self: center;
+  }
+
+  .tr-agents-header {
+    align-self: end;
+  }
+
+  .tr-agents-accordion {
+    align-self: start;
+  }
+
+  .tr-agent-visual {
+    height: clamp(27rem, 41vw, 33rem);
+  }
+
+  .tr-agents-heading {
+    font-size: clamp(2.625rem, 4.2vw, 3.5rem);
+  }
+
+  .tr-agent-trigger {
+    padding: 1.5rem 0;
+  }
+
+  .tr-agent-icon svg {
+    width: 2.125rem;
+    height: 2.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-agent-row,
+  .tr-agent-row::before,
+  .tr-agent-icon,
+  .tr-agent-name,
+  .tr-agent-role,
+  .tr-agent-toggle,
+  .tr-agent-toggle span,
+  .tr-agent-panel,
+  .tr-agent-description {
+    transition-duration: 120ms;
+  }
+}

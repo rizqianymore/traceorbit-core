@@ -27,8 +27,6 @@ type Founder = {
   photos: FounderPhotoAsset[]
 }
 
-// Hanya foto profil terverifikasi milik masing-masing anggota yang tersedia.
-// Slot foto mengikuti pola A-A-A sampai foto tambahan orang yang sama masuk.
 const founders: Founder[] = [
   {
     name: "Raka Rizqi",
@@ -80,7 +78,6 @@ function useIsDesktop() {
   )
 }
 
-// Tiga slot unik: A-B-C untuk tiga foto, A-B-A untuk dua, A-A-A untuk satu.
 function photoSlots(founder: Founder): Array<FounderPhotoAsset | null> {
   const { photos } = founder
   if (photos.length === 0) return [null, null, null]
