@@ -213,39 +213,6 @@ export async function action({ request }: Route.ActionArgs) {
       },
       { status: 403, headers: client.headers }
     )
-    if (password.length < 6) {
-      return data(
-        { error: "Kata sandi minimal 6 karakter.", notice: null },
-        { status: 400 }
-      )
-    }
-    const { data: result, error } = await client.supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: fullName || null },
-        emailRedirectTo: new URL("/auth/callback", request.url).toString(),
-      },
-    })
-
-    if (error) {
-      return data(
-        { error: authMessage(error.message), notice: null },
-        { status: 400, headers: client.headers }
-      )
-    }
-
-    if (!result.session) {
-      return data(
-        {
-          error: null,
-          notice: `Akun dibuat. Cek ${email} untuk tautan konfirmasi sebelum masuk.`,
-        },
-        { headers: client.headers }
-      )
-    }
-
-    return redirect("/dashboard", { headers: client.headers })
   }
 
   const { error } = await client.supabase.auth.signInWithPassword({

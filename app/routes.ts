@@ -11,6 +11,7 @@ export default [
   route("api/agent", "routes/api.agent.ts"),
   route("api/live", "routes/api.live.ts"),
   route("api/audit", "routes/api.audit.ts"),
+  route("api/audit/export", "routes/api.audit.export.ts"),
   route("api/ekonomi", "routes/api.ekonomi.ts"),
   route("api/berita-ekonomi", "routes/api.berita-ekonomi.ts"),
   route("api/feedback", "routes/api.feedback.ts"),

@@ -130,13 +130,6 @@ export const NEWS_FEED_DEFS: NewsFeedDef[] = [
     ttl: 600,
   },
   {
-    id: "kontan",
-    name: "Kontan",
-    url: "https://www.kontan.co.id/rss",
-    note: "Kanal RSS Kontan",
-    ttl: 600,
-  },
-  {
     id: "cnbc-entrepreneur",
     name: "CNBC Entrepreneur",
     url: "https://www.cnbcindonesia.com/entrepreneur/rss",
@@ -172,13 +165,6 @@ export const NEWS_FEED_DEFS: NewsFeedDef[] = [
     ttl: 600,
   },
   {
-    id: "yahoo-finance",
-    name: "Yahoo Finance",
-    url: "https://finance.yahoo.com/news/rssindex",
-    note: "Kanal RSS Yahoo Finance Pasar & Saham Global",
-    ttl: 600,
-  },
-  {
     id: "marketwatch",
     name: "MarketWatch",
     url: "https://feeds.content.dowjones.io/public/rss/mw_topstories",
@@ -198,13 +184,6 @@ export const NEWS_FEED_DEFS: NewsFeedDef[] = [
     url: "https://www.bmkg.go.id/alerts/nowcast/id/rss.xml",
     note: "Peringatan dini cuaca resmi BMKG (.go.id)",
     ttl: 300,
-  },
-  {
-    id: "infopublik-go",
-    name: "InfoPublik RI",
-    url: "https://infopublik.id/rss",
-    note: "Portal berita resmi pemerintah Indonesia (Komdigi RI)",
-    ttl: 600,
   },
   {
     id: "republika-ekonomi",
