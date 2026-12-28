@@ -20,6 +20,12 @@ import {
   MessageResponse,
 } from "~/components/ai-elements/message"
 import {
+  ChainOfThought,
+  ChainOfThoughtContent,
+  ChainOfThoughtHeader,
+  ChainOfThoughtStep,
+} from "~/components/ai-elements/chain-of-thought"
+import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
@@ -456,13 +462,31 @@ export function ChatThread({
           })}
 
           {isSending ? (
-            <div className="flex items-center gap-2.5">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+            <div className="flex w-full items-start gap-2.5">
+              <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                 <LoaderCircle className="size-3.5 animate-spin" />
               </span>
-              <span className="text-xs text-muted-foreground">
-                Trace AI membaca data live…
-              </span>
+              <div className="min-w-0 flex-1 rounded-md border bg-card/50 p-3">
+                <ChainOfThought defaultOpen>
+                  <ChainOfThoughtHeader>
+                    Trace AI sedang menganalisis…
+                  </ChainOfThoughtHeader>
+                  <ChainOfThoughtContent>
+                    <ChainOfThoughtStep
+                      label="Ambil snapshot data live"
+                      status="complete"
+                    />
+                    <ChainOfThoughtStep
+                      label="Filter & korelasi sinyal"
+                      status="active"
+                    />
+                    <ChainOfThoughtStep
+                      label="Susun analisis & rekomendasi"
+                      status="pending"
+                    />
+                  </ChainOfThoughtContent>
+                </ChainOfThought>
+              </div>
             </div>
           ) : null}
         </ConversationContent>
