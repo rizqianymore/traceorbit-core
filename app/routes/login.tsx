@@ -350,20 +350,20 @@ export default function Login({ loaderData }: Route.ComponentProps) {
     <main
       id="main"
       tabIndex={-1}
-      className="flex min-h-svh items-center justify-center bg-background p-6 outline-none"
+      className="flex min-h-svh items-center justify-center bg-background px-4 pt-8 pb-28 outline-none sm:p-6"
     >
-      <div className="flex w-full max-w-sm flex-col gap-8">
+      <div className="flex w-full max-w-sm flex-col gap-6">
         <a
           href="/"
           aria-label="TraceOrbit, beranda"
-          className="text-xl font-medium tracking-tight text-foreground"
+          className="w-fit text-xl font-medium tracking-tight text-foreground"
         >
           TraceOrbit
         </a>
 
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-1.5">
-            <h1 className="text-2xl font-medium tracking-tight">
+        <div className="flex flex-col gap-5 rounded-md border bg-card/40 p-5 sm:p-6">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-xl font-medium tracking-tight">
               {isForgot
                 ? "Reset kata sandi"
                 : isRegister
@@ -455,9 +455,13 @@ export default function Login({ loaderData }: Route.ComponentProps) {
               </p>
             ) : null}
 
-            {turnstileSiteKey ? <Turnstile siteKey={turnstileSiteKey} /> : null}
+            {turnstileSiteKey ? (
+              <div className="w-full py-1">
+                <Turnstile siteKey={turnstileSiteKey} />
+              </div>
+            ) : null}
 
-            <Button type="submit" className="mt-1 w-full" disabled={busy}>
+            <Button type="submit" className="w-full" disabled={busy}>
               {busy
                 ? "Memproses…"
                 : isForgot
@@ -468,7 +472,7 @@ export default function Login({ loaderData }: Route.ComponentProps) {
             </Button>
           </Form>
 
-          <div className="flex flex-col gap-2 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground">
             {isForgot ? (
               <p>
                 Ingat kata sandi?{" "}
@@ -503,15 +507,13 @@ export default function Login({ loaderData }: Route.ComponentProps) {
                     Daftar
                   </button>
                 </p>
-                <p>
-                  <button
-                    type="button"
-                    onClick={() => setMode("lupa")}
-                    className="font-medium text-foreground underline-offset-4 hover:underline"
-                  >
-                    Lupa kata sandi?
-                  </button>
-                </p>
+                <button
+                  type="button"
+                  onClick={() => setMode("lupa")}
+                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  Lupa kata sandi?
+                </button>
               </>
             )}
           </div>

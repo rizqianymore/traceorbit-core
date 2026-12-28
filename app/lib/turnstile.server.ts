@@ -18,7 +18,7 @@ export async function verifyTurnstileToken(
   if (!secret) {
     return { ok: true }
   }
-  if (!token) {
+  if (!token || token.length > 2048) {
     return { ok: false, error: "Verifikasi CAPTCHA wajib diselesaikan." }
   }
 
@@ -31,6 +31,7 @@ export async function verifyTurnstileToken(
       {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded" },
+        signal: AbortSignal.timeout(10_000),
         body,
       }
     )

@@ -8,17 +8,17 @@ declare global {
         options: {
           sitekey: string
           theme?: "light" | "dark" | "auto"
-          callback?: (token: string) => void
+          size?: "normal" | "compact" | "flexible"
         }
       ) => string
-      reset: (widgetId?: string) => void
       remove: (widgetId?: string) => void
     }
   }
 }
 
 const SCRIPT_ID = "cf-turnstile-script"
-const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+const SCRIPT_SRC =
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
 
 export function Turnstile({
   siteKey,
@@ -28,22 +28,21 @@ export function Turnstile({
   theme?: "light" | "dark" | "auto"
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const widgetIdRef = useRef<string | null>(null)
 
   useEffect(() => {
-    if (!siteKey || !containerRef.current) return
+    const el = containerRef.current
+    if (!siteKey || !el) return
 
+    let widgetId: string | null = null
     let cancelled = false
 
     const renderWidget = () => {
-      if (cancelled || !containerRef.current || !window.turnstile) return
-      if (widgetIdRef.current) {
-        window.turnstile.remove(widgetIdRef.current)
-        widgetIdRef.current = null
-      }
-      widgetIdRef.current = window.turnstile.render(containerRef.current, {
+      if (cancelled || !el || !window.turnstile) return
+      el.innerHTML = ""
+      widgetId = window.turnstile.render(el, {
         sitekey: siteKey,
         theme,
+        size: "flexible",
       })
     }
 
@@ -63,22 +62,28 @@ export function Turnstile({
       return () => {
         cancelled = true
         script?.removeEventListener("load", renderWidget)
-        if (widgetIdRef.current && window.turnstile) {
-          window.turnstile.remove(widgetIdRef.current)
-          widgetIdRef.current = null
+        if (widgetId && window.turnstile) {
+          try {
+            window.turnstile.remove(widgetId)
+          } catch {
+            // abaikan
+          }
         }
       }
     }
 
     return () => {
       cancelled = true
-      if (widgetIdRef.current && window.turnstile) {
-        window.turnstile.remove(widgetIdRef.current)
-        widgetIdRef.current = null
+      if (widgetId && window.turnstile) {
+        try {
+          window.turnstile.remove(widgetId)
+        } catch {
+          // abaikan
+        }
       }
     }
   }, [siteKey, theme])
 
   if (!siteKey) return null
-  return <div ref={containerRef} className="min-h-[65px] max-w-full overflow-x-auto" />
+  return <div ref={containerRef} className="w-full min-h-[65px]" />
 }
