@@ -491,9 +491,6 @@ export function ChatThread({
               className="max-h-32 min-h-9 py-2 text-sm leading-relaxed"
             />
             <InputGroupAddon align="inline-end">
-              <InputGroupText className="hidden text-xs tabular-nums sm:inline">
-                Enter kirim
-              </InputGroupText>
               <InputGroupButton
                 type="submit"
                 size="icon-sm"

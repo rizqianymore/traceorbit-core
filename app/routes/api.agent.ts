@@ -527,12 +527,13 @@ export async function action({ request }: Route.ActionArgs) {
         model,
         temperature: 0.1,
         max_tokens: maxTokens,
+        reasoning_effort: "low",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPromptParts.join("\n\n") },
         ],
       }),
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(90_000),
     })
   } catch (error) {
     console.error(
