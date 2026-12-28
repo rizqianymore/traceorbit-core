@@ -25,5 +25,6 @@ export default [
     route("eval", "routes/dashboard.eval.tsx"),
     route("pengaturan", "routes/dashboard.settings.tsx"),
     route("admin", "routes/dashboard.admin.tsx"),
+    route("admin/anggota", "routes/dashboard.admin.members.tsx"),
   ]),
 ] satisfies RouteConfig

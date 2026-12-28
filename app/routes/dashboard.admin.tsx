@@ -1,6 +1,6 @@
 import type { Route } from "./+types/dashboard.admin"
 import { useEffect, useMemo, useState } from "react"
-import { data, redirect, useRevalidator } from "react-router"
+import { data, Link, redirect, useRevalidator } from "react-router"
 import {
   Activity,
   Bot,
@@ -584,115 +584,24 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
           )}
         </Panel>
 
-        <Panel className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Users className="size-4 text-muted-foreground" />
+        <Panel className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Users className="size-4 text-muted-foreground" />
+            <div className="flex flex-col">
               <h2 className="text-sm font-medium">Anggota dan role</h2>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {rows.length} akun terdaftar
+              </span>
             </div>
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {rows.length} akun
-            </span>
           </div>
-
-          {rows.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Anggota</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead className="hidden sm:table-cell">
-                    Aktivitas
-                  </TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((member) => {
-                  const isSelf = member.id === currentUserId
-                  const currentRole = draft[member.id] ?? member.role
-                  const changed = currentRole !== member.role
-                  return (
-                    <TableRow key={member.id}>
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-medium">
-                            {member.fullName || member.email.split("@")[0]}
-                            {isSelf ? (
-                              <span className="ml-1.5 text-xs text-muted-foreground">
-                                (kamu)
-                              </span>
-                            ) : null}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {member.email}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-col gap-1">
-                          <select
-                            value={currentRole}
-                            disabled={isSelf || savingId === member.id}
-                            onChange={(event) =>
-                              setDraft((previous) => ({
-                                ...previous,
-                                [member.id]: event.target.value as MemberRole,
-                              }))
-                            }
-                            className="h-8 w-28 rounded-md border border-border bg-card px-2 text-xs outline-none focus-visible:border-ring disabled:opacity-60"
-                          >
-                            {(["admin", "analyst", "viewer"] as const).map(
-                              (value) => (
-                                <option key={value} value={value}>
-                                  {ROLE_LABEL[value]}
-                                </option>
-                              )
-                            )}
-                          </select>
-                          <span className="text-[11px] text-muted-foreground">
-                            {ROLE_HINT[currentRole]}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="hidden text-xs text-muted-foreground sm:table-cell">
-                        <div className="flex flex-col">
-                          <span className="tabular-nums">
-                            {member.audit24h} catatan · 24 jam
-                          </span>
-                          <span className="text-[11px]">
-                            {relativeAge(member.lastAuditAt)}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {isSelf ? (
-                          <Badge variant="outline">Tidak bisa diubah</Badge>
-                        ) : (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={!changed || savingId === member.id}
-                            onClick={() => void saveRole(member)}
-                          >
-                            {savingId === member.id ? "Menyimpan…" : "Simpan"}
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          ) : (
-            <div className="flex flex-col items-center gap-2 rounded-lg bg-white/[0.03] px-5 py-10 text-center">
-              <Users className="size-5 text-muted-foreground" />
-              <p className="text-sm font-medium">Belum ada anggota</p>
-              <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-                Profil dibuat otomatis saat akun mendaftar atau di-seed.
-              </p>
-            </div>
-          )}
+          <Button
+            size="sm"
+            variant="outline"
+            render={<Link to="/dashboard/admin/anggota" />}
+            nativeButton={false}
+          >
+            Kelola anggota
+          </Button>
         </Panel>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-[11px] text-muted-foreground">

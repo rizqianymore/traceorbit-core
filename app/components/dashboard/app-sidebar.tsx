@@ -9,6 +9,7 @@ import {
   LogOut,
   Settings,
   ShieldCheck,
+  Users,
 } from "lucide-react"
 
 import type { MemberRole } from "~/lib/roles.server"
@@ -89,13 +90,60 @@ const adminGroup: NavGroup = {
       href: "/dashboard/admin",
       icon: ShieldCheck,
     },
+    {
+      id: "admin-anggota",
+      label: "Anggota & role",
+      href: "/dashboard/admin/anggota",
+      icon: Users,
+    },
   ],
 }
 
-function buildGroups(role: MemberRole) {
+function buildGroups(role: MemberRole, isAdminSection: boolean) {
+  if (isAdminSection && role === "admin") {
+    return [
+      {
+        label: "Admin",
+        items: [
+          {
+            id: "admin",
+            label: "Admin panel",
+            href: "/dashboard/admin",
+            icon: ShieldCheck,
+          },
+          {
+            id: "admin-anggota",
+            label: "Anggota & role",
+            href: "/dashboard/admin/anggota",
+            icon: Users,
+          },
+          {
+            id: "peta",
+            label: "Kembali ke dashboard",
+            href: "/dashboard",
+            icon: LayoutDashboard,
+          },
+        ],
+      },
+    ]
+  }
   return [
     platformGroup,
-    ...(role === "admin" ? [adminGroup] : []),
+    ...(role === "admin"
+      ? [
+          {
+            label: "Kontrol",
+            items: [
+              {
+                id: "admin",
+                label: "Admin panel",
+                href: "/dashboard/admin",
+                icon: ShieldCheck,
+              },
+            ],
+          },
+        ]
+      : []),
     accountGroup,
   ]
 }
@@ -122,16 +170,19 @@ export function AppSidebar({
 }) {
   const { pathname } = useLocation()
   const submit = useSubmit()
-  const groups = buildGroups(role)
-  const active = pathname.endsWith("/audit")
-    ? "audit"
-    : pathname.endsWith("/eval")
-      ? "eval"
-      : pathname.endsWith("/admin")
-        ? "admin"
-        : pathname.endsWith("/pengaturan")
-          ? "pengaturan"
-          : "peta"
+  const isAdminSection = pathname.startsWith("/dashboard/admin")
+  const groups = buildGroups(role, isAdminSection)
+  const active = pathname.startsWith("/dashboard/admin/anggota")
+    ? "admin-anggota"
+    : pathname.endsWith("/admin")
+      ? "admin"
+      : pathname.endsWith("/audit")
+        ? "audit"
+        : pathname.endsWith("/eval")
+          ? "eval"
+          : pathname.endsWith("/pengaturan")
+            ? "pengaturan"
+            : "peta"
 
   const email = user?.email ?? "Belum masuk"
   const name = user?.fullName || email.split("@")[0] || "Tamu"
@@ -147,7 +198,9 @@ export function AppSidebar({
               </span>
               <span className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">TraceOrbit</span>
-                <span className="truncate text-xs">Dashboard</span>
+                <span className="truncate text-xs">
+                  {isAdminSection ? "Admin" : "Dashboard"}
+                </span>
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
