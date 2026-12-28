@@ -414,44 +414,41 @@ export function ChatThread({
             return (
               <Message key={message.id} from={from} className="max-w-full">
                 <div className="flex w-full items-start gap-2.5">
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                    <Bot className="size-4" />
+                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                    <Bot className="size-3.5" />
                   </span>
-                  <MessageContent className="w-full min-w-0 flex-1 gap-0 p-0">
-                    <Card size="sm" className="w-full gap-0 py-0">
-                      <CardHeader className="flex flex-row items-center justify-between gap-2 px-3.5 py-2.5">
-                        <div className="flex items-center gap-2">
-                          <CardTitle className="text-xs">Trace AI</CardTitle>
-                          <Badge variant="secondary">Analisis live</Badge>
-                        </div>
-                      </CardHeader>
-                      <Separator />
-                      {message.evidence ? (
-                        <EvidenceBox evidence={message.evidence} />
-                      ) : null}
-                      <CardContent className="px-3.5 py-3">
-                        <MessageResponse className="text-[13px] leading-relaxed [&_ol]:my-1.5 [&_ul]:my-1.5 [&_p]:my-1.5 [&_li]:my-1">
-                          {formatAgentReply(message.text)}
-                        </MessageResponse>
-                        {message.connectionMap ? (
-                          <ConnectionMap
-                            title={message.connectionMap.title}
-                            nodes={message.connectionMap.nodes}
-                            edges={message.connectionMap.edges}
-                          />
-                        ) : null}
-                        <Recommendations
-                          message={message}
-                          onDecide={onDecideRecommendation}
-                        />
-                        {message.question ? (
-                          <FeedbackControls
-                            message={message}
-                            onFeedback={onFeedback}
-                          />
-                        ) : null}
-                      </CardContent>
-                    </Card>
+                  <MessageContent className="w-full min-w-0 flex-1 gap-2 rounded-md border bg-card/50 p-3.5">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="font-medium text-foreground">
+                        Trace AI
+                      </span>
+                      <span className="text-muted-foreground">
+                        Analisis live
+                      </span>
+                    </div>
+                    {message.evidence ? (
+                      <EvidenceBox evidence={message.evidence} />
+                    ) : null}
+                    <MessageResponse className="text-[13px] leading-relaxed [&_ol]:my-1.5 [&_ul]:my-1.5 [&_p]:my-1.5 [&_li]:my-1">
+                      {formatAgentReply(message.text)}
+                    </MessageResponse>
+                    {message.connectionMap ? (
+                      <ConnectionMap
+                        title={message.connectionMap.title}
+                        nodes={message.connectionMap.nodes}
+                        edges={message.connectionMap.edges}
+                      />
+                    ) : null}
+                    <Recommendations
+                      message={message}
+                      onDecide={onDecideRecommendation}
+                    />
+                    {message.question ? (
+                      <FeedbackControls
+                        message={message}
+                        onFeedback={onFeedback}
+                      />
+                    ) : null}
                   </MessageContent>
                 </div>
               </Message>
@@ -459,9 +456,13 @@ export function ChatThread({
           })}
 
           {isSending ? (
-            <div className="flex items-center gap-2 pl-10 text-xs text-muted-foreground">
-              <LoaderCircle className="size-3.5 animate-spin" />
-              Trace AI membaca data live…
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                <LoaderCircle className="size-3.5 animate-spin" />
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Trace AI membaca data live…
+              </span>
             </div>
           ) : null}
         </ConversationContent>
