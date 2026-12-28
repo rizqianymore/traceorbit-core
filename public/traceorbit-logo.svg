@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 120" width="640" height="120" role="img" aria-label="TraceOrbit">
+  <defs>
+    <linearGradient id="to-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f7f7f7" />
+      <stop offset="72%" stop-color="#f7f7f7" />
+      <stop offset="100%" stop-color="#7cc4ff" />
+    </linearGradient>
+  </defs>
+  <text
+    x="50%"
+    y="62%"
+    dominant-baseline="middle"
+    text-anchor="middle"
+    fill="url(#to-grad)"
+    font-family="Michroma, 'IBM Plex Sans', sans-serif"
+    font-size="54"
+    font-weight="400"
+    letter-spacing="4"
+  >
+    TRACEORBIT
+  </text>
+</svg>

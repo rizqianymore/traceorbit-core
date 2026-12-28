@@ -39,7 +39,7 @@ export function AudienceCarousel({ items }: { items: AudienceItem[] }) {
         {track.map((item, idx) => (
           <figure
             key={`${item.title}-${idx}`}
-            className="group relative flex min-h-[21rem] w-[17.5rem] shrink-0 flex-col justify-between overflow-hidden bg-card p-6 sm:min-h-[24rem] sm:w-[20rem] sm:p-7"
+            className="group relative flex min-h-[19rem] w-[17.5rem] shrink-0 flex-col justify-between overflow-hidden bg-card p-6 sm:min-h-[21rem] sm:w-[20rem] sm:p-7"
             style={{
               clipPath: "polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%)",
             }}

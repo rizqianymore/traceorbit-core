@@ -53,7 +53,7 @@ export function Products() {
             return (
               <article
                 key={product.name}
-                className="flex min-h-[14rem] flex-col justify-between bg-card p-6 sm:p-7"
+                className="flex min-h-[19rem] flex-col justify-between bg-card p-6 sm:min-h-[21rem] sm:p-7"
                 style={{
                   clipPath: "polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%)",
                 }}

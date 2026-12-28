@@ -102,38 +102,62 @@ export function AgentArchitecture() {
           />
         </Reveal>
 
-        <Stagger className="grid gap-px border border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-3">
-          {layers.map((layer, index) => {
-            const Icon = layer.icon
+        <div className="tr-arch-marquee w-full overflow-hidden">
+          <style>{`
+            @keyframes tr-arch-scroll {
+              from { transform: translateX(0); }
+              to { transform: translateX(-50%); }
+            }
+            .tr-arch-track {
+              display: flex;
+              width: max-content;
+              gap: 1.25rem;
+              animation: tr-arch-scroll 42s linear infinite;
+            }
+            .tr-arch-marquee:hover .tr-arch-track {
+              animation-play-state: paused;
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .tr-arch-track {
+                animation: none;
+              }
+            }
+          `}</style>
+          <div className="tr-arch-track">
+            {[...layers, ...layers].map((layer, index) => {
+              const Icon = layer.icon
 
-            return (
-              <StaggerItem key={layer.title} className="h-full">
-                <article className="flex h-full flex-col gap-4 bg-card p-5 sm:p-6">
-                  <div className="flex items-center justify-between gap-3">
+              return (
+                <article
+                  key={`${layer.title}-${index}`}
+                  className="flex min-h-[19rem] w-[17.5rem] shrink-0 flex-col justify-between bg-card p-6 sm:min-h-[21rem] sm:w-[20rem] sm:p-7"
+                  style={{
+                    clipPath: "polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%)",
+                  }}
+                >
+                  <div className="flex flex-col gap-3">
                     <Icon
-                      className="size-6 shrink-0 text-muted-foreground sm:size-7"
+                      className="size-6 shrink-0 text-muted-foreground"
                       strokeWidth={1.5}
+                      aria-hidden="true"
                     />
-                    <span className="text-xs text-muted-foreground tabular-nums">
-                      0{index + 1}
-                    </span>
+                    <div className="flex flex-col gap-1">
+                      <h3 className="text-base font-medium text-foreground">
+                        {layer.title}
+                      </h3>
+                      <span className="text-xs text-muted-foreground">
+                        {layer.role}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <h3 className="text-lg font-medium tracking-tight">
-                      {layer.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {layer.role}
-                    </p>
-                  </div>
-                  <p className="text-base leading-relaxed text-muted-foreground">
+                  <p className="text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
                     {layer.description}
                   </p>
                 </article>
-              </StaggerItem>
-            )
-          })}
-        </Stagger>
+              )
+            })}
+          </div>
+        </div>
 
         <Reveal delay={0.08}>
           <div className="flex flex-col gap-6 border border-border/60 bg-card p-5 sm:p-6 lg:p-8">

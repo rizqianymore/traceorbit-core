@@ -54,12 +54,17 @@ export function Sectors() {
           />
         </Reveal>
 
-        <Stagger className="grid gap-px border border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {sectors.map((sector) => {
             const Icon = sector.icon
             return (
               <StaggerItem key={sector.name} className="h-full">
-                <article className="flex h-full flex-col gap-4 bg-card p-5">
+                <article
+                  className="flex h-full min-h-[19rem] flex-col gap-4 bg-card p-6 sm:min-h-[21rem] sm:p-7"
+                  style={{
+                    clipPath: "polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%)",
+                  }}
+                >
                   <div className="flex items-center gap-2.5">
                     <Icon
                       className="size-5 shrink-0 text-muted-foreground"
@@ -73,7 +78,7 @@ export function Sectors() {
                     {sector.description}
                   </p>
 
-                  <div className="relative mt-auto aspect-[16/10] w-full overflow-hidden border border-border/60 bg-muted">
+                  <div className="relative mt-auto aspect-[16/10] w-full overflow-hidden bg-muted">
                     <img
                       src={sector.image}
                       alt={sector.imageAlt}

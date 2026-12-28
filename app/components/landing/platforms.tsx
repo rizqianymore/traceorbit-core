@@ -11,28 +11,28 @@ const agents = [
     name: "Orbit Core",
     role: "Agent data",
     description:
-      "Mengumpulkan data cuaca, kebencanaan, berita, pasar, dan koordinat ke dalam satu peta live.",
+      "Mengumpulkan data cuaca dan AQI di 21 kota dari Open-Meteo, gempa BMKG, posisi pesawat ADS-B, kerentanan CISA KEV, kurs ECB, dan RSS berita nasional serta global ke dalam satu snapshot live terstruktur.",
     icon: Orbit,
   },
   {
     name: "Trace AI",
     role: "Agent investigasi",
     description:
-      "Menganalisis sinyal live, menyusun peta koneksi, dan menggambar overlay risiko di atas peta.",
+      "Membaca snapshot live beserta kuotasi pasar dan berita terbaru untuk menjawab pertanyaan analis, memetakan rantai dampak dalam connection map interaktif, serta menggambar overlay taktis langsung di atas peta.",
     icon: BrainCircuit,
   },
   {
     name: "Sentinel",
     role: "Agent respons",
     description:
-      "Menyusun rekomendasi langkah lanjutan yang baru berjalan setelah disetujui analis.",
+      "Menyusun hingga tiga rekomendasi langkah tindak lanjut berbasis bukti sinyal terbaru lengkap dengan sumber dan waktu WIB. Seluruh keputusan akhir tetap menunggu persetujuan atau penolakan manusia.",
     icon: ShieldCheck,
   },
   {
     name: "Atlas",
     role: "Orkestrasi agent",
     description:
-      "Mengatur alur antar-agent, hak akses pengguna, dan pencatatan jejak audit.",
+      "Mengelola autentikasi pengguna melalui Supabase Auth, mengatur akses data dan batas rate limit API, serta menyimpan seluruh riwayat analisis, feedback, dan jejak keputusan manusia ke log audit permanen.",
     icon: Layers,
   },
 ]
@@ -53,7 +53,7 @@ export function Platforms() {
             return (
               <article
                 key={agent.name}
-                className="flex min-h-[14rem] flex-col justify-between bg-card p-6 sm:p-7"
+                className="flex min-h-[19rem] flex-col justify-between bg-card p-6 sm:min-h-[21rem] sm:p-7"
                 style={{
                   clipPath: "polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%)",
                 }}

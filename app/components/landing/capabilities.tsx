@@ -11,19 +11,19 @@ const capabilities = [
   {
     title: "Mengumpulkan & merapikan",
     description:
-      "Menarik data dari catatan sistem, sensor lapangan, dan sumber luar ke dalam satu garis waktu yang rapi.",
+      "Menarik feed cuaca dan AQI di 21 kota dari Open-Meteo, gempa BMKG, posisi pesawat ADS-B, kerentanan CISA KEV, kurs ECB, kuotasi energi, serta RSS berita nasional dan global ke dalam satu snapshot live dengan waktu terbit WIB.",
     icon: Database,
   },
   {
     title: "Menghubungkan",
     description:
-      "Menampilkan hubungan tersembunyi antara alamat IP mencurigakan, akun, lokasi, dan aset penting Anda.",
+      "Memetakan keterkaitan antar lokasi kejadian, aset strategis, harga energi, kurs USD/IDR, dan risiko inflasi dalam bentuk connection map interaktif serta overlay taktis seperti ring risiko, sector, radar, dan koridor berpanah di peta.",
     icon: Network,
   },
   {
     title: "Merespons",
     description:
-      "Menyiapkan langkah pengamanan, mengirim peringatan ke tim, dan mencatat semua tindakan. Eksekusi menunggu persetujuan manusia.",
+      "Menyusun hingga tiga rekomendasi langkah tindak lanjut berbasis bukti terbaru agar tim bisa mengambil keputusan lebih cepat. Setiap persetujuan, penolakan, dan feedback analis tercatat permanen di log audit Supabase.",
     icon: ShieldCheck,
   },
 ]
@@ -40,12 +40,17 @@ export function Capabilities() {
           />
         </Reveal>
 
-        <Stagger className="grid gap-px border border-border/60 bg-border/60 md:grid-cols-3">
+        <Stagger className="grid gap-6 md:grid-cols-3">
           {capabilities.map((capability) => {
             const Icon = capability.icon
             return (
               <StaggerItem key={capability.title} className="h-full">
-                <article className="flex h-full flex-col gap-4 bg-card p-6 sm:p-8">
+                <article
+                  className="flex h-full min-h-[19rem] flex-col justify-between bg-card p-6 sm:min-h-[21rem] sm:p-7"
+                  style={{
+                    clipPath: "polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%)",
+                  }}
+                >
                   <div className="flex items-center gap-3">
                     <Icon
                       className="size-6 shrink-0 text-muted-foreground sm:size-7"
