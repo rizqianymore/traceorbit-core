@@ -2,6 +2,11 @@ import { useState } from "react"
 import {
   Bot,
   Check,
+  CircleCheck,
+  CircleDot,
+  Circle,
+  ListChecks,
+  ListTodo,
   LoaderCircle,
   SendHorizontal,
   ShieldCheck,
@@ -11,6 +16,16 @@ import {
   UserRound,
   X,
 } from "lucide-react"
+
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "~/components/ui/trace"
 
 import {
   Message,
@@ -464,29 +479,56 @@ export function ChatThread({
           {isSending ? (
             <div className="flex w-full items-start gap-2.5">
               <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                <LoaderCircle className="size-3.5 animate-spin" />
+                <Bot className="size-3.5" />
               </span>
-              <div className="min-w-0 flex-1 rounded-md border bg-card/50 p-3">
-                <ChainOfThought defaultOpen>
-                  <ChainOfThoughtHeader>
-                    Trace AI sedang menganalisis…
-                  </ChainOfThoughtHeader>
-                  <ChainOfThoughtContent>
-                    <ChainOfThoughtStep
-                      label="Ambil snapshot data live"
-                      status="complete"
-                    />
-                    <ChainOfThoughtStep
-                      label="Filter & korelasi sinyal"
-                      status="active"
-                    />
-                    <ChainOfThoughtStep
-                      label="Susun analisis & rekomendasi"
-                      status="pending"
-                    />
-                  </ChainOfThoughtContent>
-                </ChainOfThought>
-              </div>
+              <Trace className="min-w-0 flex-1 py-0.5">
+                <TraceCollapsible defaultOpen>
+                  <TraceCollapsibleTrigger>
+                    <TraceLine>
+                      <TraceIcon>
+                        <ListTodo />
+                      </TraceIcon>
+                      <TraceTitle>2 sedang dikerjakan</TraceTitle>
+                    </TraceLine>
+                  </TraceCollapsibleTrigger>
+                  <TraceCollapsibleContent>
+                    <Trace>
+                      <TraceLine status="running">
+                        <TraceIcon>
+                          <CircleDot />
+                        </TraceIcon>
+                        <TraceTitle>Filter &amp; korelasi sinyal</TraceTitle>
+                      </TraceLine>
+                      <TraceLine status="pending">
+                        <TraceIcon>
+                          <Circle />
+                        </TraceIcon>
+                        <TraceTitle>Susun analisis &amp; rekomendasi</TraceTitle>
+                      </TraceLine>
+                    </Trace>
+                  </TraceCollapsibleContent>
+                </TraceCollapsible>
+                <TraceCollapsible defaultOpen>
+                  <TraceCollapsibleTrigger>
+                    <TraceLine>
+                      <TraceIcon>
+                        <ListChecks />
+                      </TraceIcon>
+                      <TraceTitle>1 selesai</TraceTitle>
+                    </TraceLine>
+                  </TraceCollapsibleTrigger>
+                  <TraceCollapsibleContent>
+                    <Trace>
+                      <TraceLine>
+                        <TraceIcon>
+                          <CircleCheck />
+                        </TraceIcon>
+                        <TraceTitle>Ambil snapshot data live</TraceTitle>
+                      </TraceLine>
+                    </Trace>
+                  </TraceCollapsibleContent>
+                </TraceCollapsible>
+              </Trace>
             </div>
           ) : null}
         </ConversationContent>
