@@ -247,26 +247,88 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   if (mode === "daftar") {
+    if (password.length < 6) {
+      return data(
+        { error: "Kata sandi minimal 6 karakter.", notice: null },
+        { status: 400, headers: client.headers }
+      )
+    }
+
+    const emailRedirectTo = new URL(
+      "/auth/callback?next=/login",
+      request.url
+    ).toString()
+
+    const { error } = await client.supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo,
+        data: { full_name: fullName || email.split("@")[0] },
+      },
+    })
+
+    if (error) {
+      return data(
+        { error: authMessage(error.message), notice: null },
+        { status: 400, headers: client.headers }
+      )
+    }
+
     return data(
       {
-        error:
-          "Pendaftaran akun baru dinonaktifkan. Hubungi admin untuk akses.",
-        notice: null,
+        error: null,
+        notice:
+          "Pendaftaran berhasil. Verifikasi email Anda melalui tautan yang dikirim, lalu tunggu persetujuan admin sebelum masuk.",
       },
-      { status: 403, headers: client.headers }
+      { headers: client.headers }
     )
   }
 
-  const { error } = await client.supabase.auth.signInWithPassword({
-    email,
-    password,
-  })
+  const { data: signInData, error } =
+    await client.supabase.auth.signInWithPassword({
+      email,
+      password,
+    })
 
   if (error) {
     return data(
       { error: authMessage(error.message), notice: null },
       { status: 400, headers: client.headers }
     )
+  }
+
+  const userId = signInData.user?.id
+  if (userId) {
+    const { data: profile } = await client.supabase
+      .from("profiles")
+      .select("status")
+      .eq("id", userId)
+      .maybeSingle()
+
+    const status = (profile as { status?: string } | null)?.status
+    if (status === "pending") {
+      await client.supabase.auth.signOut()
+      return data(
+        {
+          error:
+            "Akun Anda masih menunggu persetujuan admin. Silakan tunggu konfirmasi.",
+          notice: null,
+        },
+        { status: 403, headers: client.headers }
+      )
+    }
+    if (status === "rejected") {
+      await client.supabase.auth.signOut()
+      return data(
+        {
+          error:
+            "Akun Anda ditolak oleh admin. Hubungi administrator untuk informasi lebih lanjut.",
+          notice: null,
+        },
+        { status: 403, headers: client.headers }
+      )
+    }
   }
 
   return redirect("/dashboard", { headers: client.headers })

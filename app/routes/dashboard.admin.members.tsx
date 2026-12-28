@@ -1,13 +1,15 @@
 import type { Route } from "./+types/dashboard.admin.members"
 import { useEffect, useMemo, useState } from "react"
 import { data, Link, redirect } from "react-router"
-import { ArrowLeft, ShieldCheck, Users } from "lucide-react"
+import { ArrowLeft, Check, ShieldCheck, Users, X } from "lucide-react"
 
 import { DataTable } from "~/components/admin/data-table"
 import {
   createMemberColumns,
   ROLE_LABEL,
 } from "~/components/admin/members-columns"
+import { Badge } from "~/components/ui/badge"
+import { Button } from "~/components/ui/button"
 import {
   loadAdminInsight,
   type InsightMember,
@@ -41,12 +43,30 @@ export async function loader({ request }: Route.LoaderArgs) {
     )
   }
 
-  const loaded = await loadAdminInsight(resolved)
+  const [loaded, pendingResult] = await Promise.all([
+    loadAdminInsight(resolved),
+    resolved.supabase
+      ? resolved.supabase.rpc("admin_list_pending_members")
+      : Promise.resolve({ data: [], error: null }),
+  ])
+
+  const pendingMembers = (
+    (pendingResult.data ?? []) as Array<{
+      id: string
+      email: string
+      full_name: string | null
+      role: string
+      status: string
+      created_at: string
+    }>
+  )
+
   return data(
     {
       forbidden: false as const,
       role,
       members: loaded.insight.members,
+      pendingMembers,
       currentUserId: resolved.user?.id ?? null,
     },
     { headers: resolved.headers }
@@ -74,7 +94,8 @@ export default function AdminMembersPage({ loaderData }: Route.ComponentProps) {
     )
   }
 
-  const { members, currentUserId } = loaderData
+  const { members, pendingMembers, currentUserId } = loaderData
+  const [pendingRows, setPendingRows] = useState(pendingMembers)
   const [rows, setRows] = useState<InsightMember[]>(members)
   const [draft, setDraft] = useState<Record<string, MemberRole>>(() =>
     Object.fromEntries(members.map((member) => [member.id, member.role]))
@@ -89,6 +110,43 @@ export default function AdminMembersPage({ loaderData }: Route.ComponentProps) {
       Object.fromEntries(members.map((member) => [member.id, member.role]))
     )
   }, [members])
+
+  async function setMemberStatus(
+    memberId: string,
+    label: string,
+    status: "approved" | "rejected"
+  ) {
+    setSavingId(memberId)
+    setError(null)
+    setNotice(null)
+    try {
+      const response = await fetch("/api/admin/members", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ userId: memberId, status }),
+      })
+      const payload = (await response.json()) as {
+        ok?: boolean
+        error?: string
+      }
+      if (!response.ok || !payload.ok) {
+        setError(payload.error || "Gagal memperbarui status anggota.")
+        return
+      }
+      setPendingRows((previous) =>
+        previous.filter((item) => item.id !== memberId)
+      )
+      setNotice(
+        status === "approved"
+          ? `${label} disetujui dan sekarang bisa masuk.`
+          : `${label} ditolak.`
+      )
+    } catch {
+      setError("Koneksi gagal saat memperbarui status.")
+    } finally {
+      setSavingId(null)
+    }
+  }
 
   async function saveRole(member: InsightMember) {
     const nextRole = draft[member.id] ?? member.role
@@ -164,6 +222,62 @@ export default function AdminMembersPage({ loaderData }: Route.ComponentProps) {
             {rows.length} akun
           </span>
         </div>
+
+        {pendingRows.length > 0 ? (
+          <section className="rounded-md border">
+            <div className="flex items-center justify-between border-b px-4 py-3">
+              <div>
+                <h2 className="text-sm font-medium">Menunggu persetujuan</h2>
+                <p className="text-xs text-muted-foreground">
+                  Setujui atau tolak akun baru yang sudah mendaftar.
+                </p>
+              </div>
+              <Badge variant="outline">{pendingRows.length} akun</Badge>
+            </div>
+            <ul className="divide-y">
+              {pendingRows.map((member) => {
+                const label = member.full_name || member.email
+                return (
+                  <li
+                    key={member.id}
+                    className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{label}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {member.email} · {member.status}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={savingId === member.id}
+                        onClick={() =>
+                          void setMemberStatus(member.id, label, "approved")
+                        }
+                      >
+                        <Check className="size-3.5" />
+                        Setujui
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={savingId === member.id}
+                        onClick={() =>
+                          void setMemberStatus(member.id, label, "rejected")
+                        }
+                      >
+                        <X className="size-3.5" />
+                        Tolak
+                      </Button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ) : null}
 
         <DataTable
           columns={columns}

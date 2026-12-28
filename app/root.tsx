@@ -46,8 +46,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
   )
 }
 
+import { CookieConsent } from "./components/cookie-consent"
+
 export default function App() {
-  return <Outlet />
+  return (
+    <>
+      <Outlet />
+      <CookieConsent />
+    </>
+  )
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

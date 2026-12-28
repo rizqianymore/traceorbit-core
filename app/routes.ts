@@ -5,6 +5,7 @@ export default [
   route("login", "routes/login.tsx"),
   route("logout", "routes/logout.ts"),
   route("reset-password", "routes/reset-password.tsx"),
+  route("terms", "routes/terms.tsx"),
   route("auth/callback", "routes/auth.callback.ts"),
   route("api/health", "routes/api.health.ts"),
   route("api/history", "routes/api.history.ts"),

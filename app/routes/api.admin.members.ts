@@ -141,6 +141,40 @@ export async function action({ request }: Route.ActionArgs) {
     return withAuthHeaders(parsed.error, resolved.headers)
   }
 
+  const rawBody = parsed.data as Record<string, unknown> | null
+  if (
+    rawBody &&
+    typeof rawBody.userId === "string" &&
+    typeof rawBody.status === "string" &&
+    ["approved", "rejected", "pending"].includes(rawBody.status)
+  ) {
+    const { data: updated, error: statusError } = await resolved.supabase.rpc(
+      "admin_set_member_status",
+      {
+        p_user_id: rawBody.userId,
+        p_status: rawBody.status,
+      }
+    )
+
+    if (statusError) {
+      return withAuthHeaders(
+        Response.json(
+          { ok: false, error: "Gagal memperbarui status anggota." },
+          { status: 500, headers: { "Cache-Control": "no-store" } }
+        ),
+        resolved.headers
+      )
+    }
+
+    return withAuthHeaders(
+      Response.json(
+        { ok: true, member: updated },
+        { headers: { "Cache-Control": "private, no-store" } }
+      ),
+      resolved.headers
+    )
+  }
+
   const validated = memberRoleSchema.safeParse(parsed.data)
   if (!validated.success) {
     return withAuthHeaders(
