@@ -15,7 +15,6 @@ function threshold(): number {
   return ORDER[raw as LogLevel] ?? ORDER.info
 }
 
-// Log terstruktur satu baris JSON, siap dikonsumsi journald/Loki/Datadog.
 export function log(level: LogLevel, event: string, fields: LogFields = {}) {
   if (process.env.NODE_ENV === "test") return
   if (ORDER[level] < threshold()) return

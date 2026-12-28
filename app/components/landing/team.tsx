@@ -300,12 +300,10 @@ export function Team() {
   const lastSwitchPoint = useRef<{ x: number; y: number } | null>(null)
   const lastPointerPoint = useRef<{ x: number; y: number } | null>(null)
 
-  // Mobile: tap membuka/menutup card; desktop: hover mengaktifkan card.
   const current = active
 
   const activateOnHover = (index: number, point: { x: number; y: number }) => {
     if (!isDesktop || index === current) return
-    // Perubahan lebar bisa memunculkan pointermove sintetis di titik yang sama.
     const last = lastSwitchPoint.current
     if (
       last &&
@@ -331,7 +329,6 @@ export function Team() {
     const target = event.target as Element | null
     const card = target?.closest<HTMLElement>("[data-team-index]")
     if (!card) {
-      // Cursor di celah antar-card: tutup semua card.
       if (current !== null) {
         lastSwitchPoint.current = point
         setActive(null)

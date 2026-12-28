@@ -11,6 +11,7 @@
     "format:check": "prettier --check .",
     "seed": "node scripts/seed-supabase.mjs",
     "db:bundle": "node scripts/bundle-migrations.mjs",
+    "strip:comments": "node scripts/strip-comments.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

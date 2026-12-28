@@ -76,7 +76,6 @@ const blankGlobeStyle: MapLibreGL.StyleSpecification = {
 
 function useStableValue<T>(value: T): T {
   const key = useMemo(() => JSON.stringify(value) ?? "", [value])
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => value, [key])
 }
 

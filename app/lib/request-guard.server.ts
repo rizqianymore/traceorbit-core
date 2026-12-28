@@ -178,7 +178,6 @@ export function hasKnownClientAddress(request: Request) {
   return clientAddress(request) !== "unknown"
 }
 
-// Identifier (email) tidak disimpan mentah di bucket maupun tabel database.
 export function accountRateLimitKey(scope: string, identifier: string) {
   const digest = createHash("sha256")
     .update(identifier.trim().toLowerCase())
@@ -187,11 +186,6 @@ export function accountRateLimitKey(scope: string, identifier: string) {
   return `${scope}:account:${digest}`
 }
 
-/**
- * Batas per akun untuk jalur tanpa sesi (login/reset). Tetap efektif walau
- * semua klien berbagi satu alamat IP ("unknown" di belakang proxy tanpa
- * TRUST_PROXY), dan tidak mengunci akun lain.
- */
 export function checkAccountRateLimit(
   scope: string,
   identifier: string,
@@ -211,11 +205,6 @@ export function checkRateLimit(
   return rateLimit(rateLimitKey(request, userId, scope), limit, windowMs)
 }
 
-/**
- * Rate limit yang konsisten antar replika: memakai Postgres bila sesi
- * Supabase tersedia, dan otomatis jatuh ke in-memory bila RPC gagal
- * (mis. migrasi belum dijalankan atau database sedang down).
- */
 export async function checkRateLimitAsync(
   resolved: ResolvedUser,
   request: Request,

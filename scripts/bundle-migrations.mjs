@@ -1,10 +1,4 @@
 #!/usr/bin/env node
-// Menggabungkan supabase/migrations/*.sql menjadi supabase/schema.sql.
-//
-// schema.sql adalah hasil generate untuk kenyamanan SQL Editor Supabase.
-// Sumber kebenaran tetap file migrasi bernomor; jangan edit schema.sql manual.
-//
-// Pakai: npm run db:bundle
 
 import fs from "node:fs"
 import path from "node:path"

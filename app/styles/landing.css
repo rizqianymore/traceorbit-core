@@ -544,7 +544,6 @@
     padding-bottom: 1.25rem;
   }
 
-
   .tr-team-panel {
     flex: 1 1 auto;
     min-height: 0;
@@ -595,7 +594,6 @@
     z-index: 6;
   }
 
-
   .tr-team-card.is-compact .tr-team-slot {
     pointer-events: none;
   }
@@ -623,7 +621,6 @@
     --slot-z: 2;
     --slot-s: 0.94;
   }
-
 
   .tr-team-card.is-active .tr-team-slot {
     width: 35%;

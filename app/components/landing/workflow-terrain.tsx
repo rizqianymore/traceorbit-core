@@ -84,11 +84,9 @@ function baseHeight(x: number, z: number) {
   const ridge = 1 - Math.abs(fbm(nx * 0.85 - 2.2, nz * 0.8 + 1.7, 3) * 2 - 1)
   let height = broad * 0.38 + detail * 0.15 + ridge * ridge * 0.24 - 0.24
 
-  // A soft diagonal valley keeps the route readable from the oblique camera.
   const valley = Math.exp(-Math.pow((z + x * 0.32 - 0.55) / 0.55, 2)) * 0.11
   height -= valley
 
-  // Lower the rim so the plane dissolves into the page instead of ending on a cliff.
   const ex = Math.max(0, (Math.abs(x) - 1.85) / 0.55)
   const ez = Math.max(0, (Math.abs(z) - 1.5) / 0.5)
   height -= (ex * ex + ez * ez) * 0.42
@@ -351,7 +349,6 @@ function createScene(
   terrain.frustumCulled = false
   scene.add(terrain)
 
-  // Path follows the sampled surface rather than floating between waypoints.
   const route = new THREE.CatmullRomCurve3(
     MARKER_XZ.map(([x, z]) => new THREE.Vector3(x, 0, z)),
     false,
@@ -368,7 +365,6 @@ function createScene(
           point.z
         )
     )
-  // A short moving average removes height-noise jitter while keeping the route on the surface.
   const smoothSamples = routeSamples.map((point, index) => {
     let total = 0
     let count = 0

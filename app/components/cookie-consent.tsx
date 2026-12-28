@@ -12,17 +12,13 @@ export function CookieConsent() {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY)
       if (!saved) setVisible(true)
-    } catch {
-      // Abaikan bila localStorage tidak tersedia.
-    }
+    } catch {}
   }, [])
 
   function decide(value: "accepted" | "rejected") {
     try {
       window.localStorage.setItem(STORAGE_KEY, value)
-    } catch {
-      // Abaikan bila localStorage tidak tersedia.
-    }
+    } catch {}
     setVisible(false)
   }
 

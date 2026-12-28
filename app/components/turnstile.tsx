@@ -65,9 +65,7 @@ export function Turnstile({
         if (widgetId && window.turnstile) {
           try {
             window.turnstile.remove(widgetId)
-          } catch {
-            // abaikan
-          }
+          } catch {}
         }
       }
     }
@@ -78,7 +76,6 @@ export function Turnstile({
         try {
           window.turnstile.remove(widgetId)
         } catch {
-          // abaikan
         }
       }
     }

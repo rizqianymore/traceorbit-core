@@ -101,7 +101,6 @@ function asString(value: unknown): string | null {
   return typeof value === "string" ? value : null
 }
 
-/** Normalisasi JSON dari RPC; bentuk tak terduga tidak boleh membuat halaman crash. */
 function normalizeInsight(raw: unknown): AdminInsight {
   const source =
     raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {}
@@ -159,7 +158,6 @@ function normalizeInsight(raw: unknown): AdminInsight {
   }
 }
 
-/** Susunan jam terakhir, dipakai saat data hanya tersedia lokal. */
 function hourlyBuckets(
   entries: { at: string }[]
 ): AdminInsight["audit"]["hourly"] {
@@ -180,7 +178,6 @@ function hourlyBuckets(
   return buckets
 }
 
-/** Fallback tanpa Supabase: agregasi file JSONL lokal dengan aturan retensi yang sama. */
 async function buildLocalInsight(
   resolved: ResolvedUser
 ): Promise<AdminInsightResult> {

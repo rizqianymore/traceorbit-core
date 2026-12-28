@@ -21,7 +21,6 @@ const MAX_CONNECTION_MS = 15 * 60_000
 const MAX_STREAMS_PER_USER = 4
 const MAX_STREAMS_TOTAL = 400
 
-// Koneksi SSE berumur panjang, jadi rate limit per-menit saja tidak cukup.
 const activeByUser = new Map<string, number>()
 let activeTotal = 0
 

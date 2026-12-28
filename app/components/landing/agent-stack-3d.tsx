@@ -67,7 +67,6 @@ function createPlateTexture(
     return seed / 4294967296
   }
 
-  // Fine grain keeps the graphite from reading as flat plastic.
   for (let i = 0; i < 9000; i++) {
     const alpha = random() * 0.05
     ctx.fillStyle =
@@ -77,7 +76,6 @@ function createPlateTexture(
     ctx.fillRect(random() * size, random() * size, 1, 1)
   }
 
-  // Micro dot grid.
   ctx.fillStyle = "rgba(0,0,0,0.28)"
   const step = 32
   for (let y = 16; y < size; y += step) {
@@ -88,7 +86,6 @@ function createPlateTexture(
     }
   }
 
-  // Engraved border and machining lines.
   ctx.strokeStyle = "rgba(0,0,0,0.28)"
   ctx.lineWidth = 1.5
   ctx.strokeRect(42, 42, size - 84, size - 84)
@@ -335,7 +332,6 @@ function buildOrbitDetails(THREE: typeof Three, ctx: DetailContext): DetailHandl
     return mesh
   }
 
-  // Two recessed rings sit at different heights, the outer one engraved deeper.
   addTorus(0.74, 0.016, top + 0.022, ctx.shared.metal)
   addTorus(0.52, 0.03, top + 0.052, ctx.shared.titanium)
 
@@ -398,7 +394,6 @@ function buildOrbitDetails(THREE: typeof Three, ctx: DetailContext): DetailHandl
     return sphere
   })
 
-  // Radar sweep wedge; kept separate from the static ring geometry.
   const sweepGeometry = new THREE.RingGeometry(0.52, 0.74, 28, 1, 0, Math.PI * 0.58)
   sweepGeometry.rotateX(-Math.PI / 2)
   ctx.track(sweepGeometry)
@@ -1215,7 +1210,6 @@ function createScene(
 
     const hit = new THREE.Mesh(geometry, hitMaterial)
     hit.position.set(0, baseY, 0)
-    // Slightly oversized and static so the active layer's motion never uncovers its hit area.
     hit.scale.set(1.16, 1, 1.16)
     hit.userData.agentId = id
     floatGroup.add(hit)
@@ -1282,7 +1276,6 @@ function createScene(
   let raf = 0
   let lastTime = performance.now()
   let lastStats = 0
-  // Advances only on rendered frames so pausing offscreen or in a hidden tab resumes smoothly.
   let sceneClock = 0
   let entranceDone = reducedMotion
 
@@ -1405,7 +1398,6 @@ function createScene(
     }
 
     for (const [index, layer] of layers.entries()) {
-      // Soft blue bounce on the layers directly above and below the active one.
       const neighbor = Math.abs(index - activeIndex) === 1
       layer.bounce = THREE.MathUtils.damp(
         layer.bounce,

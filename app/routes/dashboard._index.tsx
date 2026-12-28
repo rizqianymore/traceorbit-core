@@ -10,7 +10,6 @@ export function meta({ }: Route.MetaArgs) {
   ]
 }
 
-// Auth sudah dicek di parent route (dashboard-layout.tsx) agar tidak double round-trip ke Supabase.
 export async function loader() {
   return { snapshot: await getLiveSnapshot({ includeNews: false }) }
 }

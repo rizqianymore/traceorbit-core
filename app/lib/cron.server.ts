@@ -17,10 +17,6 @@ export function readCronToken(request: Request) {
   return (request.headers.get("x-cron-secret") ?? "").trim()
 }
 
-/**
- * Job terjadwal tidak boleh bergantung pada sesi user, jadi dilindungi
- * shared secret. Tanpa CRON_SECRET endpoint bersikap fail-closed.
- */
 export function requireCronSecret(request: Request): Response | null {
   const secret = process.env.CRON_SECRET?.trim()
   if (!secret || secret.length < 16) {

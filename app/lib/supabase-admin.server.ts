@@ -2,10 +2,6 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 
 import { loadServerEnv } from "~/lib/env.server"
 
-/**
- * Klien Supabase dengan service role. HANYA untuk job server (cron/seed),
- * tidak pernah boleh dipakai pada jalur request user.
- */
 export function createSupabaseAdmin(): SupabaseClient | null {
   loadServerEnv()
   const url = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL

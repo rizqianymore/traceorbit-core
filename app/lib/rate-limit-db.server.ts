@@ -17,11 +17,6 @@ function toNumber(value: unknown, fallback = 0) {
   return Number.isFinite(parsed) ? parsed : fallback
 }
 
-/**
- * Rate limit terdistribusi lewat Postgres (fungsi `hit_rate_limit`).
- * Mengembalikan null bila tabel/fungsi belum ada atau RPC gagal, sehingga
- * pemanggil bisa jatuh ke rate limit in-memory.
- */
 export async function hitRateLimitDb(
   supabase: SupabaseClient,
   key: string,

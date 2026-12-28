@@ -9,8 +9,6 @@ import {
   supabaseAuthReachable,
 } from "~/lib/supabase.server"
 
-// Endpoint publik: cache singkat supaya tidak jadi amplifier 5 query database
-// per request.
 const HEALTH_CACHE_MS = 30_000
 let cached: { at: number; status: number; body: unknown } | null = null
 
