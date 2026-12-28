@@ -10,7 +10,6 @@ import {
 } from "lucide-react"
 
 import { AudienceCarousel } from "~/components/landing/audience-carousel"
-import { AudienceGlobe } from "~/components/landing/audience-globe"
 import { Container, Section } from "~/components/landing/container"
 import { Logo } from "~/components/landing/logo"
 import { Reveal } from "~/components/landing/motion"
@@ -20,7 +19,7 @@ const audiences = [
   {
     title: "Lembaga pemerintah",
     description:
-      "Menyatukan data lintas instansi dalam satu tampilan. Keputusan jadi lebih cepat dan setiap langkah tercatat.",
+      "Menggabungkan data cuaca, kebencanaan, dan berita wilayah dalam satu peta, lengkap dengan log audit setiap keputusan.",
     icon: Landmark,
     image: "/audience/government.webp",
     imageAlt: "Gedung pemerintah dengan kolom klasik",
@@ -141,16 +140,14 @@ export function About() {
                   Untuk siapa
                 </p>
                 <h2 className="text-3xl leading-[1.15] font-medium tracking-tight text-balance sm:text-4xl">
-                  Dipakai lintas instansi, dari pemerintah sampai swasta.
+                  Dirancang untuk lintas instansi, dari pemerintah sampai swasta.
                 </h2>
                 <p className="text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-                  Setiap organisasi punya data, risiko, dan aturan yang berbeda.
-                  Phantom-9 menyesuaikan diri tanpa memperlambat analisis.
+                  Setiap tim bisa mengatur sumber data, filter risiko, dan
+                  aturan persetujuannya sendiri.
                 </p>
               </div>
             </Reveal>
-
-            <AudienceGlobe />
           </div>
         </Container>
 

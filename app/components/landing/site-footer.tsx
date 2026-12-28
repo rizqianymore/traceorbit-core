@@ -81,7 +81,7 @@ export function SiteFooter() {
           aria-hidden="true"
           className="pointer-events-none select-none overflow-hidden border-b border-border/60 pb-4 sm:pb-6"
         >
-          <p className="text-center font-[Michroma,sans-serif] text-[clamp(1.65rem,10.2vw,9.5rem)] leading-[0.88] tracking-[0.06em] whitespace-nowrap text-foreground/[0.06]">
+          <p className="text-center font-[Michroma,sans-serif] text-[clamp(1.4rem,8.4vw,8.5rem)] leading-[0.88] tracking-[0.03em] whitespace-nowrap text-foreground/[0.06]">
             TRACEORBIT
           </p>
         </div>

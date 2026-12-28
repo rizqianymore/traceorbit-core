@@ -378,11 +378,11 @@
 }
 
 .tr-team-card.is-compact .tr-team-name {
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
 }
 
 .tr-team-card.is-active .tr-team-name {
-  font-size: 1.35rem;
+  font-size: 1.125rem;
 }
 
 .tr-team-header:focus-visible {
@@ -415,8 +415,8 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 340ms cubic-bezier(0.4, 0, 0.2, 1);
+  grid-template-rows: 1fr;
+  transition: none;
 }
 
 .tr-team-card.is-active .tr-team-panel {
@@ -428,24 +428,20 @@
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
-  opacity: 0;
-  transform: translateY(0.5rem);
-  transition:
-    opacity 220ms ease,
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 
 .tr-team-card.is-active .tr-team-panel-inner {
   opacity: 1;
   transform: none;
-  transition:
-    opacity 300ms ease 40ms,
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: none;
 }
 
 .tr-team-stage {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 0.75rem;
   margin-top: 1rem;
