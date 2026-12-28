@@ -2,7 +2,7 @@ import { siGoogle } from "simple-icons"
 
 import { Container } from "~/components/landing/container"
 import { Logo } from "~/components/landing/logo"
-import { Reveal } from "~/components/landing/motion"
+import { Button } from "~/components/ui/button"
 
 const footerGroups = [
   {
@@ -25,10 +25,10 @@ const footerGroups = [
 
 export function SiteFooter() {
   return (
-    <footer className="py-12 sm:py-16">
-      <Container className="flex flex-col gap-12">
-        <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
-          <Reveal className="flex max-w-md flex-col gap-4">
+    <footer className="overflow-hidden border-t border-border/70 bg-background pt-14 pb-8 sm:pt-20 sm:pb-10">
+      <Container className="flex max-w-none flex-col gap-12 sm:gap-16">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="flex max-w-md flex-col gap-5 lg:col-span-5">
             <a href="#top" aria-label="TraceOrbit" className="self-start">
               <Logo className="text-2xl" />
             </a>
@@ -36,37 +36,57 @@ export function SiteFooter() {
               Agent Phantom-9 dari TraceOrbit membantu tim ekonomi digital
               memahami dan merespons ancaman dengan lebih cepat.
             </p>
-            <a
-              href="#kontak"
-              className="self-start text-base font-medium underline-offset-4 hover:underline"
-            >
-              Hubungi kami
-            </a>
-          </Reveal>
-
-          <Reveal delay={0.08}>
-            <div className="grid grid-cols-2 gap-10 sm:gap-16">
-              {footerGroups.map((group) => (
-                <div key={group.title} className="flex flex-col gap-4">
-                  <p className="text-sm text-muted-foreground">{group.title}</p>
-                  <nav aria-label={group.title} className="flex flex-col gap-3">
-                    {group.links.map((link) => (
-                      <a
-                        key={link.href}
-                        href={link.href}
-                        className="text-base text-muted-foreground transition-colors hover:text-foreground"
-                      >
-                        {link.label}
-                      </a>
-                    ))}
-                  </nav>
-                </div>
-              ))}
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+              <Button
+                className="w-full sm:w-auto"
+                nativeButton={false}
+                render={<a href="/login" />}
+              >
+                Masuk ke Dashboard
+              </Button>
+              <Button
+                className="w-full sm:w-auto"
+                variant="outline"
+                nativeButton={false}
+                render={<a href="#kontak" />}
+              >
+                Hubungi kami
+              </Button>
             </div>
-          </Reveal>
+          </div>
+
+          <div className="grid grid-cols-2 gap-10 sm:gap-16 lg:col-span-7 lg:justify-items-end">
+            {footerGroups.map((group) => (
+              <div key={group.title} className="flex flex-col gap-4">
+                <p className="text-sm font-medium text-foreground">
+                  {group.title}
+                </p>
+                <nav aria-label={group.title} className="flex flex-col gap-3">
+                  {group.links.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      className="text-base text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </nav>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-4 pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none overflow-hidden border-b border-border/60 pb-4 sm:pb-6"
+        >
+          <p className="text-center font-[Michroma,sans-serif] text-[clamp(1.65rem,10.2vw,9.5rem)] leading-[0.88] tracking-[0.06em] whitespace-nowrap text-foreground/[0.06]">
+            TRACEORBIT
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} TraceOrbit. Prototipe demo, GDGoC
             Catalyst 2026.

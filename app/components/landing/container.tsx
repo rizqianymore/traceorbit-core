@@ -34,8 +34,8 @@ export function Section({
     <section
       id={id}
       className={cn(
-        "py-16 sm:py-24",
-        size === "compact" && "py-12 sm:py-16",
+        "py-12 sm:py-24",
+        size === "compact" && "py-10 sm:py-16",
         className
       )}
     >
@@ -56,7 +56,7 @@ export function SectionHeading({
   className?: string
 }) {
   return (
-    <div className={cn("flex max-w-3xl flex-col gap-4", className)}>
+    <div className={cn("flex max-w-3xl flex-col gap-3 sm:gap-4", className)}>
       {eyebrow ? (
         <p className="flex items-center gap-3 text-base text-muted-foreground">
           {eyebrow}
