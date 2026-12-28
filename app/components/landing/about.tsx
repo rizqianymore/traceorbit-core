@@ -135,8 +135,8 @@ export function About() {
         <Container className="relative z-10">
           <div className="tr-audience-head">
             <Reveal>
-              <div className="flex max-w-2xl flex-col gap-3">
-                <p className="flex items-center gap-3 text-base text-muted-foreground">
+              <div className="flex max-w-3xl flex-col gap-3 sm:gap-4">
+                <p className="text-sm font-medium text-muted-foreground">
                   Untuk siapa
                 </p>
                 <h2 className="text-3xl leading-[1.15] font-medium tracking-tight text-balance sm:text-4xl">

@@ -57,20 +57,16 @@
   opacity: 0.24;
   pointer-events: none;
   user-select: none;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 14%,
-    black 86%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 14%,
-    black 86%,
-    transparent 100%
-  );
+  mask-image: linear-gradient(to bottom,
+      transparent 0%,
+      black 14%,
+      black 86%,
+      transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom,
+      transparent 0%,
+      black 14%,
+      black 86%,
+      transparent 100%);
 }
 
 .tr-hero-map img {
@@ -89,23 +85,19 @@
   transform: translateX(-50%);
   overflow: hidden;
   mask-image:
-    linear-gradient(
-      to right,
+    linear-gradient(to right,
       transparent 0%,
       black 13%,
       black 87%,
-      transparent 100%
-    ),
+      transparent 100%),
     linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
   mask-composite: intersect;
   -webkit-mask-image:
-    linear-gradient(
-      to right,
+    linear-gradient(to right,
       transparent 0%,
       black 13%,
       black 87%,
-      transparent 100%
-    ),
+      transparent 100%),
     linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
   -webkit-mask-composite: source-in;
 }
@@ -124,29 +116,23 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(
-      ellipse 60% 44% at 50% 36%,
+    radial-gradient(ellipse 60% 44% at 50% 36%,
       rgba(16, 16, 16, 0.58) 0%,
       rgba(16, 16, 16, 0.26) 58%,
-      rgba(16, 16, 16, 0) 100%
-    ),
-    linear-gradient(
-      to bottom,
+      rgba(16, 16, 16, 0) 100%),
+    linear-gradient(to bottom,
       rgba(16, 16, 16, 0.5) 0%,
       rgba(16, 16, 16, 0.18) 24%,
       rgba(16, 16, 16, 0.3) 52%,
       rgba(16, 16, 16, 0.78) 80%,
-      #000000 100%
-    ),
-    linear-gradient(
-      to right,
+      #000000 100%),
+    linear-gradient(to right,
       #000000 0%,
       rgba(16, 16, 16, 0.55) 7%,
       rgba(16, 16, 16, 0) 18%,
       rgba(16, 16, 16, 0) 82%,
       rgba(16, 16, 16, 0.55) 93%,
-      #000000 100%
-    );
+      #000000 100%);
 }
 
 .tr-hero-title {
@@ -196,6 +182,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .tr-landing *,
   .tr-landing *::before,
   .tr-landing *::after {
@@ -319,16 +306,12 @@
   background-color: var(--team-tab-bg);
   background-image:
     var(--tr-grain),
-    linear-gradient(
-      135deg,
+    linear-gradient(135deg,
       rgba(255, 255, 255, 0.1) 0%,
-      rgba(255, 255, 255, 0) 58%
-    ),
-    linear-gradient(
-      to bottom,
+      rgba(255, 255, 255, 0) 58%),
+    linear-gradient(to bottom,
       transparent calc(100% - 1px),
-      var(--team-tab-line) 0
-    );
+      var(--team-tab-line) 0);
   background-size:
     160px 160px,
     100% 100%,
@@ -448,11 +431,9 @@
   padding: 5px;
   overflow: hidden;
   background-color: var(--team-frame);
-  background-image: radial-gradient(
-    circle at 50% 38%,
-    rgba(244, 244, 239, 0.05),
-    transparent 62%
-  );
+  background-image: radial-gradient(circle at 50% 38%,
+      rgba(244, 244, 239, 0.05),
+      transparent 62%);
   box-shadow:
     0 0 0 1px rgba(244, 244, 239, 0.16),
     0 14px 28px rgba(0, 0, 0, 0.4);
@@ -519,7 +500,7 @@
   white-space: nowrap;
 }
 
-.tr-team-tools li + li::before {
+.tr-team-tools li+li::before {
   content: "·";
   color: rgba(207, 205, 196, 0.55);
 }
@@ -544,13 +525,13 @@
 
 @media (min-width: 1024px) {
   .tr-team-card {
-    
+
     --team-tab-h: calc(1rem + 2 * 1.35 * 0.6875rem);
   }
 
   .tr-team-list {
     display: grid;
-    
+
     grid-template-rows: auto;
     align-items: stretch;
     gap: 0.75rem;
@@ -563,7 +544,7 @@
     padding-bottom: 1.25rem;
   }
 
-  
+
   .tr-team-panel {
     flex: 1 1 auto;
     min-height: 0;
@@ -597,9 +578,7 @@
   .tr-team-slot {
     grid-area: 1 / 1;
     width: 80%;
-    transform: translateX(var(--slot-x, 0%))
-      translateY(var(--slot-y, 0px)) rotate(var(--slot-r, 0deg))
-      scale(var(--slot-s, 1));
+    transform: translateX(var(--slot-x, 0%)) translateY(var(--slot-y, 0px)) rotate(var(--slot-r, 0deg)) scale(var(--slot-s, 1));
     transform-origin: 50% 78%;
     transition:
       width 340ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -616,7 +595,7 @@
     z-index: 6;
   }
 
-  
+
   .tr-team-card.is-compact .tr-team-slot {
     pointer-events: none;
   }
@@ -645,7 +624,7 @@
     --slot-s: 0.94;
   }
 
-  
+
   .tr-team-card.is-active .tr-team-slot {
     width: 35%;
   }
@@ -682,6 +661,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .tr-team-list,
   .tr-team-card,
   .tr-team-panel,
@@ -744,23 +724,18 @@
   height: var(--panel-h);
   border-radius: 0;
   background:
-    radial-gradient(
-      120% 140% at 0% 0%,
+    radial-gradient(120% 140% at 0% 0%,
       rgba(255, 255, 255, var(--panel-highlight)) 0%,
-      rgba(255, 255, 255, 0) 48%
-    ),
-    linear-gradient(
-      135deg,
+      rgba(255, 255, 255, 0) 48%),
+    linear-gradient(135deg,
       var(--panel-light) 0%,
-      var(--panel-dark) 100%
-    );
+      var(--panel-dark) 100%);
   box-shadow:
     var(--panel-inset),
     var(--panel-shadow-near),
     var(--panel-shadow-far);
   z-index: var(--panel-z);
-  animation: tr-panel-shift var(--panel-dur) ease-in-out var(--panel-delay)
-    infinite alternate;
+  animation: tr-panel-shift var(--panel-dur) ease-in-out var(--panel-delay) infinite alternate;
   will-change: transform;
 }
 
@@ -776,11 +751,9 @@
   left: 100%;
   width: var(--panel-depth);
   height: calc(100% + var(--panel-depth));
-  background: linear-gradient(
-    to bottom,
-    var(--panel-side-light),
-    var(--panel-side-dark)
-  );
+  background: linear-gradient(to bottom,
+      var(--panel-side-light),
+      var(--panel-side-dark));
 }
 
 .tr-panel::after {
@@ -788,11 +761,9 @@
   left: 0;
   width: 100%;
   height: var(--panel-depth);
-  background: linear-gradient(
-    to right,
-    var(--panel-side-light),
-    var(--panel-side-dark)
-  );
+  background: linear-gradient(to right,
+      var(--panel-side-light),
+      var(--panel-side-dark));
 }
 
 .tr-panel-grain {
@@ -865,12 +836,11 @@
   from {
     transform: translate3d(0, 0, 0);
   }
+
   to {
-    transform: translate3d(
-      calc(var(--panel-travel) * var(--panel-travel-scale, 1)),
-      0,
-      0
-    );
+    transform: translate3d(calc(var(--panel-travel) * var(--panel-travel-scale, 1)),
+        0,
+        0);
   }
 }
 
@@ -879,29 +849,23 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(
-      90deg,
+    linear-gradient(90deg,
       rgba(5, 5, 5, 0) 0%,
       rgba(5, 5, 5, 0.2) 10%,
       rgba(5, 5, 5, 0.58) 28%,
       rgba(5, 5, 5, 0.74) 50%,
       rgba(5, 5, 5, 0.58) 72%,
       rgba(5, 5, 5, 0.2) 90%,
-      rgba(5, 5, 5, 0) 100%
-    ),
-    radial-gradient(
-      ellipse 44% 56% at 50% 46%,
+      rgba(5, 5, 5, 0) 100%),
+    radial-gradient(ellipse 44% 56% at 50% 46%,
       rgba(5, 5, 5, 0.6) 0%,
       rgba(5, 5, 5, 0.34) 60%,
-      rgba(5, 5, 5, 0) 100%
-    ),
-    linear-gradient(
-      180deg,
+      rgba(5, 5, 5, 0) 100%),
+    linear-gradient(180deg,
       rgba(5, 5, 5, 0.18) 0%,
       rgba(5, 5, 5, 0.06) 30%,
       rgba(5, 5, 5, 0.12) 72%,
-      rgba(5, 5, 5, 0.38) 100%
-    );
+      rgba(5, 5, 5, 0.38) 100%);
 }
 
 .tr-audience {
@@ -1207,6 +1171,7 @@
 }
 
 @media (max-width: 767px) {
+
   .tr-panel,
   .tr-panel-front,
   .tr-panel-mid,
@@ -1269,16 +1234,11 @@
   z-index: 0;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(
-    circle 200px at var(--tr-mx, 50%) var(--tr-my, 50%),
-    rgba(124, 196, 255, 0.1) 0%,
-    rgba(124, 196, 255, 0.05) 42%,
-    rgba(124, 196, 255, 0) 72%
-  );
+  background: none;
   transition: opacity 200ms ease;
 }
 
-.tr-product-row > * {
+.tr-product-row>* {
   position: relative;
   z-index: 1;
 }
@@ -1312,6 +1272,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+
   .tr-product-row:hover,
   .tr-product-row:focus-within {
     border-bottom-color: rgba(244, 244, 239, 0.34);
@@ -1369,12 +1330,10 @@
     display: block;
     width: 1.5px;
     border-radius: 999px;
-    background: linear-gradient(
-      to bottom,
-      rgba(124, 196, 255, 0),
-      rgba(124, 196, 255, 0.95) 45%,
-      rgba(124, 196, 255, 0)
-    );
+    background: linear-gradient(to bottom,
+        rgba(124, 196, 255, 0),
+        rgba(124, 196, 255, 0.95) 45%,
+        rgba(124, 196, 255, 0));
     box-shadow: 0 0 6px rgba(124, 196, 255, 0.65);
     opacity: 0;
     pointer-events: none;
@@ -1389,12 +1348,15 @@
       transform: translateX(0);
       opacity: 0;
     }
+
     18% {
       opacity: 1;
     }
+
     72% {
       opacity: 0.9;
     }
+
     100% {
       transform: translateX(22.5px);
       opacity: 0;
@@ -1406,10 +1368,12 @@
   }
 
   @keyframes tr-prod-shield-pulse {
+
     0%,
     100% {
       transform: scale(1);
     }
+
     45% {
       transform: scale(1.06);
     }
@@ -1417,6 +1381,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .tr-product-row,
   .tr-product-row::before,
   .tr-prod-num,
@@ -1736,6 +1701,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .tr-agent-row,
   .tr-agent-row::before,
   .tr-agent-icon,
@@ -1792,13 +1758,11 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(
-    to right,
-    rgba(5, 5, 5, 0.97) 0%,
-    rgba(5, 5, 5, 0.93) 58%,
-    rgba(5, 5, 5, 0.62) 86%,
-    rgba(5, 5, 5, 0) 100%
-  );
+  background: linear-gradient(to right,
+      rgba(5, 5, 5, 0.97) 0%,
+      rgba(5, 5, 5, 0.93) 58%,
+      rgba(5, 5, 5, 0.62) 86%,
+      rgba(5, 5, 5, 0) 100%);
 }
 
 .tr-flow-copy-inner {
@@ -1940,14 +1904,12 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(
-      to right,
+    linear-gradient(to right,
       #050505 0%,
       rgba(5, 5, 5, 0.96) 5%,
       rgba(5, 5, 5, 0.7) 14%,
       rgba(5, 5, 5, 0.24) 24%,
-      transparent 36%
-    ),
+      transparent 36%),
     linear-gradient(to bottom, #050505 0%, transparent 9%),
     linear-gradient(to top, #050505 0%, transparent 10%);
 }
@@ -2049,6 +2011,7 @@
     opacity: 0.55;
     transform: scale(0.85);
   }
+
   70%,
   100% {
     opacity: 0;
@@ -2200,12 +2163,10 @@
     background:
       linear-gradient(to bottom, #050505 0%, transparent 14%),
       linear-gradient(to top, #050505 0%, rgba(5, 5, 5, 0.72) 8%, transparent 20%),
-      linear-gradient(
-        to right,
+      linear-gradient(to right,
         #050505 0%,
         rgba(5, 5, 5, 0.72) 5%,
-        transparent 18%
-      );
+        transparent 18%);
   }
 
   .tr-flow-stats {

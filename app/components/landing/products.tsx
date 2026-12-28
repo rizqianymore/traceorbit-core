@@ -1,142 +1,84 @@
 import { LineChart, Lock, Radar, ShieldCheck } from "lucide-react"
-import type {
-  AnimationEvent as ReactAnimationEvent,
-  PointerEvent as ReactPointerEvent,
-} from "react"
 
 import {
   Container,
   Section,
   SectionHeading,
 } from "~/components/landing/container"
-import { Reveal, Stagger, StaggerItem } from "~/components/landing/motion"
 
 const products = [
   {
     name: "TraceOrbit Tracemark",
-    tag: "Analisa Market",
+    tag: "Analisa Pasar",
     description:
-      "Memantau IHSG, kurs valas (USD/IDR, EUR/IDR, SGD/IDR), dan pergerakan komoditas secara real-time.",
+      "Memantau pergerakan IHSG, kurs referensi ECB (USD/IDR, EUR/IDR, SGD/IDR), yield SUN 10 tahun, komoditas energi (Brent, WTI, gas alam), serta logam mulia secara live untuk membaca tekanan pasar domestik.",
     icon: LineChart,
-    iconKind: "tracemark",
   },
   {
     name: "GravitonShield OS",
-    tag: "Anti-Spyware OS",
+    tag: "Keamanan OS",
     description:
-      "Sistem operasi terisolasi dengan proteksi anti-spyware dan enkripsi penuh untuk perangkat analis.",
+      "Konsep lingkungan kerja terisolasi dengan proteksi anti-spyware, pembatasan akses proses, dan enkripsi disk penuh untuk melindungi perangkat analis saat menangani data sensitif di lapangan.",
     icon: Lock,
-    iconKind: "lock",
   },
   {
     name: "TraceOrbit Core",
-    tag: "Korelasi Data",
+    tag: "Peta Live",
     description:
-      "Menyatukan data cuaca, kebencanaan, berita ekonomi, dan titik koordinat dalam satu peta live.",
+      "Menyatukan data gempa BMKG, cuaca dan AQI Open-Meteo di 21 kota, posisi pesawat ADS-B, kerentanan CISA KEV, serta RSS berita nasional dan global ke dalam satu peta situasi interaktif.",
     icon: Radar,
-    iconKind: "radar",
   },
   {
     name: "TraceOrbit Sentinel",
-    tag: "Respons & Audit",
+    tag: "AI & Audit",
     description:
-      "Asisten AI yang merangkum anomali, memberi rekomendasi di peta, dan mencatat persetujuan ke log audit.",
+      "Asisten Trace AI yang menganalisis sinyal aktif, menyusun peta koneksi dampak ekonomi, menggambar overlay risiko langsung di peta, dan mencatat setiap persetujuan analis ke log audit Supabase.",
     icon: ShieldCheck,
-    iconKind: "shield",
   },
 ]
-
-function setSpotlight(event: ReactPointerEvent<HTMLElement>) {
-  const rect = event.currentTarget.getBoundingClientRect()
-  event.currentTarget.style.setProperty(
-    "--tr-mx",
-    `${event.clientX - rect.left}px`
-  )
-  event.currentTarget.style.setProperty(
-    "--tr-my",
-    `${event.clientY - rect.top}px`
-  )
-}
-
-function handlePointerEnter(event: ReactPointerEvent<HTMLElement>) {
-  if (event.pointerType !== "mouse") return
-
-  setSpotlight(event)
-  const row = event.currentTarget
-  if (row.querySelector(".tr-prod-radar-sweep, .tr-prod-icon--shield")) {
-    row.classList.add("is-icon-animating")
-  }
-}
-
-function handlePointerMove(event: ReactPointerEvent<HTMLElement>) {
-  if (event.pointerType !== "mouse") return
-
-  setSpotlight(event)
-}
-
-function handleIconAnimationEnd(event: ReactAnimationEvent<HTMLElement>) {
-  if (
-    event.animationName === "tr-prod-radar-sweep" ||
-    event.animationName === "tr-prod-shield-pulse"
-  ) {
-    event.currentTarget.classList.remove("is-icon-animating")
-  }
-}
 
 export function Products() {
   return (
     <Section id="produk">
-      <Container className="flex flex-col gap-12">
-        <Reveal>
-          <SectionHeading
-            eyebrow="Produk"
-            title="Empat modul utama TraceOrbit."
-            description="Fokus pada data pasar, korelasi peta, dan jejak keputusan yang bisa diaudit."
-          />
-        </Reveal>
+      <Container className="flex flex-col gap-10">
+        <SectionHeading
+          eyebrow="Produk"
+          title="Empat modul utama TraceOrbit."
+          description="Fokus pada data pasar, korelasi peta, dan jejak keputusan yang bisa diaudit."
+        />
 
-        <Stagger>
-          {products.map((product, index) => {
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {products.map((product) => {
             const Icon = product.icon
             return (
-              <StaggerItem key={product.name}>
-                <article
-                  className="tr-product-row grid gap-4 py-8 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.6fr)] md:gap-8"
-                  onPointerEnter={handlePointerEnter}
-                  onPointerMove={handlePointerMove}
-                  onAnimationEnd={handleIconAnimationEnd}
-                >
-                  <span className="tr-prod-num text-sm text-muted-foreground tabular-nums">
-                    0{index + 1}
-                  </span>
-                  <div className="flex flex-col gap-2">
-                    <span className="tr-prod-icon-box">
-                      <Icon
-                        className={`tr-prod-icon tr-prod-icon--${product.iconKind}`}
-                        strokeWidth={1.5}
-                      />
-                      {product.iconKind === "radar" ? (
-                        <span
-                          className="tr-prod-radar-sweep"
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                    </span>
-                    <h3 className="tr-prod-name text-lg font-medium tracking-tight sm:text-xl">
+              <article
+                key={product.name}
+                className="flex min-h-[14rem] flex-col justify-between bg-card p-6 sm:p-7"
+                style={{
+                  clipPath: "polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%)",
+                }}
+              >
+                <div className="flex flex-col gap-3">
+                  <Icon
+                    className="size-5 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-base font-medium text-foreground">
                       {product.name}
                     </h3>
-                    <p className="tr-prod-tag text-sm text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {product.tag}
-                    </p>
+                    </span>
                   </div>
-                  <p className="tr-prod-desc max-w-2xl text-base leading-relaxed text-muted-foreground">
-                    {product.description}
-                  </p>
-                </article>
-              </StaggerItem>
+                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {product.description}
+                </p>
+              </article>
             )
           })}
-        </Stagger>
+        </div>
       </Container>
     </Section>
   )
