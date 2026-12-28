@@ -79,7 +79,7 @@ const controls = [
   {
     title: "Semua keputusan tercatat",
     description:
-      "Siapa memutuskan apa, kapan, dan berdasarkan bukti mana — semuanya tersimpan.",
+      "Siapa memutuskan apa, kapan, dan berdasarkan bukti mana: semuanya tersimpan.",
   },
 ]
 

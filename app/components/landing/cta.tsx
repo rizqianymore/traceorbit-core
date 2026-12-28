@@ -15,7 +15,6 @@ export function CallToAction() {
           <Card className="grid gap-8 bg-card p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10">
             <div className="flex flex-col gap-4">
               <p className="flex items-center gap-3 text-base text-muted-foreground">
-                <span aria-hidden className="h-px w-6 shrink-0 bg-brand" />
                 Kontak
               </p>
               <h2 className="text-3xl leading-[1.15] font-medium tracking-tight text-balance sm:text-4xl">
@@ -81,7 +80,7 @@ export function CallToAction() {
                 >
                   {sent
                     ? "Pesan diterima di halaman ini. Formulir demo belum terhubung ke server."
-                    : "Formulir demo — pesan belum dikirim ke server."}
+                    : "Formulir demo: pesan belum dikirim ke server."}
                 </p>
               </div>
             </form>

@@ -68,7 +68,7 @@ export function SiteFooter() {
 
         <div className="flex flex-col gap-4 pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} TraceOrbit — Prototipe demo, GDGoC
+            © {new Date().getFullYear()} TraceOrbit. Prototipe demo, GDGoC
             Catalyst 2026.
           </p>
 

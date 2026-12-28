@@ -86,7 +86,7 @@ export function Capabilities() {
 
             <div className="flex flex-col justify-between gap-8 border border-border/60 bg-card p-6 sm:p-8 lg:col-span-8">
               <p className="max-w-3xl text-xl leading-snug font-medium tracking-tight text-balance sm:text-2xl lg:text-3xl">
-                “Saat krisis keamanan, masalah terbesarnya bukan kurang data —
+                “Saat krisis keamanan, masalah terbesarnya bukan kurang data,
                 tapi lambatnya menghubungkan data.”
               </p>
 

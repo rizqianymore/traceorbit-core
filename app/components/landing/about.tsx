@@ -138,7 +138,6 @@ export function About() {
             <Reveal>
               <div className="flex max-w-2xl flex-col gap-3">
                 <p className="flex items-center gap-3 text-base text-muted-foreground">
-                  <span aria-hidden className="h-px w-6 shrink-0 bg-brand" />
                   Untuk siapa
                 </p>
                 <h2 className="text-3xl leading-[1.15] font-medium tracking-tight text-balance sm:text-4xl">

@@ -59,7 +59,6 @@ export function SectionHeading({
     <div className={cn("flex max-w-3xl flex-col gap-4", className)}>
       {eyebrow ? (
         <p className="flex items-center gap-3 text-base text-muted-foreground">
-          <span aria-hidden className="h-px w-6 shrink-0 bg-brand" />
           {eyebrow}
         </p>
       ) : null}
