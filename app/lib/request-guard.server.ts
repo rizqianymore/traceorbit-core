@@ -9,11 +9,29 @@ import { hitRateLimitDb } from "~/lib/rate-limit-db.server"
 import type { ResolvedUser } from "~/lib/supabase.server"
 
 export function isSameOrigin(request: Request) {
-  const expected = new URL(request.url).origin
+  const url = new URL(request.url)
+  const expected = new Set<string>([url.origin])
+  const forwardedProto = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+  const forwardedHost = (
+    request.headers.get("x-forwarded-host") ||
+    request.headers.get("host") ||
+    ""
+  )
+    .split(",")[0]
+    ?.trim()
+  if (forwardedHost) {
+    if (forwardedProto) expected.add(`${forwardedProto}://${forwardedHost}`)
+    expected.add(`https://${forwardedHost}`)
+    expected.add(`${url.protocol}//${forwardedHost}`)
+  }
+
   const origin = request.headers.get("origin")
   if (origin) {
     try {
-      return new URL(origin).origin === expected
+      return expected.has(new URL(origin).origin)
     } catch {
       return false
     }
@@ -21,7 +39,7 @@ export function isSameOrigin(request: Request) {
   const referer = request.headers.get("referer")
   if (!referer) return true
   try {
-    return new URL(referer).origin === expected
+    return expected.has(new URL(referer).origin)
   } catch {
     return false
   }
