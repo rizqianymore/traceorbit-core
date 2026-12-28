@@ -16,19 +16,26 @@ const MARKER_XZ: Array<[number, number]> = [
 ]
 const PATH_STOPS = [
   [0, 0.02],
-  [0.12, 0.06],
-  [0.3, 0.33],
-  [0.45, 0.4],
-  [0.6, 0.66],
-  [0.75, 0.74],
-  [0.82, 1],
+  [0.1, 0.04],
+  [0.23, 0.12],
+  [0.31, 0.36],
+  [0.44, 0.4],
+  [0.53, 0.68],
+  [0.72, 0.72],
+  [0.81, 1],
   [1, 1],
 ]
 const CAMERA_KEYS = [
   { p: 0, pos: [-0.85, 4.8, 3.2], look: [-0.3, 0.04, 0.05] },
-  { p: 0.28, pos: [-0.7, 4.5, 3.1], look: [-0.25, 0.06, 0.04] },
-  { p: 0.52, pos: [0.18, 2.9, 3.1], look: [0.2, 0.1, -0.18] },
-  { p: 0.68, pos: [0.62, 2.15, 2.25], look: [0.5, 0.12, -0.38] },
+  { p: 0.1, pos: [-0.82, 4.75, 3.18], look: [-0.3, 0.05, 0.05] },
+  { p: 0.23, pos: [-0.72, 4.55, 3.1], look: [-0.25, 0.06, 0.04] },
+  { p: 0.31, pos: [-0.6, 4.3, 2.95], look: [-0.2, 0.07, 0.02] },
+  { p: 0.44, pos: [-0.45, 4.0, 2.85], look: [-0.12, 0.09, -0.06] },
+  { p: 0.53, pos: [0.3, 2.75, 2.55], look: [0.36, 0.11, -0.3] },
+  { p: 0.62, pos: [0.55, 2.35, 2.35], look: [0.46, 0.12, -0.36] },
+  { p: 0.72, pos: [0.55, 2.35, 2.35], look: [0.46, 0.12, -0.36] },
+  { p: 0.81, pos: [0.15, 3.1, 2.74], look: [0.25, 0.1, -0.24] },
+  { p: 0.94, pos: [0.15, 3.1, 2.74], look: [0.25, 0.1, -0.24] },
   { p: 1, pos: [-0.7, 4.8, 3.6], look: [-0.2, 0.06, 0.02] },
 ]
 
@@ -128,6 +135,11 @@ function pathProgress(progress: number) {
     }
   }
   return 1
+}
+
+// Fingerprint glow runs only across the decision window, including its fades.
+function printAmount(progress: number) {
+  return smoothstep(0.44, 0.54, progress) * (1 - smoothstep(0.72, 0.82, progress))
 }
 
 function cameraPose(progress: number) {
@@ -279,7 +291,6 @@ function createScene(
   container: HTMLDivElement,
   options: {
     getProgress: () => number
-    getActive: () => number
     onMarkers: (markers: MarkerScreen[]) => void
   }
 ) {
@@ -289,7 +300,7 @@ function createScene(
     antialias: true,
     powerPreference: "high-performance",
   })
-  renderer.setClearColor(0x050505, 0)
+  renderer.setClearColor(0x000000, 0)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.NoToneMapping
 
@@ -338,7 +349,7 @@ function createScene(
       uBase: { value: new THREE.Color("#14171b") },
       uHighlight: { value: new THREE.Color("#718392") },
       uSignal: { value: new THREE.Color("#7dd3fc") },
-      uDeep: { value: new THREE.Color("#050505") },
+      uDeep: { value: new THREE.Color("#000000") },
       uFpCenter: {
         value: new THREE.Vector2(PRINT_CENTER.x, PRINT_CENTER.z),
       },
@@ -576,22 +587,12 @@ function createScene(
     clock += Math.min(rawDt, 0.25)
 
     const progress = clamp01(options.getProgress())
-    const active = options.getActive()
+    const print = printAmount(progress)
     updateCamera(progress, dt)
 
     reveal = THREE.MathUtils.damp(reveal, 1, 3.4, dt)
-    activeAmount = THREE.MathUtils.damp(
-      activeAmount,
-      active === 2 ? 1 : 0,
-      4.5,
-      dt
-    )
-    contourAmount = THREE.MathUtils.damp(
-      contourAmount,
-      active === 2 ? 1 : 0,
-      4.5,
-      dt
-    )
+    activeAmount = THREE.MathUtils.damp(activeAmount, print, 4.5, dt)
+    contourAmount = THREE.MathUtils.damp(contourAmount, print, 4.5, dt)
 
     terrainMaterial.uniforms.uTime.value = clock
     terrainMaterial.uniforms.uReveal.value = reveal
@@ -658,7 +659,6 @@ function createScene(
   document.addEventListener("visibilitychange", handleVisibility)
 
   resize()
-  project()
   startLoop()
 
   return () => {
@@ -689,13 +689,11 @@ function createScene(
 
 export function WorkflowTerrain({
   progressRef,
-  activeRef,
   mode,
   onMarkers,
   onStatus,
 }: {
   progressRef: React.MutableRefObject<number>
-  activeRef: React.MutableRefObject<number>
   mode: StaticMode
   onMarkers: (markers: MarkerScreen[]) => void
   onStatus: (status: TerrainStatus) => void
@@ -733,7 +731,6 @@ export function WorkflowTerrain({
         if (cancelled) return
         dispose = createScene(THREE, canvas, container, {
           getProgress: () => progressRef.current,
-          getActive: () => activeRef.current,
           onMarkers: (markers) => markersRef.current(markers),
         })
         statusRef.current("webgl")
@@ -759,7 +756,7 @@ export function WorkflowTerrain({
       nearObserver.disconnect()
       dispose?.()
     }
-  }, [mode, progressRef, activeRef])
+  }, [mode, progressRef])
 
   return (
     <div ref={containerRef} className="tr-flow-terrain">
@@ -787,14 +784,14 @@ function TerrainFallbackSvg() {
         <radialGradient id="tr-flow-glow" cx="56%" cy="38%" r="34%">
           <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.32" />
           <stop offset="58%" stopColor="#7dd3fc" stopOpacity="0.08" />
-          <stop offset="100%" stopColor="#050505" stopOpacity="0" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="tr-flow-edge" x1="0" x2="1">
-          <stop offset="0%" stopColor="#050505" stopOpacity="1" />
-          <stop offset="24%" stopColor="#050505" stopOpacity="0" />
+          <stop offset="0%" stopColor="#000000" stopOpacity="1" />
+          <stop offset="24%" stopColor="#000000" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect width="900" height="700" fill="#050505" />
+      <rect width="900" height="700" fill="#000000" />
       {Array.from({ length: 22 }).map((_, index) => (
         <path
           key={`a-${index}`}

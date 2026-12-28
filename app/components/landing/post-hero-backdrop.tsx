@@ -12,7 +12,7 @@ type Panel = {
   h: number
   travel: number
   duration: number
-  delay: number
+  phase: number
   z: number
   mobileHidden?: boolean
 }
@@ -25,10 +25,10 @@ const PANELS: Panel[] = [
     y: 5,
     w: 38,
     h: 16,
-    travel: 112,
-    duration: 13,
-    delay: 0,
-    z: 2,
+    travel: 140,
+    duration: 8,
+    phase: 0,
+    z: 3,
   },
   {
     id: "l2",
@@ -37,10 +37,10 @@ const PANELS: Panel[] = [
     y: 10,
     w: 33,
     h: 17,
-    travel: 92,
-    duration: 11,
-    delay: 1.4,
-    z: 3,
+    travel: 105,
+    duration: 12,
+    phase: 0.15,
+    z: 2,
     mobileHidden: true,
   },
   {
@@ -50,9 +50,9 @@ const PANELS: Panel[] = [
     y: 27,
     w: 36,
     h: 15,
-    travel: 100,
-    duration: 14,
-    delay: 0.6,
+    travel: 65,
+    duration: 19,
+    phase: 0.25,
     z: 1,
   },
   {
@@ -62,10 +62,10 @@ const PANELS: Panel[] = [
     y: 30,
     w: 18,
     h: 21,
-    travel: 48,
-    duration: 9,
-    delay: 2.1,
-    z: 2,
+    travel: 165,
+    duration: 10,
+    phase: 0.1,
+    z: 3,
     mobileHidden: true,
   },
   {
@@ -75,10 +75,10 @@ const PANELS: Panel[] = [
     y: 45,
     w: 32,
     h: 19,
-    travel: 84,
-    duration: 12,
-    delay: 3,
-    z: 1,
+    travel: 90,
+    duration: 15,
+    phase: 0.3,
+    z: 2,
   },
 
   {
@@ -88,10 +88,10 @@ const PANELS: Panel[] = [
     y: 36,
     w: 34,
     h: 19,
-    travel: -104,
-    duration: 14,
-    delay: 0.4,
-    z: 2,
+    travel: -155,
+    duration: 9,
+    phase: 0.2,
+    z: 3,
   },
   {
     id: "r2",
@@ -100,10 +100,10 @@ const PANELS: Panel[] = [
     y: 46,
     w: 20,
     h: 22,
-    travel: -52,
-    duration: 10,
-    delay: 1.8,
-    z: 3,
+    travel: -70,
+    duration: 21,
+    phase: 0.1,
+    z: 1,
     mobileHidden: true,
   },
   {
@@ -113,10 +113,10 @@ const PANELS: Panel[] = [
     y: 56,
     w: 37,
     h: 17,
-    travel: -96,
-    duration: 12,
-    delay: 0.9,
-    z: 1,
+    travel: -115,
+    duration: 13,
+    phase: 0.35,
+    z: 2,
   },
   {
     id: "r4",
@@ -125,10 +125,10 @@ const PANELS: Panel[] = [
     y: 74,
     w: 47,
     h: 18,
-    travel: -110,
-    duration: 15,
-    delay: 2.4,
-    z: 1,
+    travel: -135,
+    duration: 7,
+    phase: 0.05,
+    z: 3,
   },
   {
     id: "r5",
@@ -137,10 +137,10 @@ const PANELS: Panel[] = [
     y: 82,
     w: 35,
     h: 16,
-    travel: -88,
-    duration: 11,
-    delay: 3.2,
-    z: 2,
+    travel: -55,
+    duration: 17,
+    phase: 0.25,
+    z: 1,
     mobileHidden: true,
   },
 ]
@@ -163,7 +163,6 @@ export function PostHeroBackdrop() {
     if (!stage) return
 
     let raf = 0
-    let running = false
     let progress = -1
     let revealPx = 280
 
@@ -173,51 +172,41 @@ export function PostHeroBackdrop() {
         Math.max(REVEAL_MIN, window.innerHeight * 0.3)
       )
     }
-    computeRevealPx()
 
     const apply = () => {
+      raf = 0
       const p = clamp01(-stage.getBoundingClientRect().top / revealPx)
       if (p === progress) return
       progress = p
       bg.style.opacity = p.toFixed(3)
     }
 
-    const tick = () => {
-      if (!running) return
-      apply()
-      raf = requestAnimationFrame(tick)
-    }
-
-    const start = () => {
-      if (running || document.hidden) return
-      running = true
-      raf = requestAnimationFrame(tick)
-    }
-
-    const stop = () => {
-      running = false
-      cancelAnimationFrame(raf)
-    }
-
-    const onVisibility = () => {
-      if (document.hidden) stop()
-      else start()
+    const schedule = () => {
+      if (raf) return
+      raf = requestAnimationFrame(apply)
     }
 
     const onResize = () => {
       computeRevealPx()
       progress = -1
-      apply()
+      schedule()
     }
 
+    const onVisibility = () => {
+      bg.classList.toggle("is-paused", document.hidden)
+      if (!document.hidden) schedule()
+    }
+
+    computeRevealPx()
     apply()
+    bg.classList.toggle("is-paused", document.hidden)
+    window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", onResize, { passive: true })
     document.addEventListener("visibilitychange", onVisibility)
 
-    start()
-
     return () => {
-      stop()
+      cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", onResize)
       document.removeEventListener("visibilitychange", onVisibility)
     }
@@ -229,6 +218,7 @@ export function PostHeroBackdrop() {
         {PANELS.map((panel) => (
           <div
             key={panel.id}
+            data-panel={panel.id}
             className={`tr-panel tr-panel-${panel.side} tr-panel-${panelDepth(panel.z)}`}
             data-mobile-hidden={panel.mobileHidden ? "" : undefined}
             style={
@@ -239,7 +229,7 @@ export function PostHeroBackdrop() {
                 "--panel-h": `${panel.h}%`,
                 "--panel-travel": `${panel.travel}px`,
                 "--panel-dur": `${panel.duration}s`,
-                "--panel-delay": `${panel.delay}s`,
+                "--panel-phase": panel.phase,
                 "--panel-z": panel.z,
               } as CSSProperties
             }

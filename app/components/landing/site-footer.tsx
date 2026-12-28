@@ -25,7 +25,7 @@ const footerGroups = [
 
 export function SiteFooter() {
   return (
-    <footer className="overflow-hidden border-t border-border/70 bg-background pt-14 pb-8 sm:pt-20 sm:pb-10">
+    <footer className="overflow-hidden border-t border-border/70 bg-transparent pt-14 pb-8 sm:pt-20 sm:pb-10">
       <Container className="flex max-w-none flex-col gap-12 sm:gap-16">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="flex max-w-md flex-col gap-5 lg:col-span-5">

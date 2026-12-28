@@ -7,6 +7,7 @@ import { DataSources } from "~/components/landing/data-sources"
 import { Faq } from "~/components/landing/faq"
 import { Hero } from "~/components/landing/hero"
 import { Platforms } from "~/components/landing/platforms"
+import { PostHeroBackdrop } from "~/components/landing/post-hero-backdrop"
 import { Products } from "~/components/landing/products"
 import { Sectors } from "~/components/landing/sectors"
 import { SignalMarquee } from "~/components/landing/signal-marquee"
@@ -25,18 +26,23 @@ export function LandingPage() {
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Hero />
-        <DataSources />
-        <About />
-        <Products />
-        <SignalMarquee />
-        <Platforms />
-        <AgentFlow />
-        <AgentArchitecture />
-        <Capabilities />
-        <Sectors />
-        <Faq />
-        <CallToAction />
-        <SiteFooter />
+        <div className="tr-posthero-stage">
+          <PostHeroBackdrop />
+          <div className="tr-posthero-stage-content">
+            <DataSources />
+            <About />
+            <Products />
+            <SignalMarquee />
+            <Platforms />
+            <AgentFlow />
+            <AgentArchitecture />
+            <Capabilities />
+            <Sectors />
+            <Faq />
+            <CallToAction />
+            <SiteFooter />
+          </div>
+        </div>
       </main>
     </div>
   )

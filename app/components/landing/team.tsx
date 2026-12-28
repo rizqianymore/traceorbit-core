@@ -44,7 +44,7 @@ const founders: Founder[] = [
     name: "Arjuna Pratama Wibowo",
     role: "UI/UX, Frontend & CMS",
     tools: ["React", "Tailwind CSS", "Motion"],
-    photos: [{ src: "/founders/3.webp", aspect: 1, position: "50% 25%" }],
+    photos: [{ src: "/founders/3.webp", aspect: 864 / 1296, position: "100% 50%" }],
   },
   {
     name: "Victor Dominicus",
@@ -232,10 +232,15 @@ function FounderCard({
 
   const header = `team-header-${index}`
   const panel = `team-panel-${index}`
+  const isWide = (founder.photos[0]?.aspect ?? 1) > 1
+
+  const indexLabel = `[0${index + 1}]`
 
   return (
     <article
-      className={`tr-team-card ${active ? "is-active" : "is-compact"}`}
+      className={`tr-team-card ${active ? "is-active" : "is-compact"}${
+        isWide ? " is-wide" : ""
+      }`}
       data-team-index={index}
       data-active={active ? "true" : "false"}
     >
@@ -249,7 +254,9 @@ function FounderCard({
         onFocus={isDesktop ? onActivate : undefined}
       >
         <span className="tr-team-tab">
-          <span className="tr-team-tab-label">{founder.role}</span>
+          <span className="tr-team-tab-label">
+            {indexLabel} {founder.role}
+          </span>
         </span>
         <span className="tr-team-name">{founder.name}</span>
       </button>
@@ -262,26 +269,24 @@ function FounderCard({
         aria-hidden={!isDesktop && !active ? true : undefined}
       >
         <div className="tr-team-panel-inner">
-          <div className="tr-team-stage flex items-center justify-center">
-            {founder.photos[0] ? (
-              <div className="aspect-square w-full overflow-hidden rounded-md border-0 shadow-none">
-                <img
-                  src={founder.photos[0].src}
-                  alt={founder.name}
-                  className="block h-full w-full object-cover shadow-none"
-                  style={{
-                    objectPosition: founder.photos[0].position ?? "50% 25%",
-                  }}
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                />
-              </div>
-            ) : (
-              <span className="tr-team-fallback" aria-hidden="true">
-                {initials(founder.name)}
-              </span>
-            )}
+          <div className="tr-team-stage">
+            {photoSlots(founder).map((photo, slot) => (
+              <FounderPhoto
+                key={`${founder.name}-slot-${slot}`}
+                founder={founder}
+                photo={photo}
+                slot={slot}
+                interactive={active}
+                hovered={hoveredSlot === slot}
+                onHover={() => setHoveredSlot(slot)}
+                onLeave={() =>
+                  setHoveredSlot((current) =>
+                    current === slot ? null : current
+                  )
+                }
+                reduceMotion={reduceMotion}
+              />
+            ))}
           </div>
           <ul className="tr-team-tools" aria-label="Tools yang relevan">
             {founder.tools.map((tool) => (
@@ -365,7 +370,15 @@ export function Team() {
           <div
             className="tr-team-list w-full"
             style={{
-              gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+              gridTemplateColumns: founders
+                .map((_, index) =>
+                  current === null
+                    ? "0.25fr"
+                    : index === current
+                      ? "0.46fr"
+                      : "0.18fr"
+                )
+                .join(" "),
             }}
             onPointerMove={handleListPointerMove}
             onPointerLeave={handleListPointerLeave}
