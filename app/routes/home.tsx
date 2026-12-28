@@ -35,8 +35,11 @@ export function meta({}: Route.MetaArgs) {
         "Agent Phantom-9 menyatukan data, menghubungkan transaksi, dan membantu tim ekonomi digital merespons ancaman lebih cepat dengan keputusan manusia.",
     },
     { property: "og:type", content: "website" },
+    { property: "og:url", content: "https://traceorbit-core-production.up.railway.app/" },
+    { property: "og:image", content: "https://traceorbit-core-production.up.railway.app/hero/jakarta-poster-1600.webp" },
     { property: "og:locale", content: "id_ID" },
     { property: "og:site_name", content: "TraceOrbit" },
+    { tagName: "link", rel: "canonical", href: "https://traceorbit-core-production.up.railway.app/" },
     {
       property: "og:image",
       content: "/hero/jakarta-poster-1024.webp",

@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /terms
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /reset-password
+Disallow: /auth/
+
+Sitemap: https://traceorbit-core-production.up.railway.app/sitemap.xml
