@@ -4,15 +4,20 @@ import { Button } from "~/components/ui/button"
 import { Card } from "~/components/landing/card"
 import { Container, Section } from "~/components/landing/container"
 import { Reveal } from "~/components/landing/motion"
+import { PostHeroBackdrop } from "~/components/landing/post-hero-backdrop"
 
 export function CallToAction() {
   const [sent, setSent] = useState(false)
 
   return (
-    <Section id="kontak">
-      <Container>
+    <Section id="kontak" className="relative overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 z-0">
+        <PostHeroBackdrop />
+      </div>
+
+      <Container className="relative z-10">
         <Reveal>
-          <Card className="grid gap-8 bg-card p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10">
+          <Card className="grid gap-8 bg-card/90 p-6 backdrop-blur-sm sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10">
             <div className="flex flex-col gap-4">
               <p className="flex items-center gap-3 text-base text-muted-foreground">
                 Kontak

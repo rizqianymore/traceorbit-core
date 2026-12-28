@@ -16,7 +16,7 @@ const products = [
     name: "TraceOrbit Tracemark",
     tag: "Analisa Market",
     description:
-      "Memantau pergerakan pasar modal, kurs valas (USD/IDR, EUR/IDR, SGD/IDR), aliran modal lintas wilayah, dan eksposur risiko kredit sektor strategis secara real-time untuk pengambilan keputusan cepat.",
+      "Memantau IHSG, kurs valas (USD/IDR, EUR/IDR, SGD/IDR), dan pergerakan komoditas secara real-time.",
     icon: LineChart,
     iconKind: "tracemark",
   },
@@ -24,7 +24,7 @@ const products = [
     name: "GravitonShield OS",
     tag: "Anti-Spyware OS",
     description:
-      "Sistem operasi hardened berbasis isolasi proses, proteksi anti-spyware tingkat kernel, firewall ketat, dan enkripsi disk penuh agar perangkat analis tetap aman dari penyadapan di lapangan.",
+      "Sistem operasi terisolasi dengan proteksi anti-spyware dan enkripsi penuh untuk perangkat analis.",
     icon: Lock,
     iconKind: "lock",
   },
@@ -32,7 +32,7 @@ const products = [
     name: "TraceOrbit Core",
     tag: "Korelasi Data",
     description:
-      "Menyatukan data sensor lapangan, log jaringan, feed berita ekonomi, dan titik geospasial (termasuk zona merah dan jalur logistik) ke dalam satu peta situasi yang utuh dan mudah dibaca.",
+      "Menyatukan data cuaca, kebencanaan, berita ekonomi, dan titik koordinat dalam satu peta live.",
     icon: Radar,
     iconKind: "radar",
   },
@@ -40,7 +40,7 @@ const products = [
     name: "TraceOrbit Sentinel",
     tag: "Respons & Audit",
     description:
-      "Asisten AI operasional yang menganalisis anomali, menyusun rekomendasi taktis dengan referensi lokasi langsung di peta, dan mencatat setiap persetujuan manusia ke dalam jejak audit permanen.",
+      "Asisten AI yang merangkum anomali, memberi rekomendasi di peta, dan mencatat persetujuan ke log audit.",
     icon: ShieldCheck,
     iconKind: "shield",
   },
@@ -90,8 +90,8 @@ export function Products() {
         <Reveal>
           <SectionHeading
             eyebrow="Produk"
-            title="Ekosistem TraceOrbit untuk analisis dan pertahanan."
-            description="Perangkat lunak dan sistem operasi yang dirancang untuk membaca pasar, menghubungkan sinyal, dan melindungi operasi Anda."
+            title="Empat modul utama TraceOrbit."
+            description="Fokus pada data pasar, korelasi peta, dan jejak keputusan yang bisa diaudit."
           />
         </Reveal>
 

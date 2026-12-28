@@ -1,17 +1,12 @@
-﻿/*
- * Landing page editorial theme.
- * Scoped to .tr-landing so dashboard routes keep their own tokens.
- */
-
 .tr-landing {
-  --background: #101010;
+  --background: #000000;
   --foreground: #f4f4ef;
   --card: #171717;
   --card-foreground: #f4f4ef;
   --popover: #171717;
   --popover-foreground: #f4f4ef;
   --primary: #f4f4ef;
-  --primary-foreground: #101010;
+  --primary-foreground: #000000;
   --secondary: #1b1b1a;
   --secondary-foreground: #f4f4ef;
   --muted: #1d1d1c;
@@ -26,7 +21,7 @@
 
   position: relative;
   isolation: isolate;
-  background-color: #101010;
+  background-color: #000000;
   color: #f4f4ef;
   overflow-x: clip;
 }
@@ -36,7 +31,6 @@
   outline-offset: 3px;
 }
 
-/* Hero grain: subtle film noise over charcoal, never intercepts pointer. */
 .tr-grain::before {
   content: "";
   position: absolute;
@@ -49,17 +43,11 @@
   background-size: 160px 160px;
 }
 
-/*
- * Hero composition, back to front:
- * charcoal section -> single world map -> Jakarta photo -> scrim -> content.
- * All backdrop layers stay out of the pointer and accessibility trees.
- */
 .tr-hero-backdrop {
   z-index: 0;
   overflow: hidden;
 }
 
-/* One accurate world map, wider than the hero so both side strips show land. */
 .tr-hero-map {
   position: absolute;
   top: 50%;
@@ -92,7 +80,6 @@
   user-select: none;
 }
 
-/* Jakarta poster sits on top of the map and fades softly into the charcoal. */
 .tr-hero-photo {
   position: absolute;
   top: 0;
@@ -133,7 +120,6 @@
   filter: grayscale(1) contrast(1.05) brightness(0.82);
 }
 
-/* Scrim: keeps copy readable while letting Jakarta streets show through. */
 .tr-hero-scrim {
   position: absolute;
   inset: 0;
@@ -150,16 +136,16 @@
       rgba(16, 16, 16, 0.18) 24%,
       rgba(16, 16, 16, 0.3) 52%,
       rgba(16, 16, 16, 0.78) 80%,
-      #101010 100%
+      #000000 100%
     ),
     linear-gradient(
       to right,
-      #101010 0%,
+      #000000 0%,
       rgba(16, 16, 16, 0.55) 7%,
       rgba(16, 16, 16, 0) 18%,
       rgba(16, 16, 16, 0) 82%,
       rgba(16, 16, 16, 0.55) 93%,
-      #101010 100%
+      #000000 100%
     );
 }
 
@@ -167,7 +153,6 @@
   text-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
 }
 
-/* FAQ accordion keeps visible hairlines inside the landing theme. */
 .tr-landing [data-slot="accordion-item"]:not(:last-child) {
   border-bottom: 1px solid rgba(244, 244, 239, 0.14);
 }
@@ -218,7 +203,6 @@
   }
 }
 
-/* Team: equal compact cards on hover-out; active card widens and fans photos. */
 .tr-team-list {
   --tr-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   display: flex;
@@ -244,7 +228,6 @@
   color: #f4f4ef;
 }
 
-/* Badan card terpisah dari tab: mulai sejajar dasar tab, sudut kanan atas terpotong. */
 .tr-team-card::after {
   content: "";
   position: absolute;
@@ -259,7 +242,6 @@
   transition: background-color 300ms ease;
 }
 
-/* Border arang 1px di dalam badan card. */
 .tr-team-card::before {
   content: "";
   position: absolute;
@@ -329,7 +311,6 @@
   transition: color 300ms ease;
 }
 
-/* Hanya lapisan bentuk yang dipotong; teks tetap di luar clipping. */
 .tr-team-tab::before {
   content: "";
   position: absolute;
@@ -563,13 +544,13 @@
 
 @media (min-width: 1024px) {
   .tr-team-card {
-    /* Dua baris agar dasar tab dan nama sejajar di seluruh deretan. */
+    
     --team-tab-h: calc(1rem + 2 * 1.35 * 0.6875rem);
   }
 
   .tr-team-list {
     display: grid;
-    /* Kolom diisi inline dari state aktif: 0.46fr + 3 x 0.18fr. */
+    
     grid-template-rows: auto;
     align-items: stretch;
     gap: 0.75rem;
@@ -582,7 +563,7 @@
     padding-bottom: 1.25rem;
   }
 
-  /* Semua card selalu menampilkan galeri; area ini dicadangkan sejak awal. */
+  
   .tr-team-panel {
     flex: 1 1 auto;
     min-height: 0;
@@ -635,7 +616,7 @@
     z-index: 6;
   }
 
-  /* Card ringkas: tumpukan foto, satu jelas di depan. */
+  
   .tr-team-card.is-compact .tr-team-slot {
     pointer-events: none;
   }
@@ -664,7 +645,7 @@
     --slot-s: 0.94;
   }
 
-  /* Card aktif: tiga foto berjajar seperti kipas dengan overlap tipis. */
+  
   .tr-team-card.is-active .tr-team-slot {
     width: 35%;
   }
@@ -714,20 +695,19 @@
   }
 }
 
-/* Global post-hero backdrop: one layer of independently moving matte panels. */
 .tr-posthero-stage {
   position: relative;
 }
 
 .tr-posthero-bg {
   --tr-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opaque='false'/%3E%3C/svg%3E");
-  position: sticky;
-  top: 0;
+  position: absolute;
+  inset: 0;
   z-index: 0;
-  height: 100svh;
+  height: 100%;
   overflow: hidden;
-  background: #050505;
-  opacity: 0;
+  background: #000000;
+  opacity: 1;
   pointer-events: none;
   user-select: none;
 }
@@ -784,7 +764,6 @@
   will-change: transform;
 }
 
-/* Sisi kanan dan bawah bertemu di satu sudut membentuk balok dangkal. */
 .tr-panel::before,
 .tr-panel::after {
   content: "";
@@ -827,7 +806,7 @@
 
 .tr-panel-front {
   --panel-light: #242424;
-  --panel-dark: #101010;
+  --panel-dark: #000000;
   --panel-highlight: 0.07;
   --panel-depth: 6px;
   --panel-side-light: #1b1b1b;
@@ -895,7 +874,6 @@
   }
 }
 
-/* Pusat digelapkan agar teks tetap tenang di atas panel dekoratif. */
 .tr-posthero-scrim {
   position: absolute;
   inset: 0;
@@ -926,7 +904,6 @@
     );
 }
 
-/* "Untuk siapa" section globe: scroll reveal + own rotation. */
 .tr-audience {
   position: relative;
   isolation: isolate;
@@ -970,7 +947,6 @@
   object-fit: contain;
 }
 
-/* "Untuk siapa" carousel: five curved photo panels, details below. */
 .tr-aud-carousel {
   display: flex;
   width: 100%;
@@ -1008,7 +984,9 @@
   aspect-ratio: 3 / 4.15;
   margin: 0;
   overflow: hidden;
-  border: 1px solid rgba(244, 244, 239, 0.12);
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%);
   border-radius: 10px;
   background: #111110;
   box-shadow:
@@ -1030,6 +1008,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  clip-path: polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%);
+  -webkit-clip-path: polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%);
   pointer-events: none;
   -webkit-user-drag: none;
 }
@@ -1275,7 +1255,6 @@
   }
 }
 
-/* Products: cursor spotlight per row, with one-shot icon motion on hover. */
 .tr-product-row {
   position: relative;
   overflow: hidden;
@@ -1447,7 +1426,6 @@
   }
 }
 
-/* Agent architecture: 3D stack left, accordion right. */
 .tr-agents-section {
   padding-block: 3.5rem;
 }
@@ -1771,7 +1749,6 @@
   }
 }
 
-/* Cara kerja: scroll-driven terrain journey with projected markers. */
 .tr-flow-section {
   padding-block: 3.5rem 4rem;
 }

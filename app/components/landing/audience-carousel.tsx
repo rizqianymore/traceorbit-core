@@ -14,7 +14,7 @@ export type AudienceItem = {
   imagePosition?: string
 }
 
-const PANEL_STEP = 0.94
+const PANEL_STEP = 1.03
 const MAX_VISIBLE = 2.5
 
 function wrapIndex(value: number, length: number) {
@@ -31,29 +31,13 @@ function pad(value: number) {
 }
 
 function panelTransform(relative: number) {
-  const abs = Math.min(Math.abs(relative), 2)
-  let y: number
-  let z: number
-  let scale: number
-
-  if (abs <= 1) {
-    y = 16 - 10 * abs
-    z = 16 * abs
-    scale = 0.9 + 0.04 * abs
-  } else {
-    const t = abs - 1
-    y = 6 - 10 * t
-    z = 16 + 14 * t
-    scale = 0.94 + 0.03 * t
-  }
-
   const opacity =
     Math.abs(relative) <= 2
       ? 1
       : Math.max(0, 1 - (Math.abs(relative) - 2) / (MAX_VISIBLE - 2))
 
   return {
-    transform: `translate(-50%, -50%) translateX(${relative * PANEL_STEP * 100}%) translateY(${y}px) translateZ(${z}px) rotateY(${relative * -12}deg) scale(${scale})`,
+    transform: `translate(-50%, -50%) translateX(${relative * PANEL_STEP * 100}%)`,
     opacity,
     zIndex: Math.round(30 - Math.abs(relative) * 10),
   }
@@ -181,7 +165,10 @@ export function AudienceCarousel({ items }: { items: AudienceItem[] }) {
               <img
                 src={item.image}
                 alt={item.imageAlt}
-                style={{ objectPosition: item.imagePosition ?? "50% 50%" }}
+                style={{
+                  objectPosition: item.imagePosition ?? "50% 50%",
+                  clipPath: "polygon(0 0, 86% 0, 100% 14%, 100% 100%, 0 100%)",
+                }}
                 loading="eager"
                 decoding="async"
                 draggable={false}
