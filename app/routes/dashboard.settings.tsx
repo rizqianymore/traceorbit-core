@@ -82,9 +82,11 @@ function SettingRow({
   value: React.ReactNode
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-3 text-sm">
+    <div className="flex flex-col gap-0.5 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="max-w-[60%] truncate text-right font-medium">{value}</dd>
+      <dd className="break-all font-medium sm:max-w-[60%] sm:truncate sm:text-right">
+        {value}
+      </dd>
     </div>
   )
 }

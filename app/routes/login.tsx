@@ -26,6 +26,11 @@ import {
   readFormData,
   rejectCrossOrigin,
 } from "~/lib/request-guard.server"
+import { Turnstile } from "~/components/turnstile"
+import {
+  getTurnstileSiteKey,
+  verifyTurnstileToken,
+} from "~/lib/turnstile.server"
 import {
   createSupabaseServer,
   isSupabaseConfigured,
@@ -95,6 +100,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     {
       configured,
       initialError: loaderMessage(url.searchParams.get("error")),
+      turnstileSiteKey: getTurnstileSiteKey(),
     },
     { headers }
   )
@@ -146,6 +152,18 @@ export async function action({ request }: Route.ActionArgs) {
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return data(
       { error: "Format email tidak valid.", notice: null },
+      { status: 400 }
+    )
+  }
+
+  const turnstileToken = String(form.get("cf-turnstile-response") ?? "")
+  const turnstileCheck = await verifyTurnstileToken(turnstileToken)
+  if (!turnstileCheck.ok) {
+    return data(
+      {
+        error: turnstileCheck.error ?? "Verifikasi CAPTCHA gagal.",
+        notice: null,
+      },
       { status: 400 }
     )
   }
@@ -255,7 +273,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Login({ loaderData }: Route.ComponentProps) {
-  const { configured, initialError } = loaderData
+  const { configured, initialError, turnstileSiteKey } = loaderData
   const result = useActionData<typeof action>()
   const navigation = useNavigation()
   const [mode, setMode] = useState<Mode>("masuk")
@@ -374,6 +392,8 @@ export default function Login({ loaderData }: Route.ComponentProps) {
                 {result.notice}
               </p>
             ) : null}
+
+            {turnstileSiteKey ? <Turnstile siteKey={turnstileSiteKey} /> : null}
 
             <Button type="submit" className="mt-1 w-full" disabled={busy}>
               {busy

@@ -296,7 +296,7 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
           </div>
         ) : null}
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Metric
             label="Anggota"
             value={String(rows.length)}

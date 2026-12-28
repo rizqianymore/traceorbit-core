@@ -71,7 +71,7 @@ export function DataTable<TData extends RowData>({
 
   return (
     <div>
-      <div className="flex items-center py-4">
+      <div className="flex flex-wrap items-center gap-2 py-4">
         {activeFilterColumn ? (
           <Input
             placeholder={filterPlaceholder}
@@ -79,7 +79,7 @@ export function DataTable<TData extends RowData>({
             onChange={(event) =>
               activeFilterColumn.setFilterValue(event.target.value)
             }
-            className="max-w-sm"
+            className="w-full sm:max-w-sm"
           />
         ) : null}
         <DropdownMenu>
@@ -107,7 +107,7 @@ export function DataTable<TData extends RowData>({
         </DropdownMenu>
       </div>
 
-      <div className="overflow-hidden rounded-md border">
+      <div className="overflow-x-auto rounded-md border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
