@@ -1,6 +1,9 @@
 import type { Route } from "./+types/api.ekonomi"
 import { getEconomySnapshot } from "~/lib/economy-data.server"
-import { checkRateLimit, rateLimitResponse } from "~/lib/request-guard.server"
+import {
+  checkRateLimitAsync,
+  rateLimitResponse,
+} from "~/lib/request-guard.server"
 import {
   requireApiUser,
   resolveUser,
@@ -12,9 +15,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const unauthorized = requireApiUser(resolved)
   if (unauthorized) return unauthorized
 
-  const limit = checkRateLimit(
+  const limit = await checkRateLimitAsync(
+    resolved,
     request,
-    resolved.user?.id ?? null,
     "ekonomi",
     60,
     60_000

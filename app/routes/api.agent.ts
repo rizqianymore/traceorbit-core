@@ -1,5 +1,7 @@
 import type { Route } from "./+types/api.agent"
+import { readOnlyDenial } from "~/lib/roles.server"
 import { formatAgentReply } from "~/lib/agent-reply"
+import { agentRequestSchema, issueMessage } from "~/lib/api-schemas"
 import { sanitizeMapFocus } from "~/lib/map-focus"
 import { appendAudit } from "~/lib/audit-store.server"
 import { loadServerEnv } from "~/lib/env.server"
@@ -14,7 +16,7 @@ import {
   searchNews,
 } from "~/lib/news-search.server"
 import {
-  checkRateLimit,
+  checkRateLimitAsync,
   rateLimitResponse,
   readJsonBody,
   rejectCrossOrigin,
@@ -284,9 +286,12 @@ export async function action({ request }: Route.ActionArgs) {
   const crossOrigin = rejectCrossOrigin(request)
   if (crossOrigin) return withAuthHeaders(crossOrigin, resolved.headers)
 
-  const rate = checkRateLimit(
+  const roleDenied = await readOnlyDenial(resolved)
+  if (roleDenied) return roleDenied
+
+  const rate = await checkRateLimitAsync(
+    resolved,
     request,
-    resolved.user?.id ?? null,
     "agent",
     AGENT_RATE_LIMIT,
     AGENT_RATE_WINDOW_MS
@@ -295,37 +300,42 @@ export async function action({ request }: Route.ActionArgs) {
     return withAuthHeaders(rateLimitResponse(rate), resolved.headers)
   }
 
+  const dailyLimit = Math.max(
+    1,
+    Number.parseInt(process.env.AGENT_DAILY_LIMIT ?? "200", 10) || 200
+  )
+  const daily = await checkRateLimitAsync(
+    resolved,
+    request,
+    "agent-daily",
+    dailyLimit,
+    24 * 60 * 60_000
+  )
+  if (!daily.allowed) {
+    return withAuthHeaders(rateLimitResponse(daily), resolved.headers)
+  }
+
   const parsedBody = await readJsonBody<AgentRequestBody>(request, 16_384)
   if (parsedBody.error) {
     return withAuthHeaders(parsedBody.error, resolved.headers)
   }
   const body = parsedBody.data
 
-  const message = typeof body.message === "string" ? body.message.trim() : ""
-  if (!message) {
+  const parsedMessage = agentRequestSchema.safeParse(body)
+  if (!parsedMessage.success) {
     return withAuthHeaders(
       Response.json(
-        { error: "Pesan tidak boleh kosong" },
+        { error: issueMessage(parsedMessage.error) },
         { status: 400, headers: { "Cache-Control": "no-store" } }
       ),
       resolved.headers
     )
   }
-  if (message.length > 2000) {
-    return withAuthHeaders(
-      Response.json(
-        { error: "Pesan terlalu panjang" },
-        { status: 400, headers: { "Cache-Control": "no-store" } }
-      ),
-      resolved.headers
-    )
-  }
+  const message = parsedMessage.data.message
 
   const store = storeContext(resolved)
-  const activeFilter =
-    typeof body.context?.filter === "string" && body.context.filter.trim()
-      ? body.context.filter.trim().slice(0, 80)
-      : "semua"
+  const filterValue = parsedMessage.data.context?.filter?.trim()
+  const activeFilter = filterValue ? filterValue.slice(0, 80) : "semua"
 
   const apiKey = process.env.AI_API_KEY
   const apiUrl = process.env.AI_API_URL ?? "https://api.aivokey.dev/v1"

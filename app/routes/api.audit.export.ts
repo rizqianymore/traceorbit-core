@@ -1,7 +1,11 @@
 import type { Route } from "./+types/api.audit.export"
 
 import { localStore, readAudit } from "~/lib/audit-store.server"
-import { createSupabaseServer, resolveUser } from "~/lib/supabase.server"
+import {
+  checkRateLimitAsync,
+  rateLimitResponse,
+} from "~/lib/request-guard.server"
+import { resolveUser, withAuthHeaders } from "~/lib/supabase.server"
 
 function csvEscape(value: string) {
   const safe = value.replace(/"/g, '""')
@@ -9,17 +13,28 @@ function csvEscape(value: string) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user, headers, configured } = await resolveUser(request)
+  const resolved = await resolveUser(request)
+  const { user, headers, configured } = resolved
   if (configured && !user) {
     return Response.json({ error: "Unauthorized" }, { status: 401, headers })
   }
 
+  const rate = await checkRateLimitAsync(
+    resolved,
+    request,
+    "audit-export",
+    30,
+    60_000
+  )
+  if (!rate.allowed) {
+    return withAuthHeaders(rateLimitResponse(rate), headers)
+  }
+
   const url = new URL(request.url)
   const format = url.searchParams.get("format") === "csv" ? "csv" : "json"
-  const server = configured ? createSupabaseServer(request) : null
   const store =
-    server && user
-      ? { supabase: server.supabase, userId: user.id }
+    resolved.supabase && user
+      ? { supabase: resolved.supabase, userId: user.id }
       : localStore
   const rows = await readAudit(200, store)
 
@@ -36,22 +51,26 @@ export async function loader({ request }: Route.LoaderArgs) {
       ].join(",")
     )
     const csv = [header, ...body].join("\n")
-    return new Response(csv, {
-      headers: {
-        ...Object.fromEntries(headers.entries()),
-        "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="traceorbit-audit.csv"',
-        "Cache-Control": "no-store",
-      },
-    })
+    return withAuthHeaders(
+      new Response(csv, {
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="traceorbit-audit.csv"',
+          "Cache-Control": "no-store",
+        },
+      }),
+      headers
+    )
   }
 
-  return new Response(JSON.stringify(rows, null, 2), {
-    headers: {
-      ...Object.fromEntries(headers.entries()),
-      "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="traceorbit-audit.json"',
-      "Cache-Control": "no-store",
-    },
-  })
+  return withAuthHeaders(
+    new Response(JSON.stringify(rows, null, 2), {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="traceorbit-audit.json"',
+        "Cache-Control": "no-store",
+      },
+    }),
+    headers
+  )
 }

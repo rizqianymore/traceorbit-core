@@ -1,8 +1,12 @@
+import { createHash } from "node:crypto"
+
 import {
   clientAddress,
   rateLimit,
   type RateLimitResult,
 } from "~/lib/rate-limit.server"
+import { hitRateLimitDb } from "~/lib/rate-limit-db.server"
+import type { ResolvedUser } from "~/lib/supabase.server"
 
 export function isSameOrigin(request: Request) {
   const expected = new URL(request.url).origin
@@ -110,6 +114,20 @@ export async function readJsonBody<T>(
   const text = new TextDecoder().decode(result.bytes)
   if (!text.trim()) return { data: {} as T, error: null }
 
+  const contentType = (request.headers.get("content-type") ?? "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase()
+  if (
+    contentType !== "application/json" &&
+    !/^application\/[a-z0-9.+-]+\+json$/.test(contentType)
+  ) {
+    return {
+      data: null,
+      error: bodyError("Gunakan Content-Type application/json.", 415),
+    }
+  }
+
   try {
     return { data: JSON.parse(text) as T, error: null }
   } catch {
@@ -146,6 +164,43 @@ export async function readFormData(
   }
 }
 
+export function rateLimitKey(
+  request: Request,
+  userId: string | null,
+  scope: string
+) {
+  return userId
+    ? `${scope}:user:${userId}`
+    : `${scope}:ip:${clientAddress(request)}`
+}
+
+export function hasKnownClientAddress(request: Request) {
+  return clientAddress(request) !== "unknown"
+}
+
+// Identifier (email) tidak disimpan mentah di bucket maupun tabel database.
+export function accountRateLimitKey(scope: string, identifier: string) {
+  const digest = createHash("sha256")
+    .update(identifier.trim().toLowerCase())
+    .digest("hex")
+    .slice(0, 24)
+  return `${scope}:account:${digest}`
+}
+
+/**
+ * Batas per akun untuk jalur tanpa sesi (login/reset). Tetap efektif walau
+ * semua klien berbagi satu alamat IP ("unknown" di belakang proxy tanpa
+ * TRUST_PROXY), dan tidak mengunci akun lain.
+ */
+export function checkAccountRateLimit(
+  scope: string,
+  identifier: string,
+  limit: number,
+  windowMs: number
+): RateLimitResult {
+  return rateLimit(accountRateLimitKey(scope, identifier), limit, windowMs)
+}
+
 export function checkRateLimit(
   request: Request,
   userId: string | null,
@@ -153,9 +208,31 @@ export function checkRateLimit(
   limit: number,
   windowMs: number
 ): RateLimitResult {
-  const key = userId
-    ? `${scope}:user:${userId}`
-    : `${scope}:ip:${clientAddress(request)}`
+  return rateLimit(rateLimitKey(request, userId, scope), limit, windowMs)
+}
+
+/**
+ * Rate limit yang konsisten antar replika: memakai Postgres bila sesi
+ * Supabase tersedia, dan otomatis jatuh ke in-memory bila RPC gagal
+ * (mis. migrasi belum dijalankan atau database sedang down).
+ */
+export async function checkRateLimitAsync(
+  resolved: ResolvedUser,
+  request: Request,
+  scope: string,
+  limit: number,
+  windowMs: number
+): Promise<RateLimitResult> {
+  const key = rateLimitKey(request, resolved.user?.id ?? null, scope)
+  if (resolved.supabase) {
+    const distributed = await hitRateLimitDb(
+      resolved.supabase,
+      key,
+      limit,
+      windowMs
+    )
+    if (distributed) return distributed
+  }
   return rateLimit(key, limit, windowMs)
 }
 

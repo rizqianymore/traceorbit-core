@@ -4,7 +4,10 @@ import {
   economyNewsTopicLabel,
   type EconomyNewsTopic,
 } from "~/lib/economy-types"
-import { checkRateLimit, rateLimitResponse } from "~/lib/request-guard.server"
+import {
+  checkRateLimitAsync,
+  rateLimitResponse,
+} from "~/lib/request-guard.server"
 import {
   requireApiUser,
   resolveUser,
@@ -16,9 +19,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const unauthorized = requireApiUser(resolved)
   if (unauthorized) return unauthorized
 
-  const rate = checkRateLimit(
+  const rate = await checkRateLimitAsync(
+    resolved,
     request,
-    resolved.user?.id ?? null,
     "berita-ekonomi",
     60,
     60_000

@@ -86,7 +86,7 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="h-full overflow-y-auto bg-[#121212]">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8 sm:px-8 sm:py-10">
+      <div className="mx-auto flex w-full max-w-none flex-col gap-6 px-4 py-8 sm:px-8 sm:py-10">
         <header className="flex flex-col gap-2">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Settings className="size-4" />

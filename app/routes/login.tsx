@@ -20,7 +20,9 @@ import {
   InputGroupInput,
 } from "~/components/ui/input-group"
 import {
+  checkAccountRateLimit,
   checkRateLimit,
+  hasKnownClientAddress,
   readFormData,
   rejectCrossOrigin,
 } from "~/lib/request-guard.server"
@@ -107,17 +109,6 @@ export async function action({ request }: Route.ActionArgs) {
     )
   }
 
-  const rate = checkRateLimit(request, null, "login", 15, 60_000)
-  if (!rate.allowed) {
-    return data(
-      {
-        error: `Terlalu banyak percobaan. Coba lagi dalam ${rate.retryAfterSeconds} detik.`,
-        notice: null,
-      },
-      { status: 429 }
-    )
-  }
-
   const parsed = await readFormData(request, 16_384)
   if (parsed.error) {
     const message =
@@ -157,6 +148,38 @@ export async function action({ request }: Route.ActionArgs) {
       { error: "Format email tidak valid.", notice: null },
       { status: 400 }
     )
+  }
+
+  // Batas per akun selalu aktif. Batas per IP hanya dipakai bila alamat klien
+  // benar-benar diketahui (TRUST_PROXY), supaya bucket IP "unknown" tidak
+  // mengunci semua pengguna sekaligus.
+  const accountRate = checkAccountRateLimit(
+    "login-account",
+    email,
+    8,
+    5 * 60_000
+  )
+  if (!accountRate.allowed) {
+    return data(
+      {
+        error: `Terlalu banyak percobaan untuk akun ini. Coba lagi dalam ${accountRate.retryAfterSeconds} detik.`,
+        notice: null,
+      },
+      { status: 429 }
+    )
+  }
+
+  if (hasKnownClientAddress(request)) {
+    const ipRate = checkRateLimit(request, null, "login", 15, 60_000)
+    if (!ipRate.allowed) {
+      return data(
+        {
+          error: `Terlalu banyak percobaan. Coba lagi dalam ${ipRate.retryAfterSeconds} detik.`,
+          notice: null,
+        },
+        { status: 429 }
+      )
+    }
   }
 
   const client = createSupabaseServer(request)
@@ -208,7 +231,8 @@ export async function action({ request }: Route.ActionArgs) {
   if (mode === "daftar") {
     return data(
       {
-        error: "Pendaftaran akun baru dinonaktifkan. Hubungi admin untuk akses.",
+        error:
+          "Pendaftaran akun baru dinonaktifkan. Hubungi admin untuk akses.",
         notice: null,
       },
       { status: 403, headers: client.headers }

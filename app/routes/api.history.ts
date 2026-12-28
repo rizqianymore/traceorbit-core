@@ -1,21 +1,27 @@
 import type { Route } from "./+types/api.history"
 
+import { readOnlyDenial } from "~/lib/roles.server"
+
 import {
   isMissingTableError,
   requireApiUser,
   resolveUser,
   withAuthHeaders,
 } from "~/lib/supabase.server"
-import { checkRateLimit, rateLimitResponse } from "~/lib/request-guard.server"
+import {
+  checkRateLimitAsync,
+  rateLimitResponse,
+  rejectCrossOrigin,
+} from "~/lib/request-guard.server"
 
 export async function loader({ request }: Route.LoaderArgs) {
   const resolved = await resolveUser(request)
   const unauthorized = requireApiUser(resolved)
   if (unauthorized) return unauthorized
 
-  const limit = checkRateLimit(
+  const limit = await checkRateLimitAsync(
+    resolved,
     request,
-    resolved.user?.id ?? null,
     "history",
     60,
     60_000
@@ -89,6 +95,23 @@ export async function action({ request }: Route.ActionArgs) {
   const resolved = await resolveUser(request)
   const unauthorized = requireApiUser(resolved)
   if (unauthorized) return unauthorized
+
+  const crossOrigin = rejectCrossOrigin(request)
+  if (crossOrigin) return withAuthHeaders(crossOrigin, resolved.headers)
+
+  const roleDenied = await readOnlyDenial(resolved)
+  if (roleDenied) return roleDenied
+
+  const rate = await checkRateLimitAsync(
+    resolved,
+    request,
+    "history-write",
+    30,
+    60_000
+  )
+  if (!rate.allowed) {
+    return withAuthHeaders(rateLimitResponse(rate), resolved.headers)
+  }
 
   if (!resolved.configured) {
     return withAuthHeaders(

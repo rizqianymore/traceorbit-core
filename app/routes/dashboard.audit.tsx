@@ -3,6 +3,7 @@ import type { Route } from "./+types/dashboard.audit"
 import { data, redirect } from "react-router"
 import { Bot, FileCheck2, History, UserCheck } from "lucide-react"
 
+import { Button } from "~/components/ui/button"
 import { readAudit } from "~/lib/audit-store.server"
 import { formatWib } from "~/lib/live-types"
 import {
@@ -47,7 +48,7 @@ export default function AuditPage({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="h-full overflow-y-auto bg-[#121212]">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8 sm:px-8 sm:py-10">
+      <div className="mx-auto flex w-full max-w-none flex-col gap-6 px-4 py-8 sm:px-8 sm:py-10">
         <header className="flex flex-col gap-2">
           <div className="flex items-center gap-2 text-muted-foreground">
             <FileCheck2 className="size-4" />
@@ -61,6 +62,26 @@ export default function AuditPage({ loaderData }: Route.ComponentProps) {
             analis menandai snapshot live sudah ditinjau. Tidak ada entri
             contoh. Data yang lebih dari 24 jam dibersihkan otomatis.
           </p>
+          {entries.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<a href="/api/audit/export?format=csv" />}
+              >
+                Export CSV
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<a href="/api/audit/export?format=json" />}
+              >
+                Export JSON
+              </Button>
+            </div>
+          ) : null}
         </header>
 
         {entries.length === 0 ? (

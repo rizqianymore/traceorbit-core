@@ -14,7 +14,7 @@ export function isExpiredAt(
   retentionMs = RETENTION_MS
 ) {
   const at = Date.parse(iso)
-  if (!Number.isFinite(at)) return false
+  if (!Number.isFinite(at)) return true
   return now - at > retentionMs
 }
 
@@ -25,7 +25,7 @@ export function pruneExpiredEntries<T extends { at: string }>(
   const cutoff = now - RETENTION_MS
   return entries.filter((entry) => {
     const at = Date.parse(entry.at)
-    if (!Number.isFinite(at)) return true
+    if (!Number.isFinite(at)) return false
     return at >= cutoff
   })
 }

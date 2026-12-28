@@ -18,7 +18,7 @@ const steps = [
     title: "Investigasi",
     agent: "Trace AI",
     description:
-      "Membaca bukti terbaru lengkap dengan waktu WIB, menghubungkan dampak ekonomi dalam connection map, dan menggambar overlay taktis di peta.",
+      "Membaca bukti terbaru lengkap dengan waktu WIB, menghubungkan dampak ekonomi dalam connection map, dan menggambar overlay taknpm tis di peta.",
     icon: BrainCircuit,
   },
   {

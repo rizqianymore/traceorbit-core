@@ -6,6 +6,7 @@ import { distance } from "@turf/turf"
 import { MapClusterLayer } from "~/components/ui/map"
 import { Button } from "~/components/ui/button"
 import { useIsMobile } from "~/hooks/use-mobile"
+import { useLiveStream } from "~/hooks/use-live-stream"
 import type { MapRef } from "~/components/ui/map"
 import type { AgentMapFocus } from "~/lib/map-focus"
 import { AgentConsole } from "~/components/dashboard/agent-console"
@@ -77,6 +78,15 @@ export function ThreatNetwork({
   const [autoRefresh, setAutoRefresh] = useState(true)
   const [intervalSeconds] = useState(60)
 
+  const handleStreamSnapshot = useCallback((next: LiveSnapshot) => {
+    setSnapshot(next)
+  }, [])
+  const { connected: streamConnected } = useLiveStream<LiveSnapshot>({
+    kind: "live",
+    enabled: autoRefresh,
+    onSnapshot: handleStreamSnapshot,
+  })
+
   useEffect(() => {
     setSnapshot(initialSnapshot)
   }, [initialSnapshot])
@@ -108,13 +118,13 @@ export function ThreatNetwork({
   )
 
   useEffect(() => {
-    if (!autoRefresh) return
+    if (!autoRefresh || streamConnected) return
     const timer = window.setInterval(() => {
       if (document.visibilityState !== "visible") return
       if (revalidator.state === "idle") revalidator.revalidate()
     }, intervalSeconds * 1000)
     return () => window.clearInterval(timer)
-  }, [autoRefresh, intervalSeconds, revalidator])
+  }, [autoRefresh, intervalSeconds, revalidator, streamConnected])
 
   const refreshing = revalidator.state !== "idle"
 

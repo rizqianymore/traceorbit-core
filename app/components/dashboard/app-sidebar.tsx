@@ -8,7 +8,10 @@ import {
   LayoutDashboard,
   LogOut,
   Settings,
+  ShieldCheck,
 } from "lucide-react"
+
+import type { MemberRole } from "~/lib/roles.server"
 
 import { Avatar, AvatarFallback } from "~/components/ui/avatar"
 import {
@@ -32,42 +35,70 @@ import {
   SidebarMenuItem,
 } from "~/components/ui/sidebar"
 
-const groups = [
-  {
-    label: "Platform",
-    items: [
-      {
-        id: "peta",
-        label: "Peta jaringan",
-        href: "/dashboard",
-        icon: LayoutDashboard,
-      },
-      {
-        id: "audit",
-        label: "Jejak audit",
-        href: "/dashboard/audit",
-        icon: FileCheck2,
-      },
-      {
-        id: "eval",
-        label: "Evaluasi AI",
-        href: "/dashboard/eval",
-        icon: ClipboardCheck,
-      },
-    ],
-  },
-  {
-    label: "Akun",
-    items: [
-      {
-        id: "pengaturan",
-        label: "Pengaturan",
-        href: "/dashboard/pengaturan",
-        icon: Settings,
-      },
-    ],
-  },
-]
+type NavItem = {
+  id: string
+  label: string
+  href: string
+  icon: typeof LayoutDashboard
+}
+
+type NavGroup = { label: string; items: NavItem[] }
+
+const platformGroup: NavGroup = {
+  label: "Platform",
+  items: [
+    {
+      id: "peta",
+      label: "Peta jaringan",
+      href: "/dashboard",
+      icon: LayoutDashboard,
+    },
+    {
+      id: "audit",
+      label: "Jejak audit",
+      href: "/dashboard/audit",
+      icon: FileCheck2,
+    },
+    {
+      id: "eval",
+      label: "Evaluasi AI",
+      href: "/dashboard/eval",
+      icon: ClipboardCheck,
+    },
+  ],
+}
+
+const accountGroup: NavGroup = {
+  label: "Akun",
+  items: [
+    {
+      id: "pengaturan",
+      label: "Pengaturan",
+      href: "/dashboard/pengaturan",
+      icon: Settings,
+    },
+  ],
+}
+
+const adminGroup: NavGroup = {
+  label: "Kontrol",
+  items: [
+    {
+      id: "admin",
+      label: "Admin panel",
+      href: "/dashboard/admin",
+      icon: ShieldCheck,
+    },
+  ],
+}
+
+function buildGroups(role: MemberRole) {
+  return [
+    platformGroup,
+    ...(role === "admin" ? [adminGroup] : []),
+    accountGroup,
+  ]
+}
 
 export type SidebarUser = {
   email: string
@@ -82,16 +113,25 @@ function initials(name: string, email: string) {
   return (parts[0][0] + parts[1][0]).toUpperCase()
 }
 
-export function AppSidebar({ user }: { user: SidebarUser }) {
+export function AppSidebar({
+  user,
+  role,
+}: {
+  user: SidebarUser
+  role: MemberRole
+}) {
   const { pathname } = useLocation()
   const submit = useSubmit()
+  const groups = buildGroups(role)
   const active = pathname.endsWith("/audit")
     ? "audit"
     : pathname.endsWith("/eval")
       ? "eval"
-      : pathname.endsWith("/pengaturan")
-        ? "pengaturan"
-        : "peta"
+      : pathname.endsWith("/admin")
+        ? "admin"
+        : pathname.endsWith("/pengaturan")
+          ? "pengaturan"
+          : "peta"
 
   const email = user?.email ?? "Belum masuk"
   const name = user?.fullName || email.split("@")[0] || "Tamu"
@@ -115,12 +155,11 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
       </SidebarHeader>
 
       <SidebarContent>
-        {groups.map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {group.items.map((item) => {
+        <SidebarGroup className="p-2">
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1.5">
+              {groups.flatMap((group) =>
+                group.items.map((item) => {
                   const Icon = item.icon
 
                   return (
@@ -135,11 +174,11 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+                })
+              )}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter>

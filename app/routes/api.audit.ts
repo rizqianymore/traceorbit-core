@@ -1,7 +1,9 @@
 import type { Route } from "./+types/api.audit"
+import { readOnlyDenial } from "~/lib/roles.server"
 import { appendAudit, readAudit } from "~/lib/audit-store.server"
+import { auditRequestSchema, issueMessage } from "~/lib/api-schemas"
 import {
-  checkRateLimit,
+  checkRateLimitAsync,
   rateLimitResponse,
   readJsonBody,
   rejectCrossOrigin,
@@ -19,9 +21,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const unauthorized = requireApiUser(resolved)
   if (unauthorized) return unauthorized
 
-  const rate = checkRateLimit(
+  const rate = await checkRateLimitAsync(
+    resolved,
     request,
-    resolved.user?.id ?? null,
     "audit-read",
     120,
     60_000
@@ -61,9 +63,12 @@ export async function action({ request }: Route.ActionArgs) {
   const crossOrigin = rejectCrossOrigin(request)
   if (crossOrigin) return withAuthHeaders(crossOrigin, resolved.headers)
 
-  const rate = checkRateLimit(
+  const roleDenied = await readOnlyDenial(resolved)
+  if (roleDenied) return roleDenied
+
+  const rate = await checkRateLimitAsync(
+    resolved,
     request,
-    resolved.user?.id ?? null,
     "audit-write",
     30,
     60_000
@@ -72,39 +77,24 @@ export async function action({ request }: Route.ActionArgs) {
     return withAuthHeaders(rateLimitResponse(rate), resolved.headers)
   }
 
-  const parsed = await readJsonBody<{
-    actor?: unknown
-    kind?: unknown
-    action?: unknown
-    detail?: unknown
-  }>(request, 16_384)
+  const parsed = await readJsonBody<unknown>(request, 16_384)
   if (parsed.error) {
     return withAuthHeaders(parsed.error, resolved.headers)
   }
-  const body = parsed.data
 
-  const actionText = typeof body.action === "string" ? body.action.trim() : ""
-  if (!actionText) {
+  const validated = auditRequestSchema.safeParse(parsed.data)
+  if (!validated.success) {
     return withAuthHeaders(
       Response.json(
-        { error: "Aksi wajib diisi" },
-        { status: 400, headers: { "Cache-Control": "no-store" } }
-      ),
-      resolved.headers
-    )
-  }
-  if (actionText.length > 160) {
-    return withAuthHeaders(
-      Response.json(
-        { error: "Aksi maksimal 160 karakter" },
+        { error: issueMessage(validated.error) },
         { status: 400, headers: { "Cache-Control": "no-store" } }
       ),
       resolved.headers
     )
   }
 
-  const detail =
-    typeof body.detail === "string" ? body.detail.trim().slice(0, 1200) : ""
+  const { action: actionText } = validated.data
+  const detail = validated.data.detail.trim().slice(0, 1200)
 
   const entry = await appendAudit(
     {

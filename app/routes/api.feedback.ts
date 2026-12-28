@@ -1,13 +1,14 @@
 import type { Route } from "./+types/api.feedback"
+import { readOnlyDenial } from "~/lib/roles.server"
 import { appendAudit } from "~/lib/audit-store.server"
+import { feedbackRequestSchema, issueMessage } from "~/lib/api-schemas"
 import {
   appendFeedback,
   readFeedback,
   summarizeFeedback,
-  type FeedbackVerdict,
 } from "~/lib/feedback-store.server"
 import {
-  checkRateLimit,
+  checkRateLimitAsync,
   rateLimitResponse,
   readJsonBody,
   rejectCrossOrigin,
@@ -25,9 +26,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const unauthorized = requireApiUser(resolved)
   if (unauthorized) return unauthorized
 
-  const rate = checkRateLimit(
+  const rate = await checkRateLimitAsync(
+    resolved,
     request,
-    resolved.user?.id ?? null,
     "feedback-read",
     120,
     60_000
@@ -68,9 +69,12 @@ export async function action({ request }: Route.ActionArgs) {
   const crossOrigin = rejectCrossOrigin(request)
   if (crossOrigin) return withAuthHeaders(crossOrigin, resolved.headers)
 
-  const rate = checkRateLimit(
+  const roleDenied = await readOnlyDenial(resolved)
+  if (roleDenied) return roleDenied
+
+  const rate = await checkRateLimitAsync(
+    resolved,
     request,
-    resolved.user?.id ?? null,
     "feedback-write",
     30,
     60_000
@@ -79,56 +83,25 @@ export async function action({ request }: Route.ActionArgs) {
     return withAuthHeaders(rateLimitResponse(rate), resolved.headers)
   }
 
-  const parsed = await readJsonBody<{
-    verdict?: unknown
-    question?: unknown
-    reply?: unknown
-    correction?: unknown
-    actor?: unknown
-  }>(request, 32_768)
+  const parsed = await readJsonBody<unknown>(request, 32_768)
   if (parsed.error) {
     return withAuthHeaders(parsed.error, resolved.headers)
   }
-  const body = parsed.data
 
-  const verdict: FeedbackVerdict | null =
-    body.verdict === "up" || body.verdict === "down" ? body.verdict : null
-  if (!verdict) {
+  const validated = feedbackRequestSchema.safeParse(parsed.data)
+  if (!validated.success) {
     return withAuthHeaders(
       Response.json(
-        { error: "Verdict harus up atau down" },
+        { error: issueMessage(validated.error) },
         { status: 400, headers: { "Cache-Control": "no-store" } }
       ),
       resolved.headers
     )
   }
 
-  const reply = typeof body.reply === "string" ? body.reply.trim() : ""
-  if (!reply) {
-    return withAuthHeaders(
-      Response.json(
-        { error: "Teks jawaban wajib diisi" },
-        { status: 400, headers: { "Cache-Control": "no-store" } }
-      ),
-      resolved.headers
-    )
-  }
-  if (reply.length > 20_000) {
-    return withAuthHeaders(
-      Response.json(
-        { error: "Teks jawaban terlalu panjang" },
-        { status: 400, headers: { "Cache-Control": "no-store" } }
-      ),
-      resolved.headers
-    )
-  }
-
-  const question =
-    typeof body.question === "string" ? body.question.trim().slice(0, 1000) : ""
-  const correction =
-    typeof body.correction === "string"
-      ? body.correction.trim().slice(0, 1000)
-      : ""
+  const { verdict, reply } = validated.data
+  const question = validated.data.question.trim().slice(0, 1000)
+  const correction = validated.data.correction.trim().slice(0, 1000)
 
   const context = storeContext(resolved)
 

@@ -10,24 +10,29 @@ import {
 } from "~/components/ui/sidebar"
 import { TooltipProvider } from "~/components/ui/tooltip"
 import { isProductionMode, resolveUser } from "~/lib/supabase.server"
+import { resolveRole } from "~/lib/roles.server"
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user, headers, configured } = await resolveUser(request)
+  const resolved = await resolveUser(request)
+  const { user, headers, configured } = resolved
 
   if (!configured) {
     if (isProductionMode()) {
       throw redirect("/login?error=supabase_not_configured", { headers })
     }
-    return data({ user: null, configured }, { headers })
+    return data({ user: null, configured, role: "admin" as const }, { headers })
   }
 
   if (!user) {
     throw redirect("/login", { headers })
   }
 
+  const role = await resolveRole(resolved)
+
   return data(
     {
       configured,
+      role,
       user: {
         email: user.email ?? "",
         fullName:
@@ -41,12 +46,12 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
-  const { user } = loaderData
+  const { user, role } = loaderData
 
   return (
     <TooltipProvider>
       <SidebarProvider defaultOpen={false}>
-        <AppSidebar user={user} />
+        <AppSidebar user={user} role={role} />
 
         <SidebarInset className="relative flex h-svh min-w-0 flex-col overflow-hidden">
           <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-border bg-background px-2 md:hidden">

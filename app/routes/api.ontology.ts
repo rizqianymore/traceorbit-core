@@ -9,16 +9,19 @@ import {
   storeContext,
   withAuthHeaders,
 } from "~/lib/supabase.server"
-import { checkRateLimit, rateLimitResponse } from "~/lib/request-guard.server"
+import {
+  checkRateLimitAsync,
+  rateLimitResponse,
+} from "~/lib/request-guard.server"
 
 export async function loader({ request }: Route.LoaderArgs) {
   const resolved = await resolveUser(request)
   const unauthorized = requireApiUser(resolved)
   if (unauthorized) return unauthorized
 
-  const limit = checkRateLimit(
+  const limit = await checkRateLimitAsync(
+    resolved,
     request,
-    resolved.user?.id ?? null,
     "ontology",
     30,
     60_000

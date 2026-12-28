@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useRevalidator } from "react-router"
 import { RefreshCw } from "lucide-react"
+
+import { useLiveStream } from "~/hooks/use-live-stream"
 
 import { CryptoCard } from "~/components/dashboard/economy-crypto-card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
@@ -31,17 +33,26 @@ export function EconomyDashboard({
   const [snapshot, setSnapshot] = useState(economy)
   const [autoRefresh, setAutoRefresh] = useState(true)
 
+  const handleStreamSnapshot = useCallback((next: EconomySnapshot) => {
+    setSnapshot(next)
+  }, [])
+  const { connected: streamConnected } = useLiveStream<EconomySnapshot>({
+    kind: "economy",
+    enabled: autoRefresh,
+    onSnapshot: handleStreamSnapshot,
+  })
+
   useEffect(() => {
     setSnapshot(economy)
   }, [economy])
 
   useEffect(() => {
-    if (!autoRefresh) return
+    if (!autoRefresh || streamConnected) return
     const timer = window.setInterval(() => {
       if (revalidator.state === "idle") revalidator.revalidate()
     }, 60_000)
     return () => window.clearInterval(timer)
-  }, [autoRefresh, revalidator])
+  }, [autoRefresh, revalidator, streamConnected])
 
   const refreshing = revalidator.state !== "idle"
   const refresh = () => {

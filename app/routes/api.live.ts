@@ -1,6 +1,9 @@
 import type { Route } from "./+types/api.live"
 import { getLiveSnapshot } from "~/lib/live-data.server"
-import { checkRateLimit, rateLimitResponse } from "~/lib/request-guard.server"
+import {
+  checkRateLimitAsync,
+  rateLimitResponse,
+} from "~/lib/request-guard.server"
 import {
   requireApiUser,
   resolveUser,
@@ -12,13 +15,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const unauthorized = requireApiUser(resolved)
   if (unauthorized) return unauthorized
 
-  const limit = checkRateLimit(
-    request,
-    resolved.user?.id ?? null,
-    "live",
-    60,
-    60_000
-  )
+  const limit = await checkRateLimitAsync(resolved, request, "live", 60, 60_000)
   if (!limit.allowed) {
     return withAuthHeaders(rateLimitResponse(limit), resolved.headers)
   }
