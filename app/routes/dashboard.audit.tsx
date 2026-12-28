@@ -14,7 +14,7 @@ import {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Jejak audit · TraceOrbit" },
+    { title: "Jejak Audit | TraceOrbit" },
     { name: "robots", content: "noindex" },
   ]
 }

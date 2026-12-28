@@ -18,7 +18,7 @@ export const links: Route.LinksFunction = () => [
 export function meta({}: Route.MetaArgs) {
   return [
     {
-      title: "TraceOrbit — Phantom-9, Agentic AI untuk Ekonomi Digital",
+      title: "TraceOrbit | Phantom-9 untuk Ekonomi Digital",
     },
     {
       name: "description",

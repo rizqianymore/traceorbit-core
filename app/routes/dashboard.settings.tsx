@@ -24,7 +24,7 @@ import {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Pengaturan · TraceOrbit" },
+    { title: "Pengaturan | TraceOrbit" },
     { name: "robots", content: "noindex" },
   ]
 }

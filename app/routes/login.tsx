@@ -32,7 +32,7 @@ import {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Masuk · TraceOrbit" },
+    { title: "Masuk | TraceOrbit" },
     {
       name: "description",
       content: "Masuk ke ruang kerja TraceOrbit.",
@@ -206,6 +206,13 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   if (mode === "daftar") {
+    return data(
+      {
+        error: "Pendaftaran akun baru dinonaktifkan. Hubungi admin untuk akses.",
+        notice: null,
+      },
+      { status: 403, headers: client.headers }
+    )
     if (password.length < 6) {
       return data(
         { error: "Kata sandi minimal 6 karakter.", notice: null },

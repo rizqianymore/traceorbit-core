@@ -19,7 +19,7 @@ import { isProductionMode, resolveUser } from "~/lib/supabase.server"
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Reset kata sandi · TraceOrbit" },
+    { title: "Reset Kata Sandi | TraceOrbit" },
     { name: "robots", content: "noindex" },
   ]
 }
