@@ -3,6 +3,7 @@ import { AgentArchitecture } from "~/components/landing/agent-architecture"
 import { AgentFlow } from "~/components/landing/agent-flow"
 import { CallToAction } from "~/components/landing/cta"
 import { Capabilities } from "~/components/landing/capabilities"
+import { ConnectedSources } from "~/components/landing/connected-sources"
 import { DataSources } from "~/components/landing/data-sources"
 import { Faq } from "~/components/landing/faq"
 import { Hero } from "~/components/landing/hero"
@@ -10,7 +11,6 @@ import { Platforms } from "~/components/landing/platforms"
 import { PostHeroBackdrop } from "~/components/landing/post-hero-backdrop"
 import { Products } from "~/components/landing/products"
 import { Sectors } from "~/components/landing/sectors"
-import { SignalMarquee } from "~/components/landing/signal-marquee"
 import { SiteFooter } from "~/components/landing/site-footer"
 import { SiteHeader } from "~/components/landing/site-header"
 
@@ -32,7 +32,7 @@ export function LandingPage() {
             <DataSources />
             <About />
             <Products />
-            <SignalMarquee />
+            <ConnectedSources />
             <Platforms />
             <AgentFlow />
             <AgentArchitecture />
