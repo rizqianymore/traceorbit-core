@@ -1,5 +1,3 @@
-// Skenario gempa fiktif untuk preview peta landing page.
-// Koordinat mengikuti wilayah gempa nyata, tetapi kejadiannya simulasi.
 export type DemoQuake = {
   id: string
   location: string

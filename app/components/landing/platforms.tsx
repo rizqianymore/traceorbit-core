@@ -65,7 +65,6 @@ export function Platforms() {
   const accordionRef = useRef<HTMLDivElement>(null)
   const descRefs = useRef<Array<HTMLParagraphElement | null>>([])
 
-  // Reserve the tallest description's height so switching agents never moves the next section.
   useEffect(() => {
     const accordion = accordionRef.current
     if (!accordion) return
@@ -74,7 +73,6 @@ export function Platforms() {
       const descriptions = descRefs.current.filter(
         (el): el is HTMLParagraphElement => el !== null
       )
-      // Ignore the reserved height while measuring so it can shrink on wider layouts.
       for (const el of descriptions) el.style.minHeight = "0px"
       let tallest = 0
       for (const el of descriptions) {

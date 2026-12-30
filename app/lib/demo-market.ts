@@ -1,5 +1,3 @@
-// Dataset simulasi lokal untuk preview Tracemark di landing page.
-// Dibuat sekali secara offline (seed tetap), bukan dihitung saat runtime.
 export const DEMO_MARKET_DATES = [
   "2025-12-26",
   "2025-12-29",

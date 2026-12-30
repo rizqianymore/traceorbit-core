@@ -137,7 +137,6 @@ function pathProgress(progress: number) {
   return 1
 }
 
-// Fingerprint glow runs only across the decision window, including its fades.
 function printAmount(progress: number) {
   return smoothstep(0.44, 0.54, progress) * (1 - smoothstep(0.72, 0.82, progress))
 }
