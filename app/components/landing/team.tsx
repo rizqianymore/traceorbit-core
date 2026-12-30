@@ -234,7 +234,7 @@ function FounderCard({
   const panel = `team-panel-${index}`
   const isWide = (founder.photos[0]?.aspect ?? 1) > 1
 
-  const indexLabel = `[0${index + 1}]`
+  const indexLabel = `0${index + 1}`
 
   return (
     <article
