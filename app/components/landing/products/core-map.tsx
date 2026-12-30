@@ -65,6 +65,28 @@ function formatMagnitude(magnitude: number) {
   return magnitude.toFixed(1).replace(".", ",")
 }
 
+const PROJECTED_QUAKES = DEMO_QUAKES.map((quake) => {
+  const point = project(quake.longitude, quake.latitude)
+  return {
+    quake,
+    left: (point.x / VIEW.width) * 100,
+    top: (point.y / VIEW.height) * 100,
+    size: markerSize(quake.magnitude),
+    magnitudeLabel: formatMagnitude(quake.magnitude),
+  }
+})
+
+const QUAKE_BY_ID = new Map(PROJECTED_QUAKES.map((entry) => [entry.quake.id, entry]))
+const FOCUS_QUAKES = PROJECTED_QUAKES.filter((entry) => entry.quake.focus)
+const GRID_LONS = [100, 110, 120, 130, 140].map((longitude) => ({
+  longitude,
+  x: project(longitude, 0).x,
+}))
+const GRID_LATS = [-10, -5, 0, 5].map((latitude) => ({
+  latitude,
+  y: project(0, latitude).y,
+}))
+
 function QuakeDetail({ quake }: { quake: DemoQuake }) {
   return (
     <div>
@@ -102,8 +124,8 @@ export default function CoreMap({ visible }: Props) {
   }, [])
 
   const activeId = pinnedId ?? hoveredId
-  const active = DEMO_QUAKES.find((quake) => quake.id === activeId) ?? null
-  const focusQuakes = DEMO_QUAKES.filter((quake) => quake.focus)
+  const activeEntry = activeId ? (QUAKE_BY_ID.get(activeId) ?? null) : null
+  const active = activeEntry?.quake ?? null
 
   useEffect(() => {
     if (!activeId) return
@@ -118,13 +140,12 @@ export default function CoreMap({ visible }: Props) {
   }, [activeId])
 
   const activePosition = useMemo(() => {
-    if (!active) return null
-    const point = project(active.longitude, active.latitude)
+    if (!activeEntry) return null
     return {
-      left: (point.x / VIEW.width) * 100,
-      top: (point.y / VIEW.height) * 100,
+      left: activeEntry.left,
+      top: activeEntry.top,
     }
-  }, [active])
+  }, [activeEntry])
 
   return (
     <div className="flex h-full flex-col" data-product-viz="core">
@@ -145,18 +166,12 @@ export default function CoreMap({ visible }: Props) {
             aria-hidden="true"
           >
             <g stroke="rgba(244,244,239,0.04)" strokeWidth="0.7">
-              {[100, 110, 120, 130, 140].map((longitude) => {
-                const x = project(longitude, 0).x
-                return (
-                  <line key={longitude} x1={x} x2={x} y1="0" y2={VIEW.height} />
-                )
-              })}
-              {[-10, -5, 0, 5].map((latitude) => {
-                const y = project(0, latitude).y
-                return (
-                  <line key={latitude} x1="0" x2={VIEW.width} y1={y} y2={y} />
-                )
-              })}
+              {GRID_LONS.map(({ longitude, x }) => (
+                <line key={longitude} x1={x} x2={x} y1="0" y2={VIEW.height} />
+              ))}
+              {GRID_LATS.map(({ latitude, y }) => (
+                <line key={latitude} x1="0" x2={VIEW.width} y1={y} y2={y} />
+              ))}
             </g>
             <path
               d={land}
@@ -174,11 +189,7 @@ export default function CoreMap({ visible }: Props) {
           </div>
         )}
 
-        {DEMO_QUAKES.map((quake) => {
-          const point = project(quake.longitude, quake.latitude)
-          const left = (point.x / VIEW.width) * 100
-          const top = (point.y / VIEW.height) * 100
-          const size = markerSize(quake.magnitude)
+        {PROJECTED_QUAKES.map(({ quake, left, top, size, magnitudeLabel }) => {
           const isActive = activeId === quake.id
           const dimmed = activeId !== null && !isActive
           return (
@@ -197,7 +208,7 @@ export default function CoreMap({ visible }: Props) {
               }}
               onFocus={() => setHoveredId(quake.id)}
               onBlur={() => setHoveredId(null)}
-              aria-label={`${quake.location}, magnitudo ${formatMagnitude(quake.magnitude)}, kedalaman ${quake.depthKm} km, waktu simulasi ${quake.scenarioTime}`}
+              aria-label={`${quake.location}, magnitudo ${magnitudeLabel}, kedalaman ${quake.depthKm} km, waktu simulasi ${quake.scenarioTime}`}
               aria-pressed={pinnedId === quake.id}
               className={`tr-quake-marker absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-[var(--brand)] ${
                 dimmed ? "opacity-40" : "opacity-100"
@@ -267,7 +278,7 @@ export default function CoreMap({ visible }: Props) {
       ) : null}
 
       <ul className="mt-3 divide-y divide-white/10 border-y border-white/10 sm:hidden">
-        {focusQuakes.map((quake) => (
+        {FOCUS_QUAKES.map(({ quake, magnitudeLabel }) => (
           <li key={quake.id}>
             <button
               type="button"
@@ -275,7 +286,7 @@ export default function CoreMap({ visible }: Props) {
               className="flex w-full items-baseline gap-2 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
             >
               <span className="shrink-0 font-mono text-[10px] tabular-nums text-[var(--brand)]">
-                M {formatMagnitude(quake.magnitude)}
+                M {magnitudeLabel}
               </span>
               <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
                 {quake.location}

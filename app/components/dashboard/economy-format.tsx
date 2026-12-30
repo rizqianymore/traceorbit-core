@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { ArrowDownRight, ArrowUpRight } from "lucide-react"
 
 import {
@@ -50,24 +51,26 @@ export function macroValue(indicator: MacroIndicator) {
   return `${formatCompact(indicator.value)} ${indicator.unit}`
 }
 
-export function Change({
+export const Change = memo(function Change({
   value,
   className = "",
 }: {
   value: number | null
   className?: string
 }) {
-  if (value === null) return <span className="text-muted-foreground">—</span>
+  if (value === null || !Number.isFinite(value)) {
+    return <span className="text-muted-foreground">—</span>
+  }
   const Icon = value >= 0 ? ArrowUpRight : ArrowDownRight
   return (
     <span
-      className={`inline-flex items-center gap-0.5 tabular-nums ${changeColor(value)} ${className}`}
+      className={`inline-flex items-center gap-0.5 whitespace-nowrap tabular-nums ${changeColor(value)} ${className}`}
     >
-      <Icon className="size-3" />
+      <Icon className="size-3 shrink-0" aria-hidden="true" />
       {formatPercent(value)}
     </span>
   )
-}
+})
 
 export function StatusDot({ ok }: { ok: boolean }) {
   return (

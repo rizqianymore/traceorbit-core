@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useRevalidator } from "react-router"
 import { RefreshCw } from "lucide-react"
 
@@ -49,20 +49,36 @@ export function EconomyDashboard({
   useEffect(() => {
     if (!autoRefresh || streamConnected) return
     const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return
       if (revalidator.state === "idle") revalidator.revalidate()
     }, 60_000)
     return () => window.clearInterval(timer)
   }, [autoRefresh, revalidator, streamConnected])
 
   const refreshing = revalidator.state !== "idle"
-  const refresh = () => {
+  const refresh = useCallback(() => {
     if (revalidator.state === "idle") revalidator.revalidate()
-  }
+  }, [revalidator])
+
+  const toggleAuto = useCallback(() => {
+    setAutoRefresh((value) => !value)
+  }, [])
 
   const quotes = snapshot.quotes
-  const keyQuotes = KEY_QUOTES.map((id) =>
-    quotes.find((quote) => quote.id === id)
-  ).filter((quote): quote is MarketQuote => Boolean(quote))
+  const { keyQuotes, usdIdrRate } = useMemo(() => {
+    const byId = new Map<string, MarketQuote>()
+    let rate: number | null = null
+    for (const quote of quotes) {
+      byId.set(quote.id, quote)
+      if (quote.symbol === "USDIDR") rate = quote.value
+    }
+    const keys: MarketQuote[] = []
+    for (const id of KEY_QUOTES) {
+      const found = byId.get(id)
+      if (found) keys.push(found)
+    }
+    return { keyQuotes: keys, usdIdrRate: rate }
+  }, [quotes])
 
   return (
     <div className="h-svh overflow-y-auto bg-[#121212]">
@@ -74,7 +90,7 @@ export function EconomyDashboard({
           refreshing={refreshing}
           autoRefresh={autoRefresh}
           onRefresh={refresh}
-          onToggleAuto={() => setAutoRefresh((value) => !value)}
+          onToggleAuto={toggleAuto}
         />
 
         <KeyQuotes quotes={keyQuotes} />
@@ -88,11 +104,7 @@ export function EconomyDashboard({
           </TabsList>
 
           <TabsContent value="pasar" className="flex flex-col gap-4">
-            <EconomyRealtimeChart
-              baseRate={
-                quotes.find((item) => item.symbol === "USDIDR")?.value ?? null
-              }
-            />
+            <EconomyRealtimeChart baseRate={usdIdrRate} />
             <MarketCard
               quotes={quotes}
               gainers={snapshot.summary.gainers}
@@ -144,11 +156,15 @@ export function EconomyDashboard({
           </TabsContent>
         </Tabs>
 
-        <p className="flex items-center gap-1.5 border-t border-white/10 pt-3 text-[9px] leading-relaxed text-muted-foreground">
-          <RefreshCw className={`size-3 ${refreshing ? "animate-spin" : ""}`} />
-          Kuotasi TradingView dapat tertunda 10–15 menit sesuai bursa. Data
-          makro adalah tahunan. Kripto dan valas mengikuti jadwal sumber
-          masing-masing. Tidak ada angka yang diisi manual.
+        <p className="flex items-start gap-2 border-t border-white/10 pt-3 text-[11px] leading-relaxed text-muted-foreground sm:items-center">
+          <RefreshCw
+            className={`mt-0.5 size-3 shrink-0 sm:mt-0 ${refreshing ? "animate-spin" : ""}`}
+          />
+          <span>
+            Kuotasi TradingView dapat tertunda 10–15 menit sesuai bursa. Data
+            makro adalah tahunan. Kripto dan valas mengikuti jadwal sumber
+            masing-masing. Tidak ada angka yang diisi manual.
+          </span>
         </p>
       </div>
     </div>

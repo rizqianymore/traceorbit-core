@@ -23,11 +23,11 @@ export function useLiveStream<T>(options: {
 
   useEffect(() => {
     if (!enabled || typeof EventSource === "undefined") return
-    let source: EventSource | null = new EventSource(
-      `/api/live/stream?kind=${kind}`
-    )
+    let active = true
+    const source = new EventSource(`/api/live/stream?kind=${kind}`)
 
     const handleSnapshot = (event: MessageEvent<string>) => {
+      if (!active) return
       try {
         const payload = JSON.parse(event.data) as Payload<T>
         if (payload && payload.snapshot) {
@@ -36,14 +36,24 @@ export function useLiveStream<T>(options: {
       } catch {}
     }
 
+    const handleOpen = () => {
+      if (active) setConnected(true)
+    }
+
+    const handleError = () => {
+      if (active) setConnected(false)
+    }
+
     source.addEventListener("snapshot", handleSnapshot as EventListener)
-    source.addEventListener("open", () => setConnected(true))
-    source.addEventListener("error", () => setConnected(false))
+    source.addEventListener("open", handleOpen)
+    source.addEventListener("error", handleError)
 
     return () => {
-      source?.removeEventListener("snapshot", handleSnapshot as EventListener)
-      source?.close()
-      source = null
+      active = false
+      source.removeEventListener("snapshot", handleSnapshot as EventListener)
+      source.removeEventListener("open", handleOpen)
+      source.removeEventListener("error", handleError)
+      source.close()
       setConnected(false)
     }
   }, [kind, enabled])

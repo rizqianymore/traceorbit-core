@@ -983,20 +983,19 @@ function mergeEconomyNews(
   groups: Array<EconomyNewsItem[] | null>
 ): EconomyNewsItem[] {
   const seen = new Set<string>()
-  const merged: EconomyNewsItem[] = []
-  for (const item of groups.flat()) {
-    if (!item) continue
-    const key = normalizeNewsTitle(item.title)
-    if (!key || seen.has(key)) continue
-    seen.add(key)
-    merged.push(item)
+  const merged: Array<{ item: EconomyNewsItem; ts: number }> = []
+  for (const group of groups) {
+    if (!group) continue
+    for (const item of group) {
+      const key = normalizeNewsTitle(item.title)
+      if (!key || seen.has(key)) continue
+      seen.add(key)
+      const parsed = item.publishedAt ? Date.parse(item.publishedAt) : 0
+      merged.push({ item, ts: Number.isFinite(parsed) ? parsed : 0 })
+    }
   }
-  merged.sort((a, b) => {
-    const timeA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0
-    const timeB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0
-    return timeB - timeA
-  })
-  return merged.slice(0, 60)
+  merged.sort((a, b) => b.ts - a.ts)
+  return merged.slice(0, 60).map((entry) => entry.item)
 }
 
 let snapshotCache: { at: number; snapshot: EconomySnapshot } | null = null
@@ -1050,18 +1049,24 @@ export async function getEconomySnapshot(): Promise<EconomySnapshot> {
       .map((source) => source.latencyMs)
       .filter((latency): latency is number => latency !== null)
       .sort((a, b) => a - b)
+    const mid = Math.floor(latencies.length / 2)
     const medianLatency =
       latencies.length === 0
         ? null
-        : latencies[Math.floor(latencies.length / 2)]
+        : latencies.length % 2 === 1
+          ? latencies[mid]
+          : Math.round((latencies[mid - 1] + latencies[mid]) / 2)
 
-    const lastSuccessAt = sources.reduce<string | null>((latest, source) => {
-      if (!source.lastSuccessAt) return latest
-      if (!latest) return source.lastSuccessAt
-      return new Date(source.lastSuccessAt) > new Date(latest)
-        ? source.lastSuccessAt
-        : latest
-    }, null)
+    let lastSuccessAt: string | null = null
+    let lastSuccessTs = 0
+    for (const source of sources) {
+      if (!source.lastSuccessAt) continue
+      const ts = Date.parse(source.lastSuccessAt)
+      if (Number.isFinite(ts) && ts > lastSuccessTs) {
+        lastSuccessTs = ts
+        lastSuccessAt = source.lastSuccessAt
+      }
+    }
 
     const marketQuotes = quotes ?? []
     const economyNews = mergeEconomyNews(newsGroups)

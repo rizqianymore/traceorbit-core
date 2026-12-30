@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { Globe2 } from "lucide-react"
 
 import {
@@ -14,9 +15,13 @@ import {
   type PeerEconomy,
 } from "~/lib/economy-types"
 
-export function PeersCard({ peers }: { peers: PeerEconomy[] }) {
+export const PeersCard = memo(function PeersCard({
+  peers,
+}: {
+  peers: PeerEconomy[]
+}) {
   return (
-    <Card className="border-white/10 bg-white/[0.02]">
+    <Card className="bg-white/[0.02]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm">
           <Globe2 className="size-4" />
@@ -33,44 +38,55 @@ export function PeersCard({ peers }: { peers: PeerEconomy[] }) {
             Data pembanding tidak tersedia saat ini.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[10px]">
+          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className="w-full min-w-[420px] text-left text-xs">
               <thead>
-                <tr className="text-muted-foreground">
-                  <th className="pb-1 font-medium">Negara</th>
-                  <th className="pb-1 text-right font-medium">PDB</th>
-                  <th className="pb-1 text-right font-medium">PDB/kapita</th>
-                  <th className="pb-1 text-right font-medium">Inflasi</th>
-                  <th className="pb-1 text-right font-medium">Tahun</th>
+                <tr className="border-b border-white/10 text-muted-foreground">
+                  <th className="pb-2 pr-3 font-medium">Negara</th>
+                  <th className="pb-2 px-2 text-right font-medium">PDB</th>
+                  <th className="pb-2 px-2 text-right font-medium whitespace-nowrap">
+                    PDB/kapita
+                  </th>
+                  <th className="pb-2 px-2 text-right font-medium">Inflasi</th>
+                  <th className="pb-2 pl-2 text-right font-medium">Tahun</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {peers.map((peer) => (
-                  <tr key={peer.code}>
-                    <td className="py-1.5">
-                      <span className="font-medium">{peer.name}</span>
-                      <span className="ml-1 text-muted-foreground">
-                        {peer.code}
-                      </span>
-                    </td>
-                    <td className="py-1.5 text-right tabular-nums">
-                      <Change value={peer.gdpGrowth} className="justify-end" />
-                    </td>
-                    <td className="py-1.5 text-right tabular-nums">
-                      {peer.gdpPerCapitaUsd !== null
-                        ? `US$${formatCompact(peer.gdpPerCapitaUsd)}`
-                        : "—"}
-                    </td>
-                    <td className="py-1.5 text-right tabular-nums">
-                      {peer.inflation !== null
-                        ? `${formatNumber(peer.inflation, 1)}%`
-                        : "—"}
-                    </td>
-                    <td className="py-1.5 text-right text-muted-foreground tabular-nums">
-                      {peer.year ?? "—"}
-                    </td>
-                  </tr>
-                ))}
+                {peers.map((peer) => {
+                  const isIndonesia = peer.code === "IDN" || peer.code === "ID"
+                  return (
+                    <tr
+                      key={peer.code}
+                      className={isIndonesia ? "bg-white/[0.04]" : undefined}
+                    >
+                      <td className="py-2 pr-3 whitespace-nowrap">
+                        <span className="font-medium">{peer.name}</span>
+                        <span className="ml-1.5 text-[11px] text-muted-foreground">
+                          {peer.code}
+                        </span>
+                      </td>
+                      <td className="py-2 px-2 text-right tabular-nums whitespace-nowrap">
+                        <Change
+                          value={peer.gdpGrowth}
+                          className="justify-end"
+                        />
+                      </td>
+                      <td className="py-2 px-2 text-right tabular-nums whitespace-nowrap">
+                        {peer.gdpPerCapitaUsd !== null
+                          ? `US$${formatCompact(peer.gdpPerCapitaUsd)}`
+                          : "—"}
+                      </td>
+                      <td className="py-2 px-2 text-right tabular-nums whitespace-nowrap">
+                        {peer.inflation !== null
+                          ? `${formatNumber(peer.inflation, 1)}%`
+                          : "—"}
+                      </td>
+                      <td className="py-2 pl-2 text-right text-muted-foreground tabular-nums whitespace-nowrap">
+                        {peer.year ?? "—"}
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
@@ -78,4 +94,4 @@ export function PeersCard({ peers }: { peers: PeerEconomy[] }) {
       </CardContent>
     </Card>
   )
-}
+})

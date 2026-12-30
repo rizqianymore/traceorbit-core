@@ -38,10 +38,9 @@ export default function TracemarkChart() {
     if (!element) return
     const observer = new ResizeObserver(() => {
       const rect = element.getBoundingClientRect()
-      setSize({
-        w: Math.round(rect.width),
-        h: Math.round(rect.height),
-      })
+      const w = Math.round(rect.width)
+      const h = Math.round(rect.height)
+      setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }))
       rectRef.current = null
     })
     observer.observe(element)
@@ -77,14 +76,23 @@ export default function TracemarkChart() {
     [instrument, range]
   )
 
+  const currentInstrument = useMemo(
+    () => MARKET_INSTRUMENTS.find((item) => item.id === instrument) ?? null,
+    [instrument]
+  )
+
   const geometry = useMemo(() => {
     if (points.length === 0 || size.w < 40 || size.h < 40) return null
     const count = points.length
     const plotW = Math.max(10, size.w - PAD.left - PAD.right)
     const plotH = Math.max(10, size.h - PAD.top - PAD.bottom)
-    const values = points.map((point) => point.v)
-    const rawMin = Math.min(...values)
-    const rawMax = Math.max(...values)
+    let rawMin = points[0].v
+    let rawMax = points[0].v
+    for (let i = 1; i < count; i++) {
+      const v = points[i].v
+      if (v < rawMin) rawMin = v
+      if (v > rawMax) rawMax = v
+    }
     const span = rawMax - rawMin || Math.max(1, Math.abs(rawMax) * 0.002)
     const min = rawMin - span * 0.08
     const max = rawMax + span * 0.08
@@ -161,7 +169,7 @@ export default function TracemarkChart() {
     }
   }
 
-  const tooltip = (() => {
+  const tooltip = useMemo(() => {
     if (!geometry || hover === null || !point) return null
     const plotted = geometry.plotted[hover]
     if (!plotted) return null
@@ -176,11 +184,11 @@ export default function TracemarkChart() {
       width,
       point: plotted,
     }
-  })()
+  }, [geometry, hover, point, size.w])
 
   const latest = points.at(-1) ?? null
   const summary = latest
-    ? `${MARKET_INSTRUMENTS.find((item) => item.id === instrument)?.label} ${formatMarketValue(latest.v)}, data simulasi per ${formatDateWib(latest.t)}.`
+    ? `${currentInstrument?.label ?? ""} ${formatMarketValue(latest.v)}, data simulasi per ${formatDateWib(latest.t)}.`
     : "Grafik kurs simulasi harian."
 
   return (
@@ -212,7 +220,7 @@ export default function TracemarkChart() {
       <div className="mt-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">
-            {MARKET_INSTRUMENTS.find((item) => item.id === instrument)?.name}
+            {currentInstrument?.name}
           </p>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <p className="text-2xl font-semibold tracking-tight tabular-nums sm:text-[28px]">

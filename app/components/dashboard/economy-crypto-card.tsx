@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { Bitcoin } from "lucide-react"
 
 import {
@@ -15,9 +16,21 @@ import {
   type CryptoSection,
 } from "~/lib/economy-types"
 
-export function CryptoCard({ crypto }: { crypto: CryptoSection | null }) {
+function sentimentColor(value: number) {
+  if (value <= 25) return "bg-red-400"
+  if (value <= 45) return "bg-orange-400"
+  if (value <= 55) return "bg-amber-400"
+  if (value <= 75) return "bg-lime-400"
+  return "bg-emerald-400"
+}
+
+export const CryptoCard = memo(function CryptoCard({
+  crypto,
+}: {
+  crypto: CryptoSection | null
+}) {
   return (
-    <Card className="border-white/10 bg-white/[0.02]">
+    <Card className="bg-white/[0.02]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm">
           <Bitcoin className="size-4" />
@@ -34,27 +47,25 @@ export function CryptoCard({ crypto }: { crypto: CryptoSection | null }) {
           </p>
         ) : (
           <>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5">
               {crypto.assets.map((asset) => (
                 <div
                   key={asset.id}
-                  className="flex items-center justify-between gap-2 rounded-md bg-white/[0.03] px-2.5 py-2"
+                  className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-3 py-2"
                 >
-                  <span className="flex flex-col">
-                    <span className="text-[11px] font-medium">
-                      {asset.symbol}
-                    </span>
-                    <span className="text-[9px] text-muted-foreground">
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-xs font-medium">{asset.symbol}</span>
+                    <span className="truncate text-[11px] text-muted-foreground">
                       {asset.name}
                     </span>
                   </span>
-                  <span className="flex flex-col items-end">
-                    <span className="text-[11px] tabular-nums">
+                  <span className="flex shrink-0 flex-col items-end">
+                    <span className="text-xs font-medium tabular-nums">
                       {formatRupiah(asset.idr, 0)}
                     </span>
-                    <span className="flex items-center gap-1 text-[9px] text-muted-foreground">
+                    <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground tabular-nums">
                       ${formatNumber(asset.usd, 2)}
-                      <Change value={asset.change24h} className="text-[9px]" />
+                      <Change value={asset.change24h} className="text-[11px]" />
                     </span>
                   </span>
                 </div>
@@ -64,18 +75,33 @@ export function CryptoCard({ crypto }: { crypto: CryptoSection | null }) {
             <CryptoStats crypto={crypto} />
 
             {crypto.fearGreed ? (
-              <div className="flex items-center justify-between gap-2 rounded-md bg-white/[0.03] px-2.5 py-2">
-                <div className="flex flex-col">
-                  <span className="text-[11px] text-muted-foreground">
-                    Fear & Greed
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">
-                    {crypto.fearGreed.label}
+              <div className="flex flex-col gap-2 rounded-lg bg-white/[0.03] px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col">
+                    <span className="text-xs font-medium">Fear & Greed</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {crypto.fearGreed.label}
+                    </span>
+                  </div>
+                  <span className="text-2xl font-semibold tabular-nums">
+                    {crypto.fearGreed.value}
                   </span>
                 </div>
-                <span className="text-2xl font-medium tabular-nums">
-                  {crypto.fearGreed.value}
-                </span>
+                <div
+                  className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+                  role="meter"
+                  aria-label="Indeks Fear & Greed"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={crypto.fearGreed.value}
+                >
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-300 ${sentimentColor(crypto.fearGreed.value)}`}
+                    style={{
+                      width: `${Math.max(0, Math.min(100, crypto.fearGreed.value))}%`,
+                    }}
+                  />
+                </div>
               </div>
             ) : null}
           </>
@@ -83,7 +109,7 @@ export function CryptoCard({ crypto }: { crypto: CryptoSection | null }) {
       </CardContent>
     </Card>
   )
-}
+})
 
 function CryptoStats({ crypto }: { crypto: CryptoSection }) {
   const stats = [
@@ -122,7 +148,7 @@ function CryptoStats({ crypto }: { crypto: CryptoSection }) {
   ]
 
   return (
-    <dl className="flex flex-col gap-1 text-[10px]">
+    <dl className="flex flex-col gap-1.5 text-xs">
       {stats.map((item) => (
         <div
           key={item.label}

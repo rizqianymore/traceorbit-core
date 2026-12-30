@@ -153,19 +153,30 @@ export const marketGroupOrder: MarketGroup[] = [
   "kripto",
 ]
 
+const numberFormatCache = new Map<number, Intl.NumberFormat>()
+
+function getNumberFormatter(maximumFractionDigits: number) {
+  let formatter = numberFormatCache.get(maximumFractionDigits)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits })
+    numberFormatCache.set(maximumFractionDigits, formatter)
+  }
+  return formatter
+}
+
 export function formatNumber(value: number, maximumFractionDigits = 2) {
-  return new Intl.NumberFormat("id-ID", {
-    maximumFractionDigits,
-  }).format(value)
+  if (!Number.isFinite(value)) return "—"
+  return getNumberFormatter(maximumFractionDigits).format(value)
 }
 
 export function formatPercent(value: number | null) {
-  if (value === null || Number.isNaN(value)) return "—"
+  if (value === null || !Number.isFinite(value)) return "—"
   const sign = value > 0 ? "+" : ""
   return `${sign}${formatNumber(value, 2)}%`
 }
 
 export function formatCompact(value: number) {
+  if (!Number.isFinite(value)) return "—"
   const abs = Math.abs(value)
   if (abs >= 1e12) return `${formatNumber(value / 1e12, 2)} T`
   if (abs >= 1e9) return `${formatNumber(value / 1e9, 2)} M`
@@ -175,6 +186,7 @@ export function formatCompact(value: number) {
 }
 
 export function formatRupiah(value: number, maximumFractionDigits = 0) {
+  if (!Number.isFinite(value)) return "—"
   return `Rp${formatNumber(value, maximumFractionDigits)}`
 }
 

@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react"
 import { LineChart } from "lucide-react"
 
 import {
@@ -12,10 +13,11 @@ import {
   marketGroupLabel,
   marketGroupOrder,
   quoteDelayLabel,
+  type MarketGroup,
   type MarketQuote,
 } from "~/lib/economy-types"
 
-export function MarketCard({
+export const MarketCard = memo(function MarketCard({
   quotes,
   gainers,
   losers,
@@ -24,34 +26,46 @@ export function MarketCard({
   gainers: number
   losers: number
 }) {
+  const grouped = useMemo(() => {
+    const map = new Map<MarketGroup, MarketQuote[]>()
+    for (const quote of quotes) {
+      const list = map.get(quote.group)
+      if (list) list.push(quote)
+      else map.set(quote.group, [quote])
+    }
+    return map
+  }, [quotes])
+
   return (
-    <Card className="border-white/10 bg-white/[0.02]">
+    <Card className="bg-white/[0.02]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm">
           <LineChart className="size-4" />
           Pasar
         </CardTitle>
         <CardDescription className="text-xs">
-          {quotes.length} kuotasi · {gainers} naik · {losers} turun · label
-          keterlambatan mengikuti sumber
+          <span className="tabular-nums">
+            {quotes.length} kuotasi · {gainers} naik · {losers} turun
+          </span>{" "}
+          · label keterlambatan mengikuti sumber
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="flex flex-col gap-5">
         {quotes.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             Kuotasi pasar tidak tersedia saat ini.
           </p>
         ) : (
           marketGroupOrder.map((group) => {
-            const rows = quotes.filter((quote) => quote.group === group)
-            if (rows.length === 0) return null
+            const rows = grouped.get(group)
+            if (!rows || rows.length === 0) return null
             return (
-              <div key={group} className="flex flex-col gap-1">
+              <div key={group} className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-medium text-muted-foreground">
                     {marketGroupLabel[group]}
                   </h3>
-                  <span className="text-[9px] text-muted-foreground/60">
+                  <span className="text-[11px] text-muted-foreground/70 tabular-nums">
                     {rows.length} simbol
                   </span>
                 </div>
@@ -67,35 +81,35 @@ export function MarketCard({
       </CardContent>
     </Card>
   )
-}
+})
 
-function MarketRow({ quote }: { quote: MarketQuote }) {
+const MarketRow = memo(function MarketRow({ quote }: { quote: MarketQuote }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_4.5rem] items-center gap-3 py-1.5">
-      <div className="flex min-w-0 flex-col">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(4.75rem,auto)] items-center gap-3 py-2">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
           <a
             href={quote.sourceUrl}
             target="_blank"
-            rel="noreferrer"
-            className="truncate text-[11px] font-medium hover:underline"
+            rel="noopener noreferrer"
+            className="truncate text-xs font-medium hover:underline"
           >
             {quote.symbol}
           </a>
           {quote.delaySeconds !== null && quote.delaySeconds > 0 ? (
-            <span className="shrink-0 rounded border border-white/10 px-1 text-[8px] text-muted-foreground">
+            <span className="shrink-0 rounded bg-white/[0.05] px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground">
               {quoteDelayLabel(quote.delaySeconds)}
             </span>
           ) : null}
         </span>
-        <span className="truncate text-[10px] text-muted-foreground">
+        <span className="truncate text-[11px] text-muted-foreground">
           {quote.name}
         </span>
       </div>
-      <span className="text-right text-[11px] font-medium tabular-nums">
+      <span className="whitespace-nowrap text-right text-xs font-medium tabular-nums">
         {quoteValue(quote)}
       </span>
-      <Change value={quote.changePercent} className="justify-end text-[10px]" />
+      <Change value={quote.changePercent} className="justify-end text-xs" />
     </div>
   )
-}
+})

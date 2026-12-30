@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { Globe2 } from "lucide-react"
 
 import {
@@ -9,7 +10,7 @@ import {
 } from "~/components/ui/card"
 import { formatRupiah, type FxRate } from "~/lib/economy-types"
 
-export function FxCard({
+export const FxCard = memo(function FxCard({
   rates,
   date,
 }: {
@@ -17,7 +18,7 @@ export function FxCard({
   date: string | null
 }) {
   return (
-    <Card className="border-white/10 bg-white/[0.02]">
+    <Card className="bg-white/[0.02]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm">
           <Globe2 className="size-4" />
@@ -39,15 +40,15 @@ export function FxCard({
             {rates.map((rate) => (
               <li
                 key={rate.code}
-                className="flex items-center justify-between gap-2 py-1.5"
+                className="flex items-center justify-between gap-3 py-2"
               >
                 <span className="flex min-w-0 flex-col">
-                  <span className="text-[11px] font-medium">{rate.code}</span>
-                  <span className="truncate text-[9px] text-muted-foreground">
+                  <span className="text-xs font-medium">{rate.code}</span>
+                  <span className="truncate text-[11px] text-muted-foreground">
                     {rate.name}
                   </span>
                 </span>
-                <span className="text-right text-[11px] tabular-nums">
+                <span className="whitespace-nowrap text-right text-xs font-medium tabular-nums">
                   {formatRupiah(
                     rate.idrPerUnit,
                     rate.idrPerUnit < 1000 ? 2 : 0
@@ -57,10 +58,10 @@ export function FxCard({
             ))}
           </ul>
         )}
-        <p className="mt-2 text-[9px] text-muted-foreground">
+        <p className="mt-3 text-[11px] text-muted-foreground">
           IDR per 1 unit mata uang. Sumber: Frankfurter (ECB).
         </p>
       </CardContent>
     </Card>
   )
-}
+})

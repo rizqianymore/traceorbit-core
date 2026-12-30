@@ -103,6 +103,29 @@ export const severityWeight: Record<LiveSeverity, number> = {
   low: 3,
 }
 
+const wibFormatterCache = new Map<string, Intl.DateTimeFormat>()
+
+function getWibFormatter(options: Intl.DateTimeFormatOptions) {
+  const key = JSON.stringify(
+    Object.keys(options)
+      .sort()
+      .map((k) => [k, options[k as keyof Intl.DateTimeFormatOptions]])
+  )
+  let formatter = wibFormatterCache.get(key)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      ...options,
+    })
+    wibFormatterCache.set(key, formatter)
+  }
+  return formatter
+}
+
 export function formatWib(
   value: string | null | undefined,
   options: Intl.DateTimeFormatOptions = {}
@@ -110,16 +133,7 @@ export function formatWib(
   if (!value) return "—"
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return "—"
-  return (
-    new Intl.DateTimeFormat("id-ID", {
-      timeZone: "Asia/Jakarta",
-      day: "2-digit",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      ...options,
-    }).format(date) + " WIB"
-  )
+  return getWibFormatter(options).format(date) + " WIB"
 }
 
 export function mergeLiveSnapshots(
