@@ -13,7 +13,6 @@ export function demoSeries(instrument: MarketInstrumentId): MarketPoint[] {
   return DEMO_MARKET_DATES.map((t, index) => ({ t, v: values[index] }))
 }
 
-/** Filter memakai tanggal terakhir dataset demo, bukan tanggal perangkat. */
 export function demoRangePoints(
   instrument: MarketInstrumentId,
   rangeId: MarketRangeId

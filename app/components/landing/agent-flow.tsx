@@ -17,8 +17,6 @@ import { WORKFLOW_STEPS } from "~/lib/workflow-steps"
 
 const STEPS = WORKFLOW_STEPS
 
-// Reading windows: intro, then four stages with the decision stage given the
-// longest hold. Values match the timeline documented beside the CSS track.
 const STAGE_STARTS = [0.1, 0.31, 0.53, 0.81]
 const STAGE_TARGETS = [0.165, 0.375, 0.625, 0.875]
 const MARKER_FALLBACK: Array<[number, number]> = [
@@ -131,7 +129,6 @@ function StatValue({
 }
 
 export function AgentFlow() {
-  // Read after mount so the server and first client render agree.
   const [reduceMotion, setReduceMotion] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [status, setStatus] = useState<TerrainStatus>("loading")
@@ -231,7 +228,6 @@ export function AgentFlow() {
         behavior: reduceMotion ? "auto" : "smooth",
       })
 
-      // Any real user input during the smooth scroll hands control back immediately.
       const cancel = () => {
         window.scrollTo({ top: window.scrollY, behavior: "auto" })
         cleanup()

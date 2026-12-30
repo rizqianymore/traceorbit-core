@@ -227,7 +227,6 @@
   color: #f4f4ef;
 }
 
-/* Badan card terpisah dari tab: mulai sejajar dasar tab, sudut kanan atas terpotong. */
 .tr-team-card::after {
   content: "";
   position: absolute;
@@ -242,7 +241,6 @@
   transition: background-color 300ms ease;
 }
 
-/* Border arang 1px di dalam badan card. */
 .tr-team-card::before {
   content: "";
   position: absolute;
@@ -312,7 +310,6 @@
   transition: color 300ms ease;
 }
 
-/* Hanya lapisan bentuk yang dipotong; teks tetap di luar clipping. */
 .tr-team-tab::before {
   content: "";
   position: absolute;
@@ -550,17 +547,17 @@
 
 @media (min-width: 1024px) {
   .tr-team-card {
-    /* Dua baris agar dasar tab dan nama sejajar di seluruh deretan. */
+
     --team-tab-h: calc(1rem + 2 * 1.35 * 0.6875rem);
   }
 
   .tr-team-list {
     display: grid;
-    /* Kolom diisi inline dari state aktif: 0.46fr + 3 x 0.18fr. */
+
     grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     gap: 0.75rem;
-    /* Tinggi deretan dikunci dan ikut lebar: galeri tidak menutupi tools. */
+
     height: clamp(27rem, calc(30vw + 96px), 70rem);
     transition: grid-template-columns 340ms cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -570,7 +567,6 @@
     padding-bottom: 1.25rem;
   }
 
-  /* Semua card selalu menampilkan galeri; area ini dicadangkan sejak awal. */
   .tr-team-panel {
     flex: 1 1 auto;
     min-height: 0;
@@ -622,7 +618,6 @@
     z-index: 6;
   }
 
-  /* Card ringkas: tumpukan foto, satu jelas di depan. */
   .tr-team-card.is-compact .tr-team-slot {
     pointer-events: none;
   }
@@ -651,7 +646,6 @@
     --slot-s: 0.94;
   }
 
-  /* Card aktif: tiga foto berjajar seperti kipas dengan overlap tipis. */
   .tr-team-card.is-active .tr-team-slot {
     width: 35%;
   }
@@ -701,7 +695,6 @@
   }
 }
 
-/* Global post-hero backdrop: one layer of independently moving matte panels. */
 .tr-posthero-stage {
   position: relative;
 }
@@ -1888,7 +1881,6 @@
   pointer-events: none;
 }
 
-/* Keep the static fallback markers visible; hide only the webgl layer until first projection. */
 .tr-flow-marker-layer[data-webgl="true"]:not([data-positioned="true"]) {
   visibility: hidden;
 }
@@ -2190,7 +2182,6 @@
   }
 }
 
-/* Sumber terhubung — interactive data-flow */
 .tr-src-root {
   --tr-src-accent: var(--brand);
 }
@@ -2638,7 +2629,6 @@
   }
 }
 
-/* Arsitektur - simulasi transfer & accordion komponen */
 .tr-arch {
   background-color: #090a0b;
   color: #f4f4f1;

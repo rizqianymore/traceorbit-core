@@ -33,7 +33,6 @@ export type MarketRange = (typeof MARKET_RANGES)[number]
 export type MarketRangeId = MarketRange["id"]
 
 export type MarketPoint = {
-  /** Tanggal data simulasi (YYYY-MM-DD). */
   t: string
   v: number
 }
