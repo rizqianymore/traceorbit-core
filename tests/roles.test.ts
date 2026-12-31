@@ -81,9 +81,9 @@ describe("resolveRole", () => {
     ).resolves.toBe("analyst")
   })
 
-  it("default analis bila profil tidak terbaca", async () => {
+  it("fail-closed ke viewer bila profil tidak terbaca atau role tidak valid", async () => {
     const resolved = {
-      ...resolvedWithRole("viewer", "user-d"),
+      ...resolvedWithRole("analyst", "user-d"),
       supabase: {
         from: () => ({
           select: () => ({
@@ -97,7 +97,24 @@ describe("resolveRole", () => {
         }),
       } as unknown as SupabaseClient,
     }
-    await expect(resolveRole(resolved)).resolves.toBe("analyst")
+    await expect(resolveRole(resolved)).resolves.toBe("viewer")
+
+    const invalidRole = {
+      ...resolvedWithRole("analyst", "user-h"),
+      supabase: {
+        from: () => ({
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: { role: "superadmin" },
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      } as unknown as SupabaseClient,
+    }
+    await expect(resolveRole(invalidRole)).resolves.toBe("viewer")
   })
 })
 

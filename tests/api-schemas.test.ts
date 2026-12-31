@@ -5,6 +5,8 @@ import {
   auditRequestSchema,
   feedbackRequestSchema,
   issueMessage,
+  memberStatusSchema,
+  uuidParamSchema,
 } from "~/lib/api-schemas"
 
 describe("agentRequestSchema", () => {
@@ -78,5 +80,29 @@ describe("auditRequestSchema", () => {
 
   it("menolak body kosong", () => {
     expect(auditRequestSchema.safeParse({}).success).toBe(false)
+  })
+})
+
+describe("memberStatusSchema & uuidParamSchema", () => {
+  const validId = "550e8400-e29b-41d4-a716-446655440000"
+
+  it("menerima UUID dan status yang valid", () => {
+    expect(
+      memberStatusSchema.safeParse({ userId: validId, status: "approved" })
+        .success
+    ).toBe(true)
+    expect(uuidParamSchema.safeParse(validId).success).toBe(true)
+  })
+
+  it("menolak UUID tidak valid dan status di luar enum", () => {
+    expect(
+      memberStatusSchema.safeParse({ userId: "bukan-uuid", status: "approved" })
+        .success
+    ).toBe(false)
+    expect(
+      memberStatusSchema.safeParse({ userId: validId, status: "active" })
+        .success
+    ).toBe(false)
+    expect(uuidParamSchema.safeParse("bukan-uuid").success).toBe(false)
   })
 })

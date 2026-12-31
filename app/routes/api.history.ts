@@ -1,5 +1,7 @@
 import type { Route } from "./+types/api.history"
 
+import { issueMessage, uuidParamSchema } from "~/lib/api-schemas"
+import { logError } from "~/lib/logger.server"
 import { readOnlyDenial } from "~/lib/roles.server"
 
 import {
@@ -68,7 +70,7 @@ export async function loader({ request }: Route.LoaderArgs) {
         resolved.headers
       )
     }
-    console.error("[history] gagal membaca riwayat:", error.message)
+    logError("history_read_failed", new Error(error.message))
     return withAuthHeaders(
       Response.json(
         { error: "Gagal membaca riwayat analisis." },
@@ -131,24 +133,48 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const url = new URL(request.url)
-  const id = url.searchParams.get("id")?.trim()
-  if (!id) {
+  const rawId = url.searchParams.get("id")?.trim()
+  if (!rawId) {
     return withAuthHeaders(
       Response.json({ error: "Parameter id wajib diisi." }, { status: 400 }),
       resolved.headers
     )
   }
 
-  const { error } = await resolved.supabase
+  const parsedId = uuidParamSchema.safeParse(rawId)
+  if (!parsedId.success) {
+    return withAuthHeaders(
+      Response.json(
+        { error: issueMessage(parsedId.error) },
+        { status: 400, headers: { "Cache-Control": "no-store" } }
+      ),
+      resolved.headers
+    )
+  }
+
+  const { data: deleted, error } = await resolved.supabase
     .from("analysis_history")
     .delete()
-    .eq("id", id)
+    .eq("id", parsedId.data)
     .eq("user_id", resolved.user.id)
+    .select("id")
 
   if (error) {
-    console.error("[history] gagal menghapus riwayat:", error.message)
+    logError("history_delete_failed", new Error(error.message), {
+      id: parsedId.data,
+    })
     return withAuthHeaders(
       Response.json({ error: "Gagal menghapus riwayat." }, { status: 500 }),
+      resolved.headers
+    )
+  }
+
+  if (!deleted || deleted.length === 0) {
+    return withAuthHeaders(
+      Response.json(
+        { error: "Riwayat tidak ditemukan." },
+        { status: 404, headers: { "Cache-Control": "no-store" } }
+      ),
       resolved.headers
     )
   }

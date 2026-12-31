@@ -50,10 +50,10 @@ export async function resolveRole(resolved: ResolvedUser): Promise<MemberRole> {
       warnedProfileLookup = true
       log("warn", "profile_role_lookup_failed", { message: error.message })
     }
-    return "analyst"
+    return "viewer"
   }
 
-  const role = isMemberRole(data?.role) ? data.role : "analyst"
+  const role = isMemberRole(data?.role) ? data.role : "viewer"
   roleCache.set(cacheKey, { at: Date.now(), role })
   return role
 }

@@ -5,19 +5,23 @@ import {
   checkRateLimitAsync,
   rateLimitResponse,
 } from "~/lib/request-guard.server"
-import { resolveUser, withAuthHeaders } from "~/lib/supabase.server"
+import {
+  requireApiUser,
+  resolveUser,
+  withAuthHeaders,
+} from "~/lib/supabase.server"
 
 function csvEscape(value: string) {
-  const safe = value.replace(/"/g, '""')
+  const neutralized = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  const safe = neutralized.replace(/"/g, '""')
   return `"${safe}"`
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
   const resolved = await resolveUser(request)
-  const { user, headers, configured } = resolved
-  if (configured && !user) {
-    return Response.json({ error: "Unauthorized" }, { status: 401, headers })
-  }
+  const unauthorized = requireApiUser(resolved)
+  if (unauthorized) return unauthorized
+  const { user, headers } = resolved
 
   const rate = await checkRateLimitAsync(
     resolved,

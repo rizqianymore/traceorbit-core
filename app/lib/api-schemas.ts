@@ -41,6 +41,13 @@ export const memberRoleSchema = z.object({
   role: z.enum(["admin", "analyst", "viewer"], "Role tidak valid."),
 })
 
+export const memberStatusSchema = z.object({
+  userId: z.string().uuid("UserId tidak valid."),
+  status: z.enum(["pending", "approved", "rejected"], "Status tidak valid."),
+})
+
+export const uuidParamSchema = z.string().uuid("Parameter id tidak valid.")
+
 export function issueMessage(error: z.ZodError) {
   return error.issues[0]?.message ?? "Body permintaan tidak valid."
 }

@@ -1,6 +1,10 @@
 import type { Route } from "./+types/api.admin.members"
 
-import { issueMessage, memberRoleSchema } from "~/lib/api-schemas"
+import {
+  issueMessage,
+  memberRoleSchema,
+  memberStatusSchema,
+} from "~/lib/api-schemas"
 import {
   checkRateLimitAsync,
   rateLimitResponse,
@@ -142,30 +146,58 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const rawBody = parsed.data as Record<string, unknown> | null
-  if (
-    rawBody &&
-    typeof rawBody.userId === "string" &&
-    typeof rawBody.status === "string" &&
-    ["approved", "rejected", "pending"].includes(rawBody.status)
-  ) {
-    const { data: updated, error: statusError } = await resolved.supabase.rpc(
-      "admin_set_member_status",
-      {
-        p_user_id: rawBody.userId,
-        p_status: rawBody.status,
-      }
-    )
-
-    if (statusError) {
+  if (rawBody && "status" in rawBody) {
+    const validatedStatus = memberStatusSchema.safeParse(parsed.data)
+    if (!validatedStatus.success) {
       return withAuthHeaders(
         Response.json(
-          { ok: false, error: "Gagal memperbarui status anggota." },
-          { status: 500, headers: { "Cache-Control": "no-store" } }
+          { ok: false, error: issueMessage(validatedStatus.error) },
+          { status: 400, headers: { "Cache-Control": "no-store" } }
         ),
         resolved.headers
       )
     }
 
+    const { data: updated, error: statusError } = await resolved.supabase.rpc(
+      "admin_set_member_status",
+      {
+        p_user_id: validatedStatus.data.userId,
+        p_status: validatedStatus.data.status,
+      }
+    )
+
+    if (statusError) {
+      const message = statusError.message.toLowerCase()
+      const missing = isMissingFunction(statusError.message)
+      const status = missing
+        ? 503
+        : message.includes("cannot change own status")
+          ? 400
+          : message.includes("forbidden")
+            ? 403
+            : message.includes("member not found")
+              ? 404
+              : 500
+      const responseMessage = missing
+        ? "Fungsi approval belum ada. Jalankan migrasi 0007_approval.sql."
+        : status === 400
+          ? "Tidak bisa mengubah status akun sendiri."
+          : status === 403
+            ? "Hanya admin yang dapat mengubah status anggota."
+            : status === 404
+              ? "Anggota tidak ditemukan."
+              : "Gagal memperbarui status anggota."
+
+      return withAuthHeaders(
+        Response.json(
+          { ok: false, error: responseMessage },
+          { status, headers: { "Cache-Control": "no-store" } }
+        ),
+        resolved.headers
+      )
+    }
+
+    invalidateRoleCache(validatedStatus.data.userId)
     return withAuthHeaders(
       Response.json(
         { ok: true, member: updated },

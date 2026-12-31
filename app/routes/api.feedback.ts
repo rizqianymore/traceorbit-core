@@ -1,4 +1,5 @@
 import type { Route } from "./+types/api.feedback"
+import { logError } from "~/lib/logger.server"
 import { readOnlyDenial } from "~/lib/roles.server"
 import { appendAudit } from "~/lib/audit-store.server"
 import { feedbackRequestSchema, issueMessage } from "~/lib/api-schemas"
@@ -131,7 +132,7 @@ export async function action({ request }: Route.ActionArgs) {
       context
     )
   } catch (error) {
-    console.error("[feedback] gagal menulis audit:", error)
+    logError("feedback_audit_write_failed", error)
   }
   return withAuthHeaders(
     Response.json(
