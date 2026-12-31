@@ -269,24 +269,26 @@ function FounderCard({
         aria-hidden={!isDesktop && !active ? true : undefined}
       >
         <div className="tr-team-panel-inner">
-          <div className="tr-team-stage">
-            {photoSlots(founder).map((photo, slot) => (
-              <FounderPhoto
-                key={`${founder.name}-slot-${slot}`}
-                founder={founder}
-                photo={photo}
-                slot={slot}
-                interactive={active}
-                hovered={hoveredSlot === slot}
-                onHover={() => setHoveredSlot(slot)}
-                onLeave={() =>
-                  setHoveredSlot((current) =>
-                    current === slot ? null : current
-                  )
-                }
-                reduceMotion={reduceMotion}
-              />
-            ))}
+          <div className="flex w-full flex-1 items-center justify-center px-4 pt-3">
+            {founder.photos[0] ? (
+              <div className="tr-team-frame w-full">
+                <img
+                  src={founder.photos[0].src}
+                  alt={founder.name}
+                  className="tr-team-img"
+                  style={{
+                    objectPosition: founder.photos[0].position ?? "50% 30%",
+                  }}
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                />
+              </div>
+            ) : (
+              <span className="tr-team-fallback" aria-hidden="true">
+                {initials(founder.name)}
+              </span>
+            )}
           </div>
           <ul className="tr-team-tools" aria-label="Tools yang relevan">
             {founder.tools.map((tool) => (
@@ -370,18 +372,8 @@ export function Team() {
           <div
             className="tr-team-list w-full"
             style={{
-              gridTemplateColumns: founders
-                .map((_, index) =>
-                  current === null
-                    ? "0.25fr"
-                    : index === current
-                      ? "0.46fr"
-                      : "0.18fr"
-                )
-                .join(" "),
+              gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
             }}
-            onPointerMove={handleListPointerMove}
-            onPointerLeave={handleListPointerLeave}
           >
             {founders.map((founder, index) => (
               <FounderCard
