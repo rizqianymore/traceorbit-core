@@ -11,3 +11,7 @@
 
 # Local agent config (berisi kredensial)
 /opencode.json
+
+# Guidebook & berkas panduan lokal (bukan bagian repositori publik)
+/software-development*.pdf
+/*.pdf

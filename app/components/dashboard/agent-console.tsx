@@ -15,6 +15,7 @@ import type { AgentMapFocus } from "~/lib/map-focus"
 import type { RedZonePlanData } from "~/lib/red-zones"
 import type {
   AgentRecommendation,
+  AgentToolTrace,
   CategoryFilter,
   ChatMessage,
   RecommendationDecision,
@@ -128,6 +129,7 @@ export function AgentConsole({
         evidence?: AgentEvidence | null
         news?: LiveSignal[]
         newsQuery?: string | null
+        toolTrace?: AgentToolTrace[]
       }
       const recommendations: AgentRecommendation[] = Array.isArray(
         data.recommendations
@@ -142,6 +144,30 @@ export function AgentConsole({
         Array.isArray(data.connectionMap.edges)
           ? data.connectionMap
           : null
+      const toolTrace: AgentToolTrace[] =
+        response.ok && Array.isArray(data.toolTrace)
+          ? data.toolTrace
+              .filter(
+                (item): item is AgentToolTrace =>
+                  typeof item === "object" &&
+                  item !== null &&
+                  typeof (item as AgentToolTrace).tool === "string" &&
+                  ((item as AgentToolTrace).status === "ok" ||
+                    (item as AgentToolTrace).status === "error")
+              )
+              .map((item) => ({
+                tool: item.tool.slice(0, 80),
+                args:
+                  typeof item.args === "object" && item.args !== null
+                    ? item.args
+                    : {},
+                status: item.status,
+                summary: String(item.summary ?? "").slice(0, 300),
+                durationMs: Number.isFinite(item.durationMs)
+                  ? item.durationMs
+                  : 0,
+              }))
+          : []
       if (response.ok && Array.isArray(data.news) && data.newsQuery) {
         onNewsResults({
           query: data.newsQuery,
@@ -199,6 +225,8 @@ export function AgentConsole({
               : null,
           recommendations,
           connectionMap: response.ok ? connectionMap : null,
+          toolTrace:
+            response.ok && toolTrace.length > 0 ? toolTrace : undefined,
         },
       ])
     } catch {

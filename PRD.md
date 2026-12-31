@@ -18,8 +18,9 @@
 - **Peta:** MapLibre GL (`app/components/ui/map.tsx`, `app/components/dashboard/threat-network.tsx`)
 - **Chart:** `shadcn/ui` Chart (`app/components/ui/chart.tsx`) + Recharts
 - **Backend API Routes:**
-  - `POST /api/agent` (`app/routes/api.agent.ts`): Asisten AI OpenAI-compatible dengan konteks peta + data ekonomi real-time.
-  - `GET/POST /api/economy` (`app/routes/api.economy.ts`): Mengambil & menyimpan snapshot kurs + berita ekonomi ke `data/economy-snapshots.json`.
+  - `POST /api/agent` (`app/routes/api.agent.ts`): Asisten AI OpenAI-compatible dengan konteks peta + data ekonomi real-time serta native tool calling (`app/lib/agent-tools.server.ts`).
+  - `GET /api/ekonomi` (`app/routes/api.ekonomi.ts`): Snapshot kurs, kuotasi pasar, makro, dan berita ekonomi real-time.
+  - `GET /api/berita-ekonomi` (`app/routes/api.berita-ekonomi.ts`): Berita ekonomi live dari RSS publik.
 
 ## 4. Aturan Desain & UX
 

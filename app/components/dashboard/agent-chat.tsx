@@ -2,9 +2,11 @@ import { useState } from "react"
 import {
   Bot,
   Check,
+  ChevronDown,
   CircleCheck,
   CircleDot,
   Circle,
+  CircleX,
   ListChecks,
   ListTodo,
   LoaderCircle,
@@ -14,6 +16,7 @@ import {
   ThumbsUp,
   TriangleAlert,
   UserRound,
+  Wrench,
   X,
 } from "lucide-react"
 
@@ -68,6 +71,7 @@ import { Textarea } from "~/components/ui/textarea"
 import { formatAgentReply } from "~/lib/agent-reply"
 import { ConnectionMap } from "~/components/dashboard/connection-map"
 import type {
+  AgentToolTrace,
   ChatMessage,
   RecommendationDecision,
 } from "~/components/dashboard/dashboard-types"
@@ -169,6 +173,66 @@ function EvidenceBox({ evidence }: { evidence: AgentEvidence }) {
             {evidence.sources.newsTotal} kanal berita ekonomi
           </p>
         </div>
+      ) : null}
+    </div>
+  )
+}
+
+function ToolTraceBox({ trace }: { trace: AgentToolTrace[] }) {
+  const [open, setOpen] = useState(false)
+  const ok = trace.filter((item) => item.status === "ok").length
+  const totalMs = trace.reduce((sum, item) => sum + item.durationMs, 0)
+
+  return (
+    <div className="rounded-md border border-border/60 bg-muted/25">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-label="Buka detail panggilan tool"
+        className="flex w-full items-center gap-2 px-3 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <Wrench className="size-3.5 shrink-0" />
+        <span className="font-medium text-foreground/90">
+          {trace.length} panggilan tool
+        </span>
+        <span className="tabular-nums">
+          · {ok}/{trace.length} berhasil · {totalMs} ms
+        </span>
+        <ChevronDown
+          className={`ml-auto size-3.5 shrink-0 transition-transform ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+      {open ? (
+        <ul className="flex flex-col gap-2.5 border-t border-border/60 px-3 py-2.5">
+          {trace.map((item, index) => (
+            <li key={`${item.tool}-${index}`} className="flex flex-col gap-0.5">
+              <div className="flex items-center gap-2">
+                {item.status === "ok" ? (
+                  <CircleCheck className="size-3.5 shrink-0 text-emerald-400" />
+                ) : (
+                  <CircleX className="size-3.5 shrink-0 text-destructive" />
+                )}
+                <span className="font-mono text-xs font-medium">
+                  {item.tool}
+                </span>
+                <span className="ml-auto text-[11px] text-muted-foreground tabular-nums">
+                  {item.durationMs} ms
+                </span>
+              </div>
+              <p className="pl-5 text-xs leading-snug text-muted-foreground">
+                {item.summary}
+              </p>
+              {Object.keys(item.args).length > 0 ? (
+                <p className="pl-5 font-mono text-[11px] leading-snug break-all text-muted-foreground/80">
+                  {JSON.stringify(item.args)}
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
       ) : null}
     </div>
   )
@@ -450,6 +514,9 @@ export function ChatThread({
                     {message.evidence ? (
                       <EvidenceBox evidence={message.evidence} />
                     ) : null}
+                    {message.toolTrace && message.toolTrace.length > 0 ? (
+                      <ToolTraceBox trace={message.toolTrace} />
+                    ) : null}
                     <MessageResponse className="text-[13px] leading-relaxed [&_ol]:my-1.5 [&_ul]:my-1.5 [&_p]:my-1.5 [&_li]:my-1">
                       {formatAgentReply(message.text)}
                     </MessageResponse>
@@ -503,7 +570,9 @@ export function ChatThread({
                         <TraceIcon>
                           <Circle />
                         </TraceIcon>
-                        <TraceTitle>Susun analisis &amp; rekomendasi</TraceTitle>
+                        <TraceTitle>
+                          Susun analisis &amp; rekomendasi
+                        </TraceTitle>
                       </TraceLine>
                     </Trace>
                   </TraceCollapsibleContent>

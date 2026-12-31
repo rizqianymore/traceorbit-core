@@ -17,6 +17,14 @@ export type ChatFeedback = {
   state: "sending" | "saved" | "error"
 }
 
+export type AgentToolTrace = {
+  tool: string
+  args: Record<string, unknown>
+  status: "ok" | "error"
+  summary: string
+  durationMs: number
+}
+
 export type ChatMessage = {
   id: number
   role: "agent" | "human"
@@ -26,6 +34,7 @@ export type ChatMessage = {
   feedback?: ChatFeedback
   recommendations?: AgentRecommendation[]
   connectionMap?: ConnectionMapData | null
+  toolTrace?: AgentToolTrace[]
 }
 
 export const categoryFilterOrder: CategoryFilter[] = [

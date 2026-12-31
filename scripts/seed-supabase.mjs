@@ -27,9 +27,7 @@ const secretKey =
   process.env.SUPABASE_SERVICE_KEY
 
 if (!url || !secretKey) {
-  console.error(
-    "Missing SUPABASE_URL or SUPABASE_SECRET_KEY in .env"
-  )
+  console.error("Missing SUPABASE_URL or SUPABASE_SECRET_KEY in .env")
   process.exit(1)
 }
 
@@ -41,9 +39,15 @@ const seedEmail = process.env.SEED_USER_EMAIL ?? "admin@traceorbit.id"
 const generatedPassword = `${randomBytes(12).toString("base64url")}Aa1!`
 const seedPassword = process.env.SEED_USER_PASSWORD ?? generatedPassword
 const seedName = process.env.SEED_USER_NAME ?? "Admin TraceOrbit"
+const seedRole = process.env.SEED_USER_ROLE ?? "admin"
 
 if (seedPassword.length < 8) {
   console.error("SEED_USER_PASSWORD minimal 8 karakter")
+  process.exit(1)
+}
+
+if (!["admin", "analyst", "viewer"].includes(seedRole)) {
+  console.error("SEED_USER_ROLE harus admin, analyst, atau viewer")
   process.exit(1)
 }
 
@@ -62,19 +66,21 @@ async function main() {
     const { data: list } = await supabase.auth.admin.listUsers()
     const existing = list?.users?.find((u) => u.email === seedEmail)
     if (!existing) {
-      throw new Error(`Gagal membuat/menemukan user seed: ${createError.message}`)
+      throw new Error(
+        `Gagal membuat/menemukan user seed: ${createError.message}`
+      )
     }
     userId = existing.id
     console.log(`User sudah ada: ${seedEmail} (${userId})`)
 
-    if (!process.env.SEED_USER_PASSWORD) {
-      const { error: updateError } = await supabase.auth.admin.updateUserById(
-        userId,
-        { password: seedPassword }
-      )
-      if (updateError) {
-        throw new Error(`Gagal memperbarui password seed: ${updateError.message}`)
-      }
+    // Selalu sinkronkan password dengan nilai seed agar kredensial yang
+    // dicetak (dan ditulis di README) benar-benar bisa dipakai login.
+    const { error: updateError } = await supabase.auth.admin.updateUserById(
+      userId,
+      { password: seedPassword, user_metadata: { full_name: seedName } }
+    )
+    if (updateError) {
+      throw new Error(`Gagal memperbarui password seed: ${updateError.message}`)
     }
   } else {
     userId = created.user.id
@@ -85,7 +91,8 @@ async function main() {
     id: userId,
     email: seedEmail,
     full_name: seedName,
-    role: "admin",
+    role: seedRole,
+    status: "approved",
   })
   if (profileError) {
     throw new Error(`Gagal menyiapkan profil seed: ${profileError.message}`)
@@ -118,7 +125,9 @@ async function main() {
   if (process.env.SEED_USER_PASSWORD) {
     console.log("Password: (dari SEED_USER_PASSWORD)")
   } else {
-    console.log(`Password: ${seedPassword} (simpan sekarang, tidak ditampilkan lagi)`)
+    console.log(
+      `Password: ${seedPassword} (simpan sekarang, tidak ditampilkan lagi)`
+    )
   }
 }
 

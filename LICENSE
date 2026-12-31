@@ -1,0 +1,68 @@
+PROPRIETARY SOFTWARE LICENSE
+Copyright (c) 2026 TraceOrbit Team. All Rights Reserved.
+
+SPDX-License-Identifier: LicenseRef-Proprietary
+
+1. OWNERSHIP. The software, source code, documentation, designs, and all
+   related materials in this repository (the "Software") are the exclusive
+   property of TraceOrbit Team (the "Licensor") and are protected by
+   copyright and other intellectual property laws.
+
+2. NO GENERAL LICENSE. No license or right of any kind is granted to you by
+   this document, by the availability of the Software in a public repository,
+   or by any other act, except as expressly stated in Section 3. All rights
+   not expressly granted are reserved by the Licensor.
+
+3. LIMITED EVALUATION PERMISSION. Solely for the purpose of participation in
+   Tech League 2026 (GDGoC IPB), the competition's authorized organizers,
+   judges, and reviewers are permitted to view the public repository and to
+   access the hosted demonstration application, strictly for evaluating the
+   submitted work. This permission is limited, revocable, non-exclusive,
+   non-transferable, and does not include copying, modifying, building,
+   deploying, distributing, sublicensing, or creating derivative works.
+
+4. WRITTEN PERMISSION REQUIRED. Any other use of the Software — including,
+   without limitation, copying, modification, adaptation, compilation,
+   execution, deployment, distribution, publication, sublicensing, sale,
+   resale, hosting, integration into another product, commercial use,
+   non-commercial use, research use, educational use, or internal use —
+   requires the prior written permission of the Licensor and a separate
+   written license agreement. Requests may be sent to:
+   licensing@traceorbit.id
+
+5. PROHIBITED ACTS. Without prior written permission, you must not:
+   a. copy, reproduce, or mirror the Software, in whole or in part;
+   b. modify, translate, or create derivative works based on the Software;
+   c. distribute, publish, sublicense, sell, rent, lease, or lend the
+      Software or any part of it;
+   d. deploy or operate the Software in any environment, including
+      production, staging, testing, or demonstration environments other than
+      the hosted demonstration application referenced in Section 3;
+   e. remove, alter, or obscure any copyright, license, or attribution notice;
+   f. use the Software or its output to train, fine-tune, or benchmark any
+      machine-learning model;
+   g. use the Software to provide a service to any third party.
+
+6. NO TRADEMARK LICENSE. This License does not grant any right to use the
+   names, logos, or trademarks of the Licensor or its affiliates.
+
+7. NO WARRANTY. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+   KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND
+   NON-INFRINGEMENT. THE LICENSOR DOES NOT WARRANT THAT THE SOFTWARE WILL BE
+   ERROR-FREE OR THAT ANY DATA OBTAINED THROUGH IT WILL BE ACCURATE.
+
+8. LIMITATION OF LIABILITY. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE
+   LAW, IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE,
+   ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OF
+   THE SOFTWARE.
+
+9. TERMINATION. Any use of the Software in violation of this License
+   automatically and immediately terminates any permission granted under
+   Section 3. Upon termination you must cease all use of the Software and
+   destroy all copies in your possession or control.
+
+10. GOVERNING TERMS. This License is the complete statement of the rights
+    and restrictions applicable to the Software. Any waiver or additional
+    permission must be in writing and signed by the Licensor.

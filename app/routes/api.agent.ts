@@ -1,6 +1,11 @@
 import type { Route } from "./+types/api.agent"
 import { readOnlyDenial } from "~/lib/roles.server"
 import { formatAgentReply } from "~/lib/agent-reply"
+import {
+  AGENT_TOOL_DEFINITIONS,
+  executeAgentTool,
+  type AgentToolTrace,
+} from "~/lib/agent-tools.server"
 import { agentRequestSchema, issueMessage } from "~/lib/api-schemas"
 import { sanitizeMapFocus } from "~/lib/map-focus"
 import { appendAudit } from "~/lib/audit-store.server"
@@ -42,6 +47,17 @@ interface AgentRequestBody {
   }
 }
 
+type AgentChatPayload = {
+  role: "system" | "user" | "assistant" | "tool"
+  content: string | null
+  tool_calls?: Array<{
+    id: string
+    type: "function"
+    function: { name: string; arguments: string }
+  }>
+  tool_call_id?: string
+}
+
 const SYSTEM_PROMPT = `Anda adalah Trace AI, mesin intelijen geospasial dan ekonomi real-time (gaya briefing operasional Palantir).
 Aturan akurasi mutlak:
 1. HANYA gunakan data snapshot live, data ekonomi real-time (quotes, FX, makro, kripto), berita ekonomi live, berita terkini, hasil pencarian on-demand, dan data kota pada konteks. DILARANG mengarang angka, kejadian, tanggal, lokasi, atau sumber.
@@ -76,6 +92,8 @@ Auto-deteksi niat & overlay taktis multi-layer:
   - Opsional 1 sector merah tajam dari sisi ancaman + 1 buffer/radar lembut + 1 corridor berpanah.
   - Jangan pernah memakai cone lebar (>45°) dan jangan menumpuk origin cone di satu titik yang sama.
   - Jangan pernah berkata "saya tidak bisa menggambar di peta".
+
+Anda memiliki tool server-side (get_live_signals, get_economy_snapshot, search_live_news, get_city_weather, plan_red_zone). Panggil tool tersebut bila butuh data segar atau data yang belum ada di konteks; jangan mengarang hasil tool. Bila tool gagal, akui keterbatasan data di jawaban.
 
 Human-in-the-loop: Anda menganalisis & mengusulkan, manusia yang memutuskan.
 Auto-fokus peta:
@@ -525,46 +543,131 @@ export async function action({ request }: Route.ActionArgs) {
   }
   userPromptParts.push(`Pertanyaan analis: ${message}`)
 
-  let response: Response
-  try {
-    response = await fetch(`${apiUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.1,
-        max_tokens: maxTokens,
-        reasoning_effort: "low",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: userPromptParts.join("\n\n") },
-        ],
-      }),
-      signal: AbortSignal.timeout(90_000),
+  const toolTrace: AgentToolTrace[] = []
+  const MAX_TOOL_ROUNDS = 3
+  const MAX_TOOL_CALLS_PER_ROUND = 5
+
+  const chatMessages: AgentChatPayload[] = [
+    { role: "system", content: SYSTEM_PROMPT },
+    { role: "user", content: userPromptParts.join("\n\n") },
+  ]
+
+  const buildBody = (includeTools: boolean) =>
+    JSON.stringify({
+      model,
+      temperature: 0.1,
+      max_tokens: maxTokens,
+      reasoning_effort: "low",
+      messages: chatMessages,
+      ...(includeTools
+        ? { tools: AGENT_TOOL_DEFINITIONS, tool_choice: "auto" }
+        : {}),
     })
-  } catch (error) {
-    console.error(
-      "[agent] provider AI gagal:",
-      error instanceof Error ? error.message : String(error)
-    )
-    return withAuthHeaders(
-      Response.json(
-        { error: "Provider AI tidak merespons atau waktu habis" },
-        { status: 504, headers: { "Cache-Control": "no-store" } }
-      ),
-      resolved.headers
-    )
+
+  let raw = "Tidak ada respons dari model AI."
+  let allowTools = true
+  let providerError: { status: number; detail: string } | null = null
+
+  for (let round = 0; round <= MAX_TOOL_ROUNDS; round += 1) {
+    let response: Response
+    try {
+      response = await fetch(`${apiUrl}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: buildBody(allowTools),
+        signal: AbortSignal.timeout(90_000),
+      })
+    } catch (error) {
+      console.error(
+        "[agent] provider AI gagal:",
+        error instanceof Error ? error.message : String(error)
+      )
+      return withAuthHeaders(
+        Response.json(
+          { error: "Provider AI tidak merespons atau waktu habis" },
+          { status: 504, headers: { "Cache-Control": "no-store" } }
+        ),
+        resolved.headers
+      )
+    }
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "")
+      console.error(
+        `[agent] provider AI HTTP ${response.status}:`,
+        detail.slice(0, 500)
+      )
+      // Provider/model yang belum mendukung `tools` biasanya menolak dengan
+      // 4xx. Ulangi sekali tanpa tools agar fitur lama tetap berjalan.
+      if (
+        allowTools &&
+        round === 0 &&
+        response.status >= 400 &&
+        response.status < 500
+      ) {
+        allowTools = false
+        continue
+      }
+      providerError = { status: response.status, detail }
+      break
+    }
+
+    const data = (await response.json()) as {
+      choices?: Array<{
+        message?: {
+          content?: string | null
+          tool_calls?: Array<{
+            id?: string
+            type?: string
+            function?: { name?: string; arguments?: string }
+          }>
+        }
+      }>
+    }
+    const choice = data.choices?.[0]?.message
+    const toolCalls = choice?.tool_calls ?? []
+
+    if (toolCalls.length > 0 && round < MAX_TOOL_ROUNDS) {
+      const normalizedCalls = toolCalls
+        .slice(0, MAX_TOOL_CALLS_PER_ROUND)
+        .map((call, index) => ({
+          id: call.id || `call-${round}-${index}`,
+          type: "function" as const,
+          function: {
+            name: call.function?.name ?? "",
+            arguments: call.function?.arguments ?? "{}",
+          },
+        }))
+
+      chatMessages.push({
+        role: "assistant",
+        content: choice?.content ?? null,
+        tool_calls: normalizedCalls,
+      })
+
+      for (const call of normalizedCalls) {
+        const execution = await executeAgentTool(
+          call.function.name,
+          call.function.arguments
+        )
+        toolTrace.push(execution.trace)
+        chatMessages.push({
+          role: "tool",
+          tool_call_id: call.id,
+          content: JSON.stringify(execution.result).slice(0, 12_000),
+        })
+      }
+      continue
+    }
+
+    raw = choice?.content?.trim() || raw
+    break
   }
 
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "")
-    console.error(
-      `[agent] provider AI HTTP ${response.status}:`,
-      detail.slice(0, 500)
-    )
+  if (providerError) {
     return withAuthHeaders(
       Response.json(
         { error: "Gagal menghubungi provider AI" },
@@ -573,13 +676,6 @@ export async function action({ request }: Route.ActionArgs) {
       resolved.headers
     )
   }
-
-  const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>
-  }
-  const raw =
-    data.choices?.[0]?.message?.content?.trim() ??
-    "Tidak ada respons dari model AI."
 
   let reply = raw
   let focusId: string | null = null
@@ -813,6 +909,11 @@ export async function action({ request }: Route.ActionArgs) {
           (newsPlan.search
             ? `Pencarian berita: ${newsPlan.query} (${searchNewsItems.length} item)\n`
             : "") +
+          (toolTrace.length > 0
+            ? `Tool: ${toolTrace
+                .map((item) => `${item.tool} (${item.status})`)
+                .join(", ")}\n`
+            : "") +
           (recommendations.length > 0
             ? `Rekomendasi: ${recommendations.join(" | ")}\n`
             : "") +
@@ -855,6 +956,7 @@ export async function action({ request }: Route.ActionArgs) {
         connectionMap,
         overlays,
         redZones: redZonePlan,
+        toolTrace,
         news: searchNewsItems,
         newsQuery: newsPlan.search ? newsPlan.query : null,
         newsProviders: newsSearch?.providers ?? [],
